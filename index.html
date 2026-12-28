@@ -2,190 +2,313 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Masuk — WiA'a Hijab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --navy-950: #00143d;
-      --navy-900: #01266f;
-      --navy-800: #09358c;
-      --navy-700: #154bb5;
-      --navy-100: #e8effb;
-      --navy-50: #f4f7fc;
-      --white: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --danger-bg: #fef2f2;
-      --danger-bd: #fecaca;
-      --danger-tx: #b91c1c;
-      --warn-bg: #fffbeb;
-      --warn-bd: #fde68a;
-      --warn-tx: #92400e;
+      --blue-primary: #2563EB;
+      --blue-deep: #1D4ED8;
+      --sky-cyan: #38BDF8;
+      --ice-blue: #E0F2FE;
+      --bg-canvas: #F4F7FB;
+      --white: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --input-bg: #F8FAFC;
+      --danger-bg: #FEF2F2;
+      --danger-bd: #FECACA;
+      --danger-tx: #B91C1C;
+      --warn-bg: #FFFBEB;
+      --warn-bd: #FDE68A;
+      --warn-tx: #92400E;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px;
-      background: linear-gradient(155deg, var(--navy-950) 0%, var(--navy-800) 45%, #dbe7fb 78%, var(--white) 100%);
+      padding: 24px 16px;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 46%),
+        linear-gradient(180deg, #EAF3FF 0%, var(--bg-canvas) 52%, #FFFFFF 100%);
       color: var(--text);
     }
+
     .wrap {
       width: 100%;
       max-width: 420px;
     }
+
     .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
-      color: var(--white);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      gap: 10px;
     }
+
     .logo-box {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 20px;
-      margin: 0 auto 12px;
-      border-radius: 16px;
-      background: #ffffff;
-      box-shadow: 0 12px 28px rgba(0, 20, 61, 0.32);
+      padding: 10px 22px;
+      border-radius: 20px;
+      background: var(--white);
+      border: 1px solid rgba(37, 99, 235, 0.12);
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.12);
+      min-height: 62px;
     }
+
     .logo-box img {
-      height: 54px;
+      height: 40px;
       width: auto;
+      max-width: 185px;
       display: block;
       object-fit: contain;
     }
-    .brand h1 {
+
+    .brand-text h1 {
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
     }
-    .brand p {
+
+    .brand-text p {
       font-size: 13px;
-      color: #cbd5e1;
+      color: var(--muted);
       margin-top: 4px;
+      font-weight: 500;
     }
+
     .card {
       background: var(--white);
-      border: 1px solid rgba(15, 31, 64, 0.12);
-      border-radius: 18px;
-      padding: 24px 22px;
-      box-shadow: 0 20px 44px rgba(7, 18, 38, 0.18);
+      border: 1px solid rgba(37, 99, 235, 0.1);
+      border-radius: 26px;
+      padding: 26px 22px 24px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
     }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
     .card-title {
-      font-size: 17px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
       font-weight: 800;
-      color: var(--navy-900);
-      margin-bottom: 4px;
+      color: var(--text);
+      letter-spacing: -0.01em;
     }
+
+    .badge-portal {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-deep);
+      background: var(--ice-blue);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue-primary);
+    }
+
     .card-sub {
       font-size: 13px;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      line-height: 1.45;
     }
+
     .banner {
       display: none;
-      padding: 11px 13px;
-      border-radius: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
       font-size: 13px;
       line-height: 1.45;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       font-weight: 500;
     }
+
     .banner.show { display: block; }
+
     .banner.error {
       background: var(--danger-bg);
       border: 1px solid var(--danger-bd);
       color: var(--danger-tx);
     }
+
     .banner.warn {
       background: var(--warn-bg);
       border: 1px solid var(--warn-bd);
       color: var(--warn-tx);
     }
+
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
+
     label {
       display: block;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--navy-900);
-      margin-bottom: 6px;
+      color: #334155;
+      margin-bottom: 7px;
     }
+
     .input-wrap {
       position: relative;
     }
+
     input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 13px 15px;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
+      border-radius: 14px;
+      font-family: inherit;
       font-size: 15px;
       color: var(--text);
-      background: #f8fafc;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      background: var(--input-bg);
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
+
+    input.has-toggle {
+      padding-right: 68px;
+    }
+
     input:focus {
       outline: none;
-      border-color: var(--navy-700);
+      border-color: var(--blue-primary);
       background: var(--white);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
+
     .toggle-pass {
       position: absolute;
       right: 10px;
       top: 50%;
       transform: translateY(-50%);
-      background: transparent;
+      background: var(--ice-blue);
       border: none;
-      color: var(--muted);
+      border-radius: 9px;
+      color: var(--blue-deep);
+      font-family: inherit;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      padding: 6px 8px;
+      padding: 6px 10px;
+      transition: background 0.15s ease;
     }
+
+    .toggle-pass:hover {
+      background: #BAE6FD;
+    }
+
     .btn-login {
       width: 100%;
       border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      margin-top: 6px;
+      border-radius: 15px;
+      padding: 14px 18px;
+      margin-top: 4px;
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 15px;
       font-weight: 800;
       color: var(--white);
-      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-deep) 100%);
       cursor: pointer;
-      box-shadow: 0 10px 20px rgba(21, 49, 102, 0.25);
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn-login:active { transform: scale(0.985); }
-    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
-    .footer-note {
+
+    .btn-login:hover:not(:disabled) {
+      box-shadow: 0 12px 26px rgba(29, 78, 216, 0.34);
+    }
+
+    .btn-login:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .divider-roles {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .roles-label {
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
-      margin-top: 16px;
-      line-height: 1.5;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
     }
+
     .pill-roles {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 14px;
     }
+
     .pill {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--navy-800);
-      background: var(--navy-100);
-      padding: 4px 9px;
+      color: var(--blue-deep);
+      background: var(--ice-blue);
+      padding: 5px 11px;
       border-radius: 999px;
+    }
+
+    .pill.admin-pill {
+      color: var(--white);
+      background: var(--blue-primary);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 18px;
+      line-height: 1.5;
+      padding: 0 8px;
+    }
+
+    @media (max-width: 380px) {
+      .card { padding: 22px 18px 20px; border-radius: 22px; }
+      .logo-box img { height: 34px; }
     }
   </style>
 </head>
@@ -195,13 +318,18 @@
       <div class="logo-box">
         <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" onerror="this.parentElement.style.display='none'" />
       </div>
-      <h1 id="appTitle">WiA'a Hijab</h1>
-      <p id="appSubtitle">Tracking Produksi Estafet & Upah Borongan</p>
+      <div class="brand-text">
+        <h1 id="appTitle">WiA'a Hijab</h1>
+        <p id="appSubtitle">Tracking Produksi Estafet &amp; Upah Borongan</p>
+      </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Masuk ke Akun</div>
-      <div class="card-sub">Gunakan username dan kata sandi yang diberikan Admin.</div>
+      <div class="card-head">
+        <div class="card-title">Masuk ke Akun</div>
+        <span class="badge-portal"><span class="badge-dot"></span>Satu Pintu</span>
+      </div>
+      <div class="card-sub">Gunakan username dan kata sandi yang diberikan Admin untuk masuk ke layar kerja Anda.</div>
 
       <div id="suspendBanner" class="banner warn"></div>
       <div id="errorBanner" class="banner error"></div>
@@ -215,20 +343,23 @@
         <div class="field">
           <label for="password">Kata Sandi</label>
           <div class="input-wrap">
-            <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
+            <input id="password" name="password" type="password" class="has-toggle" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
             <button type="button" id="togglePass" class="toggle-pass">Lihat</button>
           </div>
         </div>
 
-        <button type="submit" id="btnSubmit" class="btn-login">Masuk</button>
+        <button type="submit" id="btnSubmit" class="btn-login">Masuk Sekarang</button>
       </form>
 
-      <div class="pill-roles">
-        <span class="pill">Potong</span>
-        <span class="pill">Jahit</span>
-        <span class="pill">Obras</span>
-        <span class="pill">Overdeck</span>
-        <span class="pill">Admin</span>
+      <div class="divider-roles">
+        <div class="roles-label">Otomatis Arahkan Sesuai Peran</div>
+        <div class="pill-roles">
+          <span class="pill">Potong</span>
+          <span class="pill">Jahit</span>
+          <span class="pill">Obras</span>
+          <span class="pill">Overdeck</span>
+          <span class="pill admin-pill">Bos / Admin</span>
+        </div>
       </div>
     </div>
 
@@ -391,7 +522,7 @@
         showError(msg);
       } finally {
         btnSubmit.disabled = false;
-        btnSubmit.textContent = "Masuk";
+        btnSubmit.textContent = "Masuk Sekarang";
       }
     });
   </script>

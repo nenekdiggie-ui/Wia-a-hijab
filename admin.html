@@ -5,439 +5,906 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Dashboard Bos / Admin — WiA'a Hijab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-      --navy-950: #00143d;
-      --navy-900: #01266f;
-      --navy-800: #09358c;
-      --navy-700: #154bb5;
-      --navy-100: #e8effb;
-      --navy-50: #f4f7fc;
-      --white: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --ok-bg: #ecfdf5;
-      --ok-tx: #065f46;
-      --warn-bg: #fffbeb;
-      --warn-tx: #92400e;
-      --err-bg: #fef2f2;
-      --err-tx: #b91c1c;
+      /* Palet Wondr-Style Nuansa Biru (Identik dengan karyawan.html) */
+      --blue: #2563EB;
+      --blue-deep: #1D4ED8;
+      --blue-bright: #3B82F6;
+      --sky: #38BDF8;
+      --ice: #E0F2FE;
+      --ice-tint: #EFF6FF;
+      --canvas: #F4F7FB;
+      --white: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+
+      /* Status Semantik */
+      --ok-bg: #DCFCE7;
+      --ok-tx: #166534;
+      --warn-bg: #FEF3C7;
+      --warn-tx: #92400E;
+      --err-bg: #FFE4E6;
+      --err-tx: #BE123C;
+
+      --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+      --shadow-blue: 0 10px 25px -6px rgba(37, 99, 235, 0.36);
+      --shadow-float: 0 10px 25px -5px rgba(15, 23, 42, 0.32);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-800) 225px, var(--navy-50) 225px, var(--white) 100%);
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #E2E8F0;
+      color: var(--ink);
       min-height: 100vh;
-      color: var(--text);
-      padding-bottom: 52px;
-    }
-    .topbar {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 16px 14px 12px;
-      color: var(--white);
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .hidden { display: none !important; }
+
+    /* SHELL RESPONSIF (MOBILE-FIRST WONDR, LUAS RAPI DI DESKTOP UNTUK TABEL BOS) */
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      min-height: 100vh;
+      background: var(--canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+    @media (min-width: 640px) {
+      body { padding: 20px 16px; }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        border-radius: 32px;
+        box-shadow: 0 24px 54px rgba(15, 23, 42, 0.14);
+        border: 1px solid rgba(203, 213, 225, 0.9);
+      }
+    }
+
+    /* TOAST */
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      width: 92%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .toast-item.err { background: #E11D48; }
+
+    /* HEADER ATAS (LOGO PRESISI ANTI-OVERLAP + SAPAAN BOS + NAVIGASI PILL) */
+    .app-header {
+      background: var(--canvas);
+      padding: 18px 18px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    .brand-row { display: flex; align-items: center; gap: 11px; }
-    .brand-logo-pill {
-      background: #ffffff;
-      padding: 5px 11px;
-      border-radius: 10px;
+    .brand-pill {
       display: inline-flex;
       align-items: center;
-      box-shadow: 0 4px 12px rgba(0, 20, 61, 0.25);
-      flex-shrink: 0;
-    }
-    .brand-logo-pill img { height: 32px; width: auto; display: block; object-fit: contain; }
-    .topbar h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
-    .topbar .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
-    .top-actions { display: flex; gap: 7px; flex-wrap: wrap; }
-    .btn-top {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      color: var(--white);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-top-accent {
-      background: #10b981;
-      border: 1px solid #059669;
-      color: var(--white);
-    }
-    .container { max-width: 1260px; margin: 0 auto; padding: 0 14px; }
-
-    /* NAVIGASI MENU SIMPEL (DROPDOWN DI HP + TAB DI DESKTOP) */
-    .menu-shell {
-      background: var(--white);
-      border: 1px solid rgba(15, 31, 64, 0.14);
-      border-radius: 15px;
-      padding: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 26px rgba(7, 18, 38, 0.14);
-    }
-    .menu-picker-mobile { display: none; }
-    .menu-tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-    }
-    .menu-btn {
-      border: 1.5px solid var(--border);
-      background: var(--navy-50);
-      color: var(--navy-900);
-      border-radius: 11px;
-      padding: 10px 8px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s ease;
-    }
-    .menu-btn.active {
-      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
-      color: var(--white);
-      border-color: var(--navy-900);
-      box-shadow: 0 6px 14px rgba(21, 49, 102, 0.25);
-    }
-
-    /* KPI */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .kpi {
-      background: var(--white);
-      border: 1px solid #dbe4f3;
-      border-radius: 14px;
-      padding: 14px 13px;
-      box-shadow: 0 6px 18px rgba(7, 18, 38, 0.05);
-    }
-    .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi .val { font-size: 19px; font-weight: 800; color: var(--navy-900); margin-top: 4px; }
-    .kpi .note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-
-    /* CARD */
-    .card {
+      gap: 8px;
       background: var(--white);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(15, 31, 64, 0.06);
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .card h2 { font-size: 16px; font-weight: 800; color: var(--navy-900); }
-    .card .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
-
-    /* FORMS & BUTTONS */
-    label { display: block; font-size: 11.5px; font-weight: 700; color: var(--navy-900); margin-bottom: 4px; }
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1.5px solid var(--border);
-      border-radius: 9px;
-      font-size: 13.5px;
-      font-family: inherit;
-      background: #f8fafc;
-      color: var(--text);
-    }
-    input:focus, select:focus { outline: none; border-color: var(--navy-700); background: var(--white); }
-    .btn {
-      border: none;
-      border-radius: 9px;
-      padding: 9px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      flex-shrink: 0;
+      max-width: 58%;
       cursor: pointer;
+    }
+    .brand-logo {
+      height: 26px;
+      width: auto;
+      max-width: 86px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .brand-divider { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+    .brand-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--blue-deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right-pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .role-pill {
+      background: linear-gradient(var(--white), var(--white)) padding-box,
+        linear-gradient(90deg, var(--sky) 0%, var(--blue) 100%) border-box;
+      border: 1.5px solid transparent;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .role-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--blue); flex-shrink: 0; }
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--blue);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .btn-primary { background: linear-gradient(135deg, var(--navy-900), var(--navy-700)); color: var(--white); }
-    .btn-outline { background: var(--navy-50); color: var(--navy-900); border: 1px solid var(--border); }
-    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-    .btn-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .icon-circle-btn:hover { background: var(--ice-tint); }
 
-    /* LIVE BOARD */
-    .feed-box {
-      background: linear-gradient(135deg, var(--navy-950), var(--navy-900));
-      color: #f8fafc;
-      border-radius: 13px;
-      padding: 13px;
-      margin-top: 12px;
+    /* BARIS 2: SAPAAN PROFIL BOS + AKSI CEPAT */
+    .greeting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
     }
-    .feed-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #6ee7b7; margin-bottom: 8px; }
-    .feed-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .feed-item { background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 10px; padding: 9px 10px; font-size: 12px; line-height: 1.4; }
-    .batch-card { background: var(--white); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 8px 22px rgba(15, 31, 64, 0.06); }
-    .batch-head { background: linear-gradient(90deg, var(--navy-100), #f8fafc 65%, var(--white)); border-bottom: 1px solid #dbe4f3; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .avatar-cut { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, var(--navy-900), var(--navy-700)); color: var(--white); display: flex; align-items: center; justify-content: center; font-weight: 800; }
-    .cut-pill { display: inline-block; background: var(--navy-900); color: var(--white); font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
-    .models-grid { padding: 14px; background: #f8fafc; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .model-box { background: var(--white); border: 1px solid #dbe4f3; border-radius: 13px; padding: 13px; }
-    .stage-box { background: var(--navy-50); border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 10px; margin-bottom: 8px; }
-    .stage-box:last-child { margin-bottom: 0; }
-    .prog-track { width: 100%; height: 7px; background: #dce5f4; border-radius: 999px; overflow: hidden; margin: 6px 0; }
-    .prog-fill { height: 100%; border-radius: 999px; }
-    .fill-jahit { background: var(--navy-700); }
-    .fill-obras { background: #0f766e; }
-    .fill-overdeck { background: #4338ca; }
-    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--white); border: 1px solid #cbd5e1; color: var(--navy-900); }
-
-    /* TABEL */
-    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #dbe4f3; border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px; }
-    th { background: var(--navy-900); color: var(--white); text-align: left; padding: 9px 8px; font-weight: 700; white-space: nowrap; }
-    td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #eef2f7; vertical-align: top; line-height: 1.45; }
-    td:last-child { border-right: none; }
-    .td-group { background: #f4f7fc; }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; }
-    .b-navy { background: var(--navy-100); color: var(--navy-900); }
-    .b-bulat { background: #dbeafe; color: #1e3a8a; }
-    .b-sisa { background: #ffedd5; color: #9a3412; }
-    .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
-    .b-warn { background: var(--warn-bg); color: var(--warn-tx); }
-    .b-err { background: var(--err-bg); color: var(--err-tx); }
-
-    /* PODIUM RANKING */
-    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef2f7; justify-content: space-between; }
-    .period-banner { background: var(--navy-100); color: var(--navy-900); border: 1px solid #bfdbfe; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 800; }
-    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-    .podium-card { border-radius: 16px; padding: 16px; border: 1.5px solid var(--border); background: var(--white); box-shadow: 0 8px 20px rgba(7, 18, 38, 0.06); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-    .podium-1 { background: linear-gradient(145deg, #fffbeb, #ffffff); border-color: #f59e0b; }
-    .podium-2 { background: linear-gradient(145deg, #f8fafc, #ffffff); border-color: #94a3b8; }
-    .podium-3 { background: linear-gradient(145deg, #fff7ed, #ffffff); border-color: #fb923c; }
-    .rank-medal { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: var(--white); }
-    .m-1 { background: #d97706; }
-    .m-2 { background: #475569; }
-    .m-3 { background: #c2410c; }
-    .m-other { background: var(--navy-100); color: var(--navy-900); }
-    .bar-track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy-900), var(--navy-700)); border-radius: 999px; }
-
-    /* MODAL SLIP GAJI A4 */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 18, 38, 0.65);
-      z-index: 900;
+    .greeting-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 2px solid var(--blue);
+      background: linear-gradient(135deg, var(--ice) 0%, var(--white) 100%);
+      color: var(--blue-deep);
+      font-size: 15px;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
+      flex-shrink: 0;
     }
-    .modal-box {
-      background: var(--white);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 740px;
+    .greeting-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
       overflow: hidden;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-      margin: auto;
+      text-overflow: ellipsis;
     }
-    .modal-bar {
-      background: var(--navy-950);
+    .greeting-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quick-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .qa-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--ink);
+      cursor: pointer;
+      position: relative;
+      padding: 2px;
+    }
+    .qa-btn:hover { color: var(--blue); }
+    .qa-btn span { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--blue);
+      border: 2px solid var(--canvas);
+      position: absolute;
+      top: 0;
+      right: 6px;
+    }
+
+    /* BARIS 3: NAVIGASI PILL 5 TAB BOS (SCROLLABLE DI HP, GRID RAPI DI DESKTOP) */
+    .main-nav {
+      margin-top: 14px;
+      background: var(--white);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #F1F5F9;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .nav-pill-btn {
+      flex: 1 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .nav-pill-btn.active {
+      background: var(--blue);
       color: var(--white);
-      padding: 13px 16px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* KONTEN UTAMA PUTIH MELENGKUNG */
+    .main-sheet {
+      flex: 1;
+      background: var(--white);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.03);
+      padding: 20px 18px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* KPI RINGKAS 4 KARTU */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi-card {
+      background: var(--canvas);
+      border: 1px solid #EEF2F7;
+      border-radius: 18px;
+      padding: 13px 14px;
+    }
+    .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+    .kpi-note { font-size: 10.5px; font-weight: 600; color: var(--blue-deep); margin-top: 3px; }
+
+    .sec-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sec-title { font-size: 16px; font-weight: 800; letter-spacing: -0.25px; color: var(--ink); }
+    .sec-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+
+    /* CAROUSEL KARTU POTONGAN UTAMA */
+    .carousel-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+    .mini-ice-card {
+      flex-shrink: 0;
+      width: 92px;
+      border-radius: 20px;
+      padding: 14px 12px;
+      background: linear-gradient(160deg, #BAE6FD 0%, #E0F2FE 100%);
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      scroll-snap-align: start;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-ice-card::after {
+      content: "";
+      position: absolute;
+      right: -26px;
+      top: -14px;
+      width: 84px;
+      height: 140px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    .mini-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-blue-card {
+      flex-shrink: 0;
+      width: 278px;
+      border-radius: 22px;
+      padding: 16px;
+      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%);
+      color: var(--white);
+      scroll-snap-align: start;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: opacity 0.14s ease;
+    }
+    .hero-blue-card::before {
+      content: "";
+      position: absolute;
+      right: -36px;
+      top: -42px;
+      width: 190px;
+      height: 240px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+    .hero-blue-card::after {
+      content: "";
+      position: absolute;
+      right: 44px;
+      bottom: -82px;
+      width: 165px;
+      height: 165px;
+      border-radius: 999px;
+      background: rgba(147, 197, 253, 0.16);
+      pointer-events: none;
+    }
+    .hero-blue-card.selected { box-shadow: var(--shadow-blue), 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
+    .hero-blue-card.dim { opacity: 0.86; }
+    .hero-blue-card.dim:hover { opacity: 1; }
+
+    .swatch-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
+    .swatch-mini {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+      cursor: zoom-in;
+    }
+
+    .dots-row { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+    .dot-btn { height: 6px; width: 6px; border-radius: 999px; border: none; background: #CBD5E1; cursor: pointer; transition: all 0.2s ease; }
+    .dot-btn.active { width: 18px; background: var(--blue); }
+
+    /* GELEMBUNG PENARIKAN KARYAWAN */
+    .worker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 720px) {
+      .worker-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+    .worker-tile-btn { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 0; }
+    .worker-bubble {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    }
+    .tile-0 { background: #38BDF8; color: #082F49; }
+    .tile-1 { background: #2563EB; color: #FFFFFF; }
+    .tile-2 { background: #A5B4FC; color: #1E1B4B; }
+    .tile-3 { background: #6EE7B7; color: #064E3B; }
+    .tile-4 { background: #C4B5FD; color: #2E1065; }
+    .rj-badge { position: absolute; top: -4px; right: -4px; background: #F43F5E; color: var(--white); font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
+    .worker-name { font-size: 11px; font-weight: 800; color: var(--ink); margin-top: 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .worker-role { font-size: 9.5px; font-weight: 600; color: #94A3B8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* MODEL CARDS & PROGRESS */
+    .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .model-card {
+      background: var(--canvas);
+      border: 1px solid #EEF2F7;
+      border-radius: 20px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .modal-bar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .modal-bar select, .modal-bar input {
-      width: auto;
-      background: var(--navy-900);
-      color: var(--white);
-      border: 1px solid #334155;
-      padding: 6px 10px;
+    .prog-track { width: 100%; height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .prog-fill { height: 100%; border-radius: 999px; }
+    .pf-jahit { background: var(--blue); }
+    .pf-obras { background: var(--sky); }
+    .pf-overdeck { background: #6366F1; }
+
+    /* BADGES & BUTTONS */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .b-ice { background: var(--ice); color: var(--blue-deep); }
+    .b-ink { background: var(--ink); color: var(--white); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .b-err { background: var(--err-bg); color: var(--err-tx); }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-blue { background: var(--blue); color: var(--white); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24); }
+    .btn-blue:hover { background: var(--blue-deep); }
+    .btn-soft { background: var(--white); color: var(--blue-deep); border: 1px solid var(--border); }
+    .btn-soft.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
+    .btn-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .btn-err { background: var(--err-bg); color: var(--err-tx); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+    /* FORMS & SURFACE PANEL */
+    .panel {
+      background: var(--canvas);
+      border: 1px solid #EEF2F7;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .fl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: var(--white);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 12.5px;
+      font-weight: 700;
     }
-    .slip-body { padding: 24px; }
-    .slip-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid var(--navy-900); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
-    .slip-total-bar { background: var(--navy-950); color: var(--white); border-radius: 12px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
-    .slip-sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 32px; font-size: 12.5px; }
+    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 
-    /* TOAST & MISC */
-    .toast-wrap { position: fixed; bottom: 16px; right: 16px; left: 16px; max-width: 440px; margin: 0 auto; z-index: 999; pointer-events: none; }
-    .toast-msg { background: var(--navy-950); color: var(--white); padding: 12px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: 0 12px 28px rgba(7, 18, 38, 0.35); margin-top: 8px; border-left: 4px solid #10b981; }
-    .toast-msg.err { border-left-color: #ef4444; background: #7f1d1d; }
-    .restore-box { background: var(--navy-50); border: 1.5px dashed var(--navy-700); border-radius: 12px; padding: 14px; margin-top: 12px; }
-    .hidden { display: none !important; }
+    /* TABEL BAGAN SEJAJAR (KOLOM TOTAL DI PALING KANAN) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--white);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 860px; }
+    th {
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 9px;
+      text-align: left;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    th.col-jahit { background: #1E3A8A; text-align: right; }
+    th.col-obras { background: #115E59; text-align: right; }
+    th.col-overdeck { background: #3730A3; text-align: right; }
+    th.col-total { background: var(--blue); text-align: right; }
+    td {
+      padding: 9px;
+      border-bottom: 1px solid #F1F5F9;
+      border-right: 1px solid #F8FAFC;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    td:last-child { border-right: none; }
+    .td-group { background: var(--canvas); }
+    .td-total { background: var(--ice-tint); color: var(--blue-deep); font-weight: 800; text-align: right; white-space: nowrap; }
+    tfoot td {
+      background: var(--ink);
+      color: var(--white);
+      font-weight: 800;
+      padding: 10px 9px;
+      border: none;
+    }
+    tfoot td.ft-total { background: var(--blue); color: var(--white); text-align: right; font-size: 12.5px; }
 
-    @media (max-width: 820px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .feed-grid, .podium-grid { grid-template-columns: 1fr; }
-      .menu-tabs { display: none; }
-      .menu-picker-mobile { display: block; }
+    /* PODIUM & RANKING */
+    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .podium-grid { grid-template-columns: 1fr; } }
+    .podium-card {
+      border-radius: 18px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .podium-1 { background: var(--ice-tint); border-color: var(--blue); }
+    .rank-row {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #F1F5F9;
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .rank-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--ice);
+      color: var(--blue-deep);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rank-num.top1 { background: var(--blue); color: var(--white); }
+
+    /* LIST CARD & LOAD MORE */
+    .hist-card {
+      background: var(--white);
+      border: 1px solid #EEF2F7;
+      border-radius: 16px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .load-more-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid #BFDBFE;
+      background: var(--ice-tint);
+      color: var(--blue-deep);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .preset-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .restore-box { background: var(--white); border: 1.5px dashed #93C5FD; border-radius: 16px; padding: 13px; }
+
+    /* FLOATING PILL */
+    .float-wrap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 40; }
+    .float-pill {
+      border: none;
+      background: var(--ink);
+      color: var(--white);
+      padding: 13px 22px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-float);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .float-plus {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--sky);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
     }
 
-    /* PRINT PDF A4 */
+    /* MODAL */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) { .modal-bg { align-items: center; padding: 16px; } }
+    .modal-sheet {
+      background: var(--white);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 26px 26px 0 0;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.34);
+    }
+    @media (min-width: 640px) { .modal-sheet { border-radius: 26px; } }
+    .modal-wide { max-width: 1040px; }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* SLIP GAJI PDF A4 */
+    .slip-bar {
+      background: var(--ink);
+      color: var(--white);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .slip-bar select, .slip-bar input {
+      width: auto;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .slip-bar select option { color: var(--ink); background: var(--white); }
+    .slip-body { padding: 22px; }
+    .slip-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid var(--blue); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
+    .slip-total-bar { background: var(--blue); color: var(--white); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .slip-sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 30px; font-size: 12px; }
+
     @media print {
       @page { size: A4 portrait; margin: 14mm; }
       body * { visibility: hidden; }
       #slipModalBox, #slipModalBox * { visibility: visible; }
-      #slipModalBox { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border-radius: 0 !important; }
+      #slipModalBox { position: fixed; left: 0; top: 0; width: 100%; max-width: 100%; border-radius: 0 !important; box-shadow: none !important; }
       .no-print { display: none !important; }
-      .slip-total-bar { background: #0d1f42 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      #slipModalBox th { background: #0d1f42 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .slip-total-bar, #slipModalBox th { background: #2563EB !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
   <div id="toastWrap" class="toast-wrap"></div>
 
-  <div class="topbar">
-    <div class="brand-row">
-      <div class="brand-logo-pill">
-        <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" onerror="this.parentElement.style.display='none'" />
-      </div>
-      <div>
-        <h1 id="appTitle">WiA'a Hijab — Dashboard Admin</h1>
-        <div class="sub" id="adminSub">Memuat akun Admin...</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button id="btnOpenSlipHeader" class="btn-top btn-top-accent">Slip Gaji PDF</button>
-      <button id="btnRefresh" class="btn-top">Refresh</button>
-      <button id="btnLogout" class="btn-top">Keluar</button>
-    </div>
-  </div>
+  <div class="app-shell">
+    <!-- ===================================== -->
+    <!-- HEADER ATAS (LOGO PRESISI + MODE BOS) -->
+    <!-- ===================================== -->
+    <header class="app-header no-print">
+      <div class="header-top">
+        <button type="button" id="btnBrandHome" class="brand-pill" title="Kembali ke Papan Utama">
+          <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='none';" />
+          <span class="brand-divider"></span>
+          <span id="brandTitle" class="brand-name">WiA'a Hijab</span>
+        </button>
 
-  <div class="container">
-    <!-- MENU NAVIGASI SIMPEL (DROPDOWN DI HP + TAB RAPI DI DESKTOP) -->
-    <div class="menu-shell">
-      <div class="menu-picker-mobile">
-        <label for="mobileMenuSelect" style="margin-bottom:5px;">Pilih Menu Dashboard Admin:</label>
-        <select id="mobileMenuSelect" style="font-weight:800; color:var(--navy-900); background:var(--navy-50);">
-          <option value="tabBoard">1. Papan Utama Bersama (Live Board)</option>
-          <option value="tabBagan">2. Tabel Bagan Sejajar &amp; Rekap Potong</option>
-          <option value="tabRanking">3. Ranking Gaji Tertinggi &amp; Periode</option>
-          <option value="tabModels">4. Master Model &amp; Kunci Tarif</option>
-          <option value="tabSettings">5. Pengaturan, Akun &amp; Backup</option>
-        </select>
-      </div>
-      <div class="menu-tabs">
-        <button type="button" class="menu-btn active" data-tab="tabBoard">1. Papan Utama</button>
-        <button type="button" class="menu-btn" data-tab="tabBagan">2. Bagan Sejajar</button>
-        <button type="button" class="menu-btn" data-tab="tabRanking">3. Ranking Gaji</button>
-        <button type="button" class="menu-btn" data-tab="tabModels">4. Model &amp; Tarif</button>
-        <button type="button" class="menu-btn" data-tab="tabSettings">5. Pengaturan &amp; Backup</button>
-      </div>
-    </div>
-
-    <!-- KPI RINGKASAN KEUANGAN & PRODUKSI -->
-    <div class="kpi-grid">
-      <div class="kpi">
-        <div class="lbl">Total Kain Dipotong</div>
-        <div class="val" id="kpiRoll">0 Roll</div>
-        <div class="note" id="kpiPotongPcs">0 pcs hasil potongan</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Progres Jahit (Bersih)</div>
-        <div class="val" id="kpiJahitOk">0 pcs</div>
-        <div class="note" id="kpiJahitMeta">Sisa: 0 pcs • Reject: 0 pcs</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Upah Tukang Potong</div>
-        <div class="val" id="kpiUpahPotong">Rp 0</div>
-        <div class="note" id="kpiPotongRateNote">Otomatis dari tarif kunci</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Upah Produksi (3 Jasa)</div>
-        <div class="val" id="kpiUpahProd">Rp 0</div>
-        <div class="note">Jahit + Obras + Overdeck</div>
-      </div>
-    </div>
-
-    <!-- =========================================================== -->
-    <!-- MENU 1: PAPAN UTAMA BERSAMA (LIVE BOARD)                    -->
-    <!-- =========================================================== -->
-    <section id="tabBoard" class="tab-pane">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Papan Utama Bersama (Live Board)</h2>
-            <div class="sub">Pantauan transparan yang sama dengan layar karyawan: dari pemotong hingga klaim keroyokan tim produksi.</div>
-          </div>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label for="boardFilterPemotong">Filter Tukang Potong</label>
-            <select id="boardFilterPemotong"><option value="ALL">Semua Tukang Potong</option></select>
-          </div>
-          <div>
-            <label for="boardFilterStatus">Filter Status Kuota</label>
-            <select id="boardFilterStatus">
-              <option value="ALL">Semua Status Kuota</option>
-              <option value="OPEN">Masih Ada Sisa Kuota</option>
-              <option value="DONE">Sudah Balance (Penuh)</option>
-            </select>
-          </div>
-          <div>
-            <label for="boardSearch">Cari Warna / Model</label>
-            <input id="boardSearch" type="text" placeholder="Contoh: Sage atau Amanda..." />
-          </div>
-        </div>
-        <div class="feed-box">
-          <div class="feed-title">Aktivitas Pengambilan / Setoran Terbaru</div>
-          <div id="liveActivityFeed" class="feed-grid"></div>
+        <div class="header-right-pills">
+          <span class="role-pill">
+            <span class="role-dot"></span>
+            <span>Mode Bos</span>
+          </span>
+          <button type="button" id="btnRefresh" class="icon-circle-btn" title="Muat Ulang Data">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+          <button type="button" id="btnLogout" class="icon-circle-btn" title="Keluar Akun" style="color:#E11D48;">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
         </div>
       </div>
-      <div id="liveBoardCards"></div>
-    </section>
 
-    <!-- =========================================================== -->
-    <!-- MENU 2: TABEL BAGAN SEJAJAR (ROWSPAN) & REKAP POTONG        -->
-    <!-- =========================================================== -->
-    <section id="tabBagan" class="tab-pane hidden">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Tabel Bagan Sejajar (Potong → Produksi → Upah Pisah)</h2>
-            <div class="sub">Jejak 1 roll kain hingga rincian upah Jahit, Obras, dan Overdeck sejajar ke samping.</div>
+      <div class="greeting-row">
+        <div class="greeting-left">
+          <div id="adminAvatar" class="user-avatar">B</div>
+          <div style="min-width:0;">
+            <h1 id="greetingName" class="greeting-name">Hi, Bos!</h1>
+            <p id="adminSub" class="greeting-sub">Memuat data konveksi...</p>
           </div>
-          <button id="btnExportExcel1" class="btn btn-primary">Export Excel (.xlsx)</button>
         </div>
 
-        <div class="grid-4" style="margin-bottom:14px; align-items:end;">
-          <div>
-            <label for="baganFrom">Dari Tanggal</label>
-            <input id="baganFrom" type="date" />
+        <div class="quick-actions">
+          <button type="button" id="btnOpenAktivitas" class="qa-btn" title="Aktivitas Estafet Terbaru">
+            <span class="notif-dot"></span>
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span>Aktivitas</span>
+          </button>
+          <button type="button" id="btnOpenSlipHeader" class="qa-btn" title="Cetak Slip Gaji PDF A4">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Slip PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVIGASI PILL 5 MENU BOS -->
+      <nav class="main-nav no-scrollbar" role="tablist">
+        <button type="button" class="nav-pill-btn active" data-tab="tabBoard">Papan Utama</button>
+        <button type="button" class="nav-pill-btn" data-tab="tabBagan">Bagan Sejajar</button>
+        <button type="button" class="nav-pill-btn" data-tab="tabRanking">Ranking Gaji</button>
+        <button type="button" class="nav-pill-btn" data-tab="tabModels">Model &amp; Tarif</button>
+        <button type="button" class="nav-pill-btn" data-tab="tabSettings">Pengaturan</button>
+      </nav>
+    </header>
+
+    <!-- ===================================== -->
+    <!-- KONTEN UTAMA PUTIH MELENGKUNG         -->
+    <!-- ===================================== -->
+    <main class="main-sheet no-print">
+      <!-- KPI RINGKAS -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-lbl">Total Kain Dipotong</div>
+          <div class="kpi-val" id="kpiRoll">0 Roll</div>
+          <div class="kpi-note" id="kpiPotongPcs">0 pcs hasil potongan</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Progres Jahit (OK)</div>
+          <div class="kpi-val" id="kpiJahitOk">0 pcs</div>
+          <div class="kpi-note" id="kpiJahitMeta">Sisa: 0 • Reject: 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Upah Tukang Potong</div>
+          <div class="kpi-val" id="kpiUpahPotong">Rp 0</div>
+          <div class="kpi-note" id="kpiPotongRateNote">Tarif kunci otomatis</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-lbl">Upah Produksi (3 Jasa)</div>
+          <div class="kpi-val" id="kpiUpahProd">Rp 0</div>
+          <div class="kpi-note">Jahit + Obras + Overdeck</div>
+        </div>
+      </section>
+
+      <!-- =========================================================== -->
+      <!-- TAB 1: PAPAN UTAMA BERSAMA (GAYA WONDR BIRU + FOTO SAMPEL)  -->
+      <!-- =========================================================== -->
+      <section id="tabBoard" class="tab-pane" style="display:flex; flex-direction:column; gap:20px;">
+        <div>
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Jumlah potongan utama</h2>
+              <p class="sec-sub">Geser kartu biru untuk pindah roll &bull; ketuk foto sampel kain untuk memperbesar</p>
+            </div>
+            <button type="button" id="btnGoBaganTop" class="link-btn">Lihat Bagan</button>
           </div>
-          <div>
-            <label for="baganTo">Sampai Tanggal</label>
-            <input id="baganTo" type="date" />
+          <div id="potonganCarousel" class="carousel-row no-scrollbar"></div>
+          <div id="carouselDots" class="dots-row"></div>
+        </div>
+
+        <div>
+          <div class="sec-head">
+            <div style="min-width:0;">
+              <h2 class="sec-title">Penarikan karyawan</h2>
+              <p id="activeBatchHint" class="sec-sub">Memilih roll aktif...</p>
+            </div>
+            <button type="button" id="btnToggleScope" class="link-btn">Semua Batch</button>
           </div>
-          <div>
-            <label for="baganWarna">Filter Warna Kain</label>
-            <select id="baganWarna"><option value="ALL">Semua Warna</option></select>
+          <div id="workerPullGrid" class="worker-grid"></div>
+        </div>
+
+        <div>
+          <div class="sec-head">
+            <div>
+              <h2 class="sec-title">Pecahan model &amp; sisa kuota</h2>
+              <p class="sec-sub">Pantauan 3 tahap paralel (Jahit, Obras, Overdeck) pada roll terpilih</p>
+            </div>
           </div>
+          <div id="modelBreakdownCards" class="models-grid"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================== -->
+      <!-- TAB 2: TABEL BAGAN SEJAJAR (+ KOLOM TOTAL DI PALING KANAN)  -->
+      <!-- =========================================================== -->
+      <section id="tabBagan" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="sec-head" style="margin-bottom:0;">
           <div>
-            <button id="btnLoadBagan" class="btn btn-outline" style="width:100%;">Terapkan Filter</button>
+            <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
+            <h2 class="sec-title" style="margin-top:5px;">Tabel Bagan Sejajar</h2>
+            <p class="sec-sub">Jejak 1 roll kain, estafet pekerja, rincian 3 jasa, dan <strong>kolom TOTAL gabungan</strong> di ujung kanan.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnOpenBaganFull" class="btn btn-blue btn-sm">Layar Penuh</button>
+            <button type="button" id="btnExportExcel1" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="grid-4" style="align-items:end;">
+            <div><label class="fl" for="baganFrom">Dari Tanggal</label><input id="baganFrom" type="date" /></div>
+            <div><label class="fl" for="baganTo">Sampai Tanggal</label><input id="baganTo" type="date" /></div>
+            <div><label class="fl" for="baganWarna">Filter Warna Kain</label><select id="baganWarna"><option value="ALL">Semua Warna</option></select></div>
+            <div><button type="button" id="btnLoadBagan" class="btn btn-blue" style="width:100%;">Terapkan Filter</button></div>
           </div>
         </div>
 
@@ -445,163 +912,110 @@
           <table>
             <thead>
               <tr>
-                <th>Roll / Potong</th>
-                <th>Pecahan Model</th>
-                <th>Potong</th>
-                <th>Pekerja &amp; Jasa</th>
-                <th>Bersih</th>
-                <th>Reject &amp; Ket</th>
-                <th>Status Balance</th>
-                <th>Upah Jahit</th>
-                <th>Upah Obras</th>
-                <th>Upah Overdeck</th>
-                <th>Total Baris</th>
-                <th>Aksi</th>
+                <th>Roll &amp; Pemotong</th>
+                <th>Model &amp; Potong</th>
+                <th>Pekerja, Jasa &amp; Estafet</th>
+                <th style="text-align:center;">OK</th>
+                <th style="text-align:center;">Reject</th>
+                <th style="text-align:center;">Balance</th>
+                <th class="col-jahit">Jahit</th>
+                <th class="col-obras">Obras</th>
+                <th class="col-overdeck">Overdeck</th>
+                <th class="col-total">TOTAL</th>
               </tr>
             </thead>
             <tbody id="tbBagan"></tbody>
+            <tfoot id="tfBagan"></tfoot>
           </table>
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card-head">
+        <!-- REKAP KHUSUS TUKANG POTONG (BATAS 5 + LIHAT SELENGKAPNYA) -->
+        <div class="panel" style="background:var(--ice-tint); border-color:#BFDBFE;">
+          <div class="sec-head" style="margin-bottom:0;">
+            <div>
+              <h3 class="sec-title" style="font-size:14.5px;">Rekap Khusus Tukang Potong</h3>
+              <p class="sec-sub">Otomatis dari tarif kunci Admin (snapshot saat transaksi dibuat)</p>
+            </div>
+            <span id="totalUpahPotongBadge" class="badge b-ink" style="font-size:11.5px; padding:5px 11px;">Rp 0</span>
+          </div>
+          <div id="rekapPotongList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <button type="button" id="btnMorePotong" class="load-more-btn hidden">Lihat Selengkapnya</button>
+        </div>
+      </section>
+
+      <!-- =========================================================== -->
+      <!-- TAB 3: RANKING GAJI TERTINGGI & PERIODE                     -->
+      <!-- =========================================================== -->
+      <section id="tabRanking" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="sec-head" style="margin-bottom:0;">
           <div>
-            <h2>Rekap Khusus Tukang Potong</h2>
-            <div class="sub">Dihitung otomatis dari tarif kunci Admin (snapshot saat transaksi dibuat).</div>
+            <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
+            <h2 class="sec-title" style="margin-top:5px;">Ranking Gaji Tertinggi</h2>
+            <p id="rankPeriodBanner" class="sec-sub" style="color:var(--blue-deep); font-weight:700;">Kurun Waktu: -</p>
+          </div>
+          <button type="button" id="btnExportExcel2" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
+        </div>
+
+        <div class="panel">
+          <div class="grid-3">
+            <div><label class="fl" for="rankStart">Dari Tanggal</label><input id="rankStart" type="date" /></div>
+            <div><label class="fl" for="rankEnd">Sampai Tanggal</label><input id="rankEnd" type="date" /></div>
+            <div>
+              <label class="fl" for="rankRole">Filter Bagian</label>
+              <select id="rankRole">
+                <option value="ALL">Semua Karyawan</option>
+                <option value="PRODUKSI">Produksi (Jahit/Obras/Overdeck)</option>
+                <option value="POTONG">Khusus Tukang Potong</option>
+              </select>
+            </div>
+          </div>
+          <div class="preset-chips no-scrollbar">
+            <button type="button" class="btn btn-soft btn-sm" data-rpreset="today">Hari Ini</button>
+            <button type="button" class="btn btn-soft btn-sm" data-rpreset="3days">3 Hari</button>
+            <button type="button" class="btn btn-soft btn-sm active" data-rpreset="week">Minggu Ini</button>
+            <button type="button" class="btn btn-soft btn-sm" data-rpreset="month">Bulan Ini</button>
+            <button type="button" class="btn btn-soft btn-sm" data-rpreset="all">Semua</button>
           </div>
         </div>
+
+        <div class="hero-blue-card" style="width:100%; cursor:default; box-shadow:var(--shadow-blue); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="position:relative; z-index:1;">
+            <div style="font-size:11px; color:#DBEAFE; font-weight:600;">Total Gaji Periode Terpilih</div>
+            <div id="rankGrandTotal" style="font-size:22px; font-weight:800; margin-top:2px;">Rp 0</div>
+          </div>
+          <span id="rankWorkerCount" style="position:relative; z-index:1; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.2); font-size:11px; font-weight:800;">0 Orang</span>
+        </div>
+
+        <div id="rankingPodium" class="podium-grid"></div>
+
+        <div style="border:1px solid var(--border); border-radius:20px; overflow:hidden; background:var(--white);" id="rankListWrap"></div>
+      </section>
+
+      <!-- =========================================================== -->
+      <!-- TAB 4: MASTER MODEL & KUNCI TARIF                           -->
+      <!-- =========================================================== -->
+      <section id="tabModels" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="panel">
+          <div>
+            <h2 id="modelFormTitle" class="sec-title">Tambah / Edit Model &amp; Kunci Tarif</h2>
+            <p class="sec-sub">Perubahan tarif hanya berlaku untuk setoran baru. Transaksi lama tetap aman menyimpan tarif snapshot.</p>
+          </div>
+          <form id="formModel" style="display:flex; flex-direction:column; gap:12px;">
+            <input type="hidden" id="mId" />
+            <div class="grid-4">
+              <div><label class="fl" for="mNama">Nama Model Baju</label><input id="mNama" type="text" placeholder="Contoh: Amanda Renda" required /></div>
+              <div><label class="fl" for="mJahit">Tarif Jahit (Rp/pcs)</label><input id="mJahit" type="number" min="0" value="1800" required /></div>
+              <div><label class="fl" for="mObras">Tarif Obras (Rp/pcs)</label><input id="mObras" type="number" min="0" value="200" required /></div>
+              <div><label class="fl" for="mOverdeck">Tarif Overdeck (Rp/pcs)</label><input id="mOverdeck" type="number" min="0" value="500" required /></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-blue">Simpan Model &amp; Tarif</button>
+              <button type="button" id="btnResetModel" class="btn btn-soft">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
         <div class="table-wrap">
-          <table style="min-width:640px;">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Nama Tukang Potong</th>
-                <th>Warna &amp; Berat</th>
-                <th>Jumlah Roll</th>
-                <th>Ringkasan Pecahan Model</th>
-                <th>Upah Potong</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbRekapPotong"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- MENU 3: RANKING GAJI TERTINGGI & KURUN WAKTU                -->
-    <!-- =========================================================== -->
-    <section id="tabRanking" class="tab-pane hidden">
-      <div class="card">
-        <div class="card-head">
-          <div>
-            <h2>Peringkat Gaji Tertinggi Berdasarkan Kurun Waktu</h2>
-            <div class="sub">Diurutkan otomatis dari gaji tertinggi ke terendah mencakup Tim Produksi maupun Tukang Potong.</div>
-          </div>
-          <button id="btnExportExcel2" class="btn btn-outline">Export Excel (.xlsx)</button>
-        </div>
-
-        <div class="grid-3" style="align-items:end;">
-          <div>
-            <label for="rankStart">Dari Tanggal</label>
-            <input id="rankStart" type="date" />
-          </div>
-          <div>
-            <label for="rankEnd">Sampai Tanggal</label>
-            <input id="rankEnd" type="date" />
-          </div>
-          <div>
-            <label for="rankRole">Filter Bagian Karyawan</label>
-            <select id="rankRole">
-              <option value="ALL">Semua Karyawan</option>
-              <option value="PRODUKSI">Produksi (Jahit/Obras/Overdeck)</option>
-              <option value="POTONG">Khusus Tukang Potong</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="preset-row">
-          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-            <span style="font-size:12px; font-weight:700; color:var(--muted);">Pilih Cepat:</span>
-            <button type="button" class="btn btn-outline btn-sm" data-rpreset="today">Hari Ini</button>
-            <button type="button" class="btn btn-outline btn-sm" data-rpreset="3days">3 Hari Terakhir</button>
-            <button type="button" class="btn btn-outline btn-sm" data-rpreset="week">Minggu Ini (7 Hari)</button>
-            <button type="button" class="btn btn-outline btn-sm" data-rpreset="month">Bulan Ini</button>
-            <button type="button" class="btn btn-outline btn-sm" data-rpreset="all">Semua Periode</button>
-          </div>
-          <div id="rankPeriodBanner" class="period-banner">Kurun Waktu: -</div>
-        </div>
-      </div>
-
-      <!-- Podium Top 3 -->
-      <div id="rankingPodium" class="podium-grid"></div>
-
-      <!-- Tabel Peringkat Lengkap -->
-      <div class="card" style="padding:0; overflow:hidden;">
-        <div style="background:var(--navy-950); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <div style="font-size:14.5px; font-weight:800;">Tabel Peringkat Gaji Seluruh Karyawan</div>
-            <div id="rankSubhead" style="font-size:12px; color:#cbd5e1; margin-top:2px;">-</div>
-          </div>
-          <div id="rankGrandTotal" style="font-size:16px; font-weight:800; color:#6ee7b7;">Total: Rp 0</div>
-        </div>
-        <div class="table-wrap" style="border:none; border-radius:0;">
-          <table style="min-width:740px;">
-            <thead>
-              <tr>
-                <th style="width:74px; text-align:center;">Peringkat</th>
-                <th>Nama Karyawan</th>
-                <th>Rincian Kerja di Periode Ini</th>
-                <th style="width:170px;">Porsi Penghasilan</th>
-                <th style="text-align:right;">Total Gaji</th>
-                <th style="text-align:center; width:110px;">Slip PDF</th>
-              </tr>
-            </thead>
-            <tbody id="tbRanking"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- =========================================================== -->
-    <!-- MENU 4: MASTER MODEL & TARIF 3 JASA                         -->
-    <!-- =========================================================== -->
-    <section id="tabModels" class="tab-pane hidden">
-      <div class="card">
-        <h2 id="modelFormTitle">Tambah / Edit Model &amp; Kunci Tarif</h2>
-        <div class="sub" style="margin-bottom:12px;">Perubahan tarif hanya berlaku untuk setoran baru. Transaksi lama tetap aman menyimpan tarif snapshot saat transaksi dibuat.</div>
-        <form id="formModel">
-          <input type="hidden" id="mId" />
-          <div class="grid-4" style="margin-bottom:12px;">
-            <div>
-              <label for="mNama">Nama Model Baju</label>
-              <input id="mNama" type="text" placeholder="Contoh: Amanda Renda" required />
-            </div>
-            <div>
-              <label for="mJahit">Tarif Jahit (Rp/pcs)</label>
-              <input id="mJahit" type="number" min="0" value="1800" required />
-            </div>
-            <div>
-              <label for="mObras">Tarif Obras (Rp/pcs)</label>
-              <input id="mObras" type="number" min="0" value="200" required />
-            </div>
-            <div>
-              <label for="mOverdeck">Tarif Overdeck (Rp/pcs)</label>
-              <input id="mOverdeck" type="number" min="0" value="500" required />
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary">Simpan Model &amp; Tarif</button>
-            <button type="button" id="btnResetModel" class="btn btn-outline">Batal Edit</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Daftar Model &amp; Tarif Terkunci</h2>
-        <div class="table-wrap" style="margin-top:10px;">
           <table style="min-width:600px;">
             <thead>
               <tr>
@@ -616,121 +1030,216 @@
             <tbody id="tbModels"></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- =========================================================== -->
-    <!-- MENU 5: PENGATURAN, AKUN & BACKUP/RESTORE                   -->
-    <!-- =========================================================== -->
-    <section id="tabSettings" class="tab-pane hidden">
-      <div class="card">
-        <h2>Pengaturan Konveksi, Tarif Potong &amp; Suspend Mode</h2>
-        <div class="sub" style="margin-bottom:12px;">Atur nama konveksi (kop slip PDF), mode upah potong (per Roll atau per Kg), dan status aktif aplikasi.</div>
-        <form id="formConfig">
-          <div class="grid-2" style="margin-bottom:12px;">
-            <div>
-              <label for="cNama">Nama Konveksi</label>
-              <input id="cNama" type="text" required />
-            </div>
-            <div>
-              <label for="cModePotong">Mode Upah Tukang Potong</label>
-              <select id="cModePotong">
-                <option value="roll">Per Roll (Jumlah Roll × Tarif/Roll)</option>
-                <option value="kg">Per Kg (Berat Kg × Tarif/Kg)</option>
-              </select>
-            </div>
-            <div>
-              <label for="cTarifRoll">Tarif Potong per Roll (Rp)</label>
-              <input id="cTarifRoll" type="number" min="0" required />
-            </div>
-            <div>
-              <label for="cTarifKg">Tarif Potong per Kg (Rp)</label>
-              <input id="cTarifKg" type="number" min="0" value="0" required />
-            </div>
-            <div>
-              <label for="cAlamat">Alamat Konveksi (Kop Slip PDF)</label>
-              <input id="cAlamat" type="text" />
-            </div>
-            <div>
-              <label for="cKontak">No. HP / WhatsApp (Kop Slip PDF)</label>
-              <input id="cKontak" type="text" />
-            </div>
-            <div>
-              <label for="cStatus">Status Aplikasi (Suspend Mode)</label>
-              <select id="cStatus">
-                <option value="aktif">Aktif (Normal)</option>
-                <option value="ditangguhkan">Ditangguhkan (Karyawan tidak bisa masuk)</option>
-              </select>
-            </div>
-            <div>
-              <label for="cPesanSuspend">Pesan Resmi Saat Ditangguhkan</label>
-              <input id="cPesanSuspend" type="text" />
-            </div>
+      <!-- =========================================================== -->
+      <!-- TAB 5: PENGATURAN, AKUN & BACKUP / RESTORE                  -->
+      <!-- =========================================================== -->
+      <section id="tabSettings" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="panel">
+          <div>
+            <h2 class="sec-title">Pengaturan Konveksi, Tarif Potong &amp; Suspend Mode</h2>
+            <p class="sec-sub">Atur identitas kop slip PDF, mode upah potong (per Roll atau per Kg), dan status aktif aplikasi.</p>
           </div>
-          <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
-        </form>
+          <form id="formConfig" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="grid-2">
+              <div><label class="fl" for="cNama">Nama Konveksi</label><input id="cNama" type="text" required /></div>
+              <div>
+                <label class="fl" for="cModePotong">Mode Upah Tukang Potong</label>
+                <select id="cModePotong">
+                  <option value="roll">Per Roll (Jumlah Roll × Tarif/Roll)</option>
+                  <option value="kg">Per Kg (Berat Kg × Tarif/Kg)</option>
+                </select>
+              </div>
+              <div><label class="fl" for="cTarifRoll">Tarif Potong per Roll (Rp)</label><input id="cTarifRoll" type="number" min="0" required /></div>
+              <div><label class="fl" for="cTarifKg">Tarif Potong per Kg (Rp)</label><input id="cTarifKg" type="number" min="0" value="0" required /></div>
+              <div><label class="fl" for="cAlamat">Alamat Konveksi (Kop Slip PDF)</label><input id="cAlamat" type="text" /></div>
+              <div><label class="fl" for="cKontak">No. HP / WhatsApp (Kop Slip PDF)</label><input id="cKontak" type="text" /></div>
+              <div>
+                <label class="fl" for="cStatus">Status Aplikasi (Suspend Mode)</label>
+                <select id="cStatus">
+                  <option value="aktif">Aktif (Normal)</option>
+                  <option value="ditangguhkan">Ditangguhkan (Karyawan tidak bisa masuk)</option>
+                </select>
+              </div>
+              <div><label class="fl" for="cPesanSuspend">Pesan Resmi Saat Ditangguhkan</label><input id="cPesanSuspend" type="text" /></div>
+            </div>
+            <div><button type="submit" class="btn btn-blue">Simpan Pengaturan</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div>
+            <h2 class="sec-title">Backup &amp; Restore Data (Paket Gratis)</h2>
+            <p class="sec-sub">Unduh backup JSON &amp; Excel minimal seminggu sekali (setiap selesai gajian) dan simpan ke Google Drive.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnBackupExcel" class="btn btn-soft">Download Backup Excel (.xlsx)</button>
+            <button type="button" id="btnBackupJson" class="btn btn-blue">Download Backup Lengkap (.json)</button>
+          </div>
+          <div class="restore-box">
+            <label class="fl" for="restoreFile">Restore Data dari File Backup (.json)</label>
+            <input id="restoreFile" type="file" accept=".json" style="margin-bottom:8px;" />
+            <div id="restorePreview" style="font-size:12px; color:var(--muted); margin-bottom:8px;">Pilih file .json untuk melihat pratinjau jumlah data sebelum dipulihkan.</div>
+            <button type="button" id="btnRunRestore" class="btn btn-err hidden">Konfirmasi &amp; Pulihkan Data JSON</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div>
+            <h2 class="sec-title">Daftar Akun Karyawan &amp; Ubah Divisi</h2>
+            <p class="sec-sub">Pindahkan karyawan antara divisi <strong>Potong</strong> dan <strong>Produksi</strong> atau nonaktifkan akun langsung dari sini.</p>
+          </div>
+          <div class="table-wrap">
+            <table style="min-width:620px;">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Username</th>
+                  <th>Divisi / Role</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbUsers"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FLOATING BOTTOM PILL -->
+    <div class="float-wrap no-print">
+      <button type="button" id="btnFloatingSlip" class="float-pill">
+        <span class="float-plus">+</span>
+        <span>SLIP GAJI PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 1: DETAIL PENARIKAN KARYAWAN (JEJAK ESTAFET + FILTER WAKTU + LIHAT SELENGKAPNYA) -->
+  <div id="workerModal" class="modal-bg hidden no-print">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <span class="badge b-ice">JEJAK PENARIKAN &amp; ESTAFET</span>
+          <h3 id="wmTitle" class="sec-title" style="margin-top:5px;">Detail Karyawan</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="workerModal">&times;</button>
       </div>
 
-      <div class="card">
-        <h2>Backup &amp; Restore Data (Pengganti Auto-Backup Paket Gratis)</h2>
-        <div class="sub" style="margin-bottom:12px;">Unduh backup JSON &amp; Excel minimal seminggu sekali (setiap selesai gajian) dan simpan ke Google Drive.</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="btnBackupExcel" class="btn btn-outline">Download Backup Excel (.xlsx)</button>
-          <button id="btnBackupJson" class="btn btn-primary">Download Backup Lengkap (.json)</button>
-        </div>
-        <div class="restore-box">
-          <label for="restoreFile">Restore Data dari File Backup (.json)</label>
-          <input id="restoreFile" type="file" accept=".json" style="margin-bottom:8px;" />
-          <div id="restorePreview" style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Pilih file .json untuk melihat pratinjau jumlah data sebelum dipulihkan.</div>
-          <button id="btnRunRestore" class="btn btn-danger hidden">Konfirmasi &amp; Pulihkan Data JSON</button>
-        </div>
+      <div class="preset-chips no-scrollbar">
+        <button type="button" class="btn btn-soft btn-sm" data-wpreset="today">Hari Ini</button>
+        <button type="button" class="btn btn-soft btn-sm active" data-wpreset="week">Minggu Ini</button>
+        <button type="button" class="btn btn-soft btn-sm" data-wpreset="month">Bulan Ini</button>
+        <button type="button" class="btn btn-soft btn-sm" data-wpreset="all">Semua</button>
+      </div>
+      <div class="grid-2">
+        <div><label class="fl" for="wmFrom">Dari</label><input id="wmFrom" type="date" /></div>
+        <div><label class="fl" for="wmTo">Sampai</label><input id="wmTo" type="date" /></div>
       </div>
 
-      <div class="card">
-        <h2>Daftar Akun Karyawan &amp; Ubah Divisi</h2>
-        <div class="sub" style="margin-bottom:10px;">Anda bisa memindahkan karyawan antara divisi <strong>Potong</strong> dan <strong>Produksi</strong> atau menonaktifkan akun langsung dari sini.</div>
+      <div id="wmStats" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;"></div>
+      <div id="wmList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button type="button" id="btnMoreWorker" class="load-more-btn hidden">Lihat Selengkapnya</button>
+      <button type="button" id="btnSlipFromWorker" class="btn btn-blue" style="width:100%;">Cetak Slip Gaji PDF</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: TABEL BAGAN SEJAJAR LAYAR PENUH (+ KOLOM TOTAL PALING KANAN) -->
+  <div id="baganFullModal" class="modal-bg hidden no-print">
+    <div class="modal-sheet modal-wide" style="padding:0; overflow:hidden;">
+      <div style="padding:14px 18px; background:var(--canvas); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <span class="badge b-ice">LAYAR PENUH ADMIN</span>
+          <h3 class="sec-title" style="margin-top:4px;">Tabel Bagan Sejajar Lengkap (+ Kolom TOTAL)</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="baganFullModal">&times;</button>
+      </div>
+      <div style="padding:14px; overflow:auto; flex:1;">
         <div class="table-wrap">
-          <table style="min-width:650px;">
+          <table>
             <thead>
               <tr>
-                <th>Nama</th>
-                <th>Username</th>
-                <th>Divisi / Role</th>
-                <th>Status</th>
-                <th>Aksi</th>
+                <th>Roll &amp; Pemotong</th>
+                <th>Model &amp; Potong</th>
+                <th>Pekerja, Jasa &amp; Estafet</th>
+                <th style="text-align:center;">OK</th>
+                <th style="text-align:center;">Reject</th>
+                <th style="text-align:center;">Balance</th>
+                <th class="col-jahit">Jahit</th>
+                <th class="col-obras">Obras</th>
+                <th class="col-overdeck">Overdeck</th>
+                <th class="col-total">TOTAL</th>
               </tr>
             </thead>
-            <tbody id="tbUsers"></tbody>
+            <tbody id="tbBaganFull"></tbody>
+            <tfoot id="tfBaganFull"></tfoot>
           </table>
         </div>
       </div>
-    </section>
+    </div>
   </div>
 
-  <!-- MODAL CETAK SLIP GAJI PDF A4 -->
-  <div id="slipModal" class="modal-backdrop hidden">
-    <div id="slipModalBox" class="modal-box">
-      <div class="modal-bar no-print">
-        <div class="modal-bar-row">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:13px;">Karyawan:</strong>
+  <!-- MODAL 3: AKTIVITAS KLAIM & ESTAFET (FILTER WAKTU + BATAS 5 + LIHAT SELENGKAPNYA) -->
+  <div id="aktivitasModal" class="modal-bg hidden no-print">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h3 class="sec-title">Aktivitas Klaim &amp; Estafet</h3>
+          <p class="sec-sub">Jejak siapa mengambil dari siapa secara transparan</p>
+        </div>
+        <button type="button" class="modal-close" data-close="aktivitasModal">&times;</button>
+      </div>
+      <div class="preset-chips no-scrollbar">
+        <button type="button" class="btn btn-soft btn-sm" data-apreset="today">Hari Ini</button>
+        <button type="button" class="btn btn-soft btn-sm active" data-apreset="week">Minggu Ini</button>
+        <button type="button" class="btn btn-soft btn-sm" data-apreset="month">Bulan Ini</button>
+        <button type="button" class="btn btn-soft btn-sm" data-apreset="all">Semua</button>
+      </div>
+      <div class="grid-2">
+        <div><label class="fl" for="amFrom">Dari</label><input id="amFrom" type="date" /></div>
+        <div><label class="fl" for="amTo">Sampai</label><input id="amTo" type="date" /></div>
+      </div>
+      <div id="amList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <button type="button" id="btnMoreAktivitas" class="load-more-btn hidden">Lihat Selengkapnya</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SLIP GAJI PDF A4 -->
+  <div id="slipModal" class="modal-bg hidden">
+    <div id="slipModalBox" class="modal-sheet" style="max-width:740px; padding:0; overflow:hidden;">
+      <div class="slip-bar no-print">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="font-size:12.5px;">Karyawan:</strong>
             <select id="slipKaryawanSelect"></select>
           </div>
-          <div style="display:flex; gap:7px;">
-            <button id="btnPrintSlipNow" class="btn btn-top-accent btn-sm">Cetak / Simpan PDF A4</button>
-            <button id="btnCloseSlip" class="btn btn-top btn-sm">Tutup</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="btnPrintSlipNow" class="btn btn-ok btn-sm">Cetak / Simpan PDF A4</button>
+            <button type="button" class="btn btn-soft btn-sm" data-close="slipModal">Tutup</button>
           </div>
         </div>
-        <div class="modal-bar-row" style="border-top:1px solid rgba(255,255,255,0.14); padding-top:8px; font-size:12px;">
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <span style="color:#cbd5e1;">Periode Slip:</span>
-            <input id="slipStart" type="date" />
-            <span style="color:#cbd5e1;">s/d</span>
-            <input id="slipEnd" type="date" />
-          </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px; border-top:1px solid rgba(255,255,255,0.16); padding-top:8px;">
+          <span style="color:#DBEAFE;">Periode:</span>
+          <input id="slipStart" type="date" />
+          <span style="color:#DBEAFE;">s/d</span>
+          <input id="slipEnd" type="date" />
         </div>
       </div>
       <div id="slipBody" class="slip-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ZOOM FOTO SAMPEL WARNA -->
+  <div id="photoModal" class="modal-bg hidden no-print">
+    <div class="modal-sheet" style="max-width:360px; align-items:center; text-align:center;">
+      <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+        <strong id="photoModalTitle" style="font-size:14px;">Sampel Warna Kain</strong>
+        <button type="button" class="modal-close" data-close="photoModal">&times;</button>
+      </div>
+      <img id="photoModalImg" alt="Sampel Warna" style="width:100%; max-height:300px; object-fit:contain; border-radius:16px; border:1px solid var(--border); background:var(--canvas);" />
+      <p id="photoModalSub" class="sec-sub"></p>
     </div>
   </div>
 
@@ -738,19 +1247,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      collection,
-      getDocs,
-      query,
-      where,
-      orderBy,
-      limit,
-      serverTimestamp
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -767,30 +1264,28 @@
     const db = getFirestore(app);
 
     let appConfig = {
-      namaKonveksi: "WiA'a Hijab",
-      alamat: "-",
-      kontak: "-",
-      status: "aktif",
+      namaKonveksi: "WiA'a Hijab", alamat: "-", kontak: "-", status: "aktif",
       pesanSuspend: "Akses aplikasi sedang ditangguhkan sementara.",
-      modeUpahPotong: "roll",
-      tarifPotongPerRoll: 15000,
-      tarifPotongPerKg: 0
+      modeUpahPotong: "roll", tarifPotongPerRoll: 15000, tarifPotongPerKg: 0
     };
     let usersList = [];
     let modelsList = [];
     let batchesList = [];
     let entriesList = [];
     let parsedRestoreData = null;
+    let selectedGroupId = null;
+    let showAllWorkersScope = false;
+    let isCensored = false;
+
+    // Pagination limits (Revisi #4: default 5 data)
+    let potongLimit = 5;
+    let wmLimit = 5;
+    let amLimit = 5;
+    let activeWorkerModalName = "";
 
     const rupiah = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
-    const todayStr = () => {
-      const d = new Date();
-      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    };
-    const daysAgoStr = (days) => {
-      const d = new Date(Date.now() - days * 86400000);
-      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    };
+    const todayStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+    const daysAgoStr = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
     const firstOfMonthStr = () => todayStr().slice(0, 8) + "01";
     const fmtDateID = (iso) => {
       if (!iso) return "-";
@@ -798,44 +1293,62 @@
       const p = iso.split("-");
       return p.length === 3 ? `${parseInt(p[2], 10)} ${bln[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}` : iso;
     };
-    const countDays = (s, e) => {
-      if (!s || !e) return 0;
-      const diff = Math.round((new Date(e) - new Date(s)) / 86400000) + 1;
-      return diff > 0 ? diff : 0;
-    };
+    const countDays = (s, e) => (!s || !e) ? 0 : Math.max(0, Math.round((new Date(e) - new Date(s)) / 86400000) + 1);
     const inRange = (d, s, e) => (!s || d >= s) && (!e || d <= e);
+    const initials = (name) => (name || "B").trim().split(/\s+/).slice(0, 2).map(s => s[0]).join("").toUpperCase();
 
     function showToast(msg, isErr = false) {
       const wrap = document.getElementById("toastWrap");
-      const div = document.createElement("div");
-      div.className = "toast-msg" + (isErr ? " err" : "");
-      div.textContent = msg;
-      wrap.appendChild(div);
-      setTimeout(() => div.remove(), 3800);
+      const el = document.createElement("div");
+      el.className = "toast-item" + (isErr ? " err" : "");
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; setTimeout(() => el.remove(), 260); }, 2900);
     }
 
-    // === NAVIGASI MENU ===
+    // Close modals
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.add("hidden"));
+    });
+    document.querySelectorAll(".modal-bg").forEach(bg => {
+      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.add("hidden"); });
+    });
+
+    function openPhotoZoom(src, title, sub = "") {
+      if (!src) return;
+      document.getElementById("photoModalImg").src = src;
+      document.getElementById("photoModalTitle").textContent = title || "Sampel Warna Kain";
+      document.getElementById("photoModalSub").textContent = sub;
+      document.getElementById("photoModal").classList.remove("hidden");
+    }
+
+    function applyPresetDates(preset, fromId, toId) {
+      const t = todayStr();
+      if (preset === "today") { document.getElementById(fromId).value = t; document.getElementById(toId).value = t; }
+      else if (preset === "3days") { document.getElementById(fromId).value = daysAgoStr(2); document.getElementById(toId).value = t; }
+      else if (preset === "week") { document.getElementById(fromId).value = daysAgoStr(6); document.getElementById(toId).value = t; }
+      else if (preset === "month") { document.getElementById(fromId).value = firstOfMonthStr(); document.getElementById(toId).value = t; }
+      else { document.getElementById(fromId).value = ""; document.getElementById(toId).value = ""; }
+    }
+
+    // === NAVIGASI PILL ===
     function switchTab(tabId) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
-      document.querySelectorAll(".menu-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
-      document.getElementById("mobileMenuSelect").value = tabId;
-      if (tabId === "tabRanking") renderRanking();
-      if (tabId === "tabBagan") renderBagan();
+      document.querySelectorAll(".nav-pill-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       if (tabId === "tabBoard") renderLiveBoard();
+      if (tabId === "tabBagan") renderBagan();
+      if (tabId === "tabRanking") renderRanking();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    document.querySelectorAll(".menu-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-    document.getElementById("mobileMenuSelect").addEventListener("change", (e) => switchTab(e.target.value));
+    document.querySelectorAll(".nav-pill-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("btnBrandHome").addEventListener("click", () => switchTab("tabBoard"));
+    document.getElementById("btnGoBaganTop").addEventListener("click", () => switchTab("tabBagan"));
+    document.getElementById("btnLogout").addEventListener("click", async () => { await signOut(auth); window.location.href = "index.html"; });
 
-    document.getElementById("btnLogout").addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "index.html";
-    });
-
-    // === HELPER GROUP ROLL & KUOTA ===
+    // === HELPER ROLL, FOTO, QUOTA, ESTAFET ===
     function getUsedQuota(batchId, jasa) {
-      return entriesList
-        .filter(e => e.batchId === batchId && e.jasa === jasa)
+      return entriesList.filter(e => e.batchId === batchId && e.jasa === jasa)
         .reduce((s, e) => s + (Number(e.jumlahBagus) || 0) + (Number(e.jumlahRijek) || 0), 0);
     }
 
@@ -845,20 +1358,14 @@
         const gid = b.rollGroupId || b.id;
         if (!map.has(gid)) {
           map.set(gid, {
-            groupId: gid,
-            tanggal: b.tanggal,
-            warna: b.warna,
-            beratKg: Number(b.beratKg) || 0,
-            jumlahRoll: 0,
-            totalUpahPotong: 0,
-            namaPotong: b.namaPotong || "Pemotong",
-            uidPotong: b.uidPotong || "",
-            items: []
+            groupId: gid, tanggal: b.tanggal, warna: b.warna, beratKg: Number(b.beratKg) || 0,
+            jumlahRoll: 0, totalUpahPotong: 0, namaPotong: b.namaPotong || "Pemotong", fotoWarna: b.fotoWarna || "", items: []
           });
         }
         const g = map.get(gid);
         g.jumlahRoll += Number(b.jumlahRoll) || 0;
         g.totalUpahPotong += Number(b.totalUpahPotong) || 0;
+        if (!g.fotoWarna && b.fotoWarna) g.fotoWarna = b.fotoWarna;
         g.items.push(b);
       });
       const groups = Array.from(map.values());
@@ -869,197 +1376,318 @@
       return groups;
     }
 
-    // === LOAD DATA ===
-    async function loadMasterData() {
-      const cfgSnap = await getDoc(doc(db, "config", "app"));
-      if (cfgSnap.exists()) appConfig = { ...appConfig, ...cfgSnap.data() };
-
-      document.getElementById("appTitle").textContent = appConfig.namaKonveksi || "Dashboard Bos / Admin Konveksi";
-      document.title = `Admin — ${appConfig.namaKonveksi || "Sistem Konveksi"}`;
-      document.getElementById("cNama").value = appConfig.namaKonveksi || "";
-      document.getElementById("cModePotong").value = appConfig.modeUpahPotong || "roll";
-      document.getElementById("cTarifRoll").value = Number(appConfig.tarifPotongPerRoll) || 0;
-      document.getElementById("cTarifKg").value = Number(appConfig.tarifPotongPerKg) || 0;
-      document.getElementById("cAlamat").value = appConfig.alamat || "";
-      document.getElementById("cKontak").value = appConfig.kontak || "";
-      document.getElementById("cStatus").value = appConfig.status || "aktif";
-      document.getElementById("cPesanSuspend").value = appConfig.pesanSuspend || "";
-
-      const [uSnap, mSnap] = await Promise.all([
-        getDocs(collection(db, "users")),
-        getDocs(collection(db, "models"))
-      ]);
-      usersList = uSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
-      modelsList = mSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
-
-      renderModels();
-      renderUsers();
+    function getBatchPhoto(batch) {
+      if (!batch) return "";
+      if (batch.fotoWarna) return batch.fotoWarna;
+      const gid = batch.rollGroupId || batch.id;
+      const sib = batchesList.find(x => (x.rollGroupId || x.id) === gid && x.fotoWarna);
+      return sib ? sib.fotoWarna : "";
     }
 
-    async function loadOperationalData() {
-      // Ambil 250 batch & 90 hari setoran terakhir agar hemat kuota baca tapi cukup untuk filter mingguan/bulanan
-      const since = daysAgoStr(90);
-      const [bSnap, eSnap] = await Promise.all([
-        getDocs(query(collection(db, "batches"), orderBy("createdAt", "desc"), limit(250))),
-        getDocs(query(collection(db, "entries"), where("tanggal", ">=", since)))
-      ]);
-      batchesList = bSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-      entriesList = eSnap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
-
-      renderKpi();
-      renderLiveBoard();
-      renderBagan();
-      renderRanking();
+    function formatEstafetBadge(entry, batch) {
+      const j = (entry.jasa || "").toLowerCase();
+      if (entry.sumberNama) {
+        const srcPart = entry.sumberBagian || (j === "jahit" ? "Potong" : j === "obras" ? "Jahit" : "Obras");
+        const verb = j === "jahit" ? "potongan" : j === "obras" ? "jahitan" : "obrasan";
+        return `Ambil ${verb} dari <strong>${entry.sumberNama} [${srcPart}]</strong>`;
+      }
+      if (j === "jahit") return `Ambil potongan dari <strong>${batch?.namaPotong || "-"} [Potong]</strong>`;
+      if (j === "obras") {
+        const jahiters = [...new Set(entriesList.filter(x => x.batchId === entry.batchId && x.jasa === "jahit").map(x => x.namaKaryawan))];
+        return jahiters.length ? `Ambil jahitan dari <strong>${jahiters.join(", ")} [Jahit]</strong>` : `Dari potongan <strong>${batch?.namaPotong || "-"} [Potong]</strong>`;
+      }
+      if (j === "overdeck") {
+        const obrasers = [...new Set(entriesList.filter(x => x.batchId === entry.batchId && x.jasa === "obras").map(x => x.namaKaryawan))];
+        return obrasers.length ? `Ambil obrasan dari <strong>${obrasers.join(", ")} [Obras]</strong>` : `Dari potongan <strong>${batch?.namaPotong || "-"} [Potong]</strong>`;
+      }
+      return "";
     }
 
-    // === KPI ATAS ===
+    // === KPI ===
     function renderKpi() {
       const totalRoll = batchesList.reduce((s, b) => s + (Number(b.jumlahRoll) || 0), 0);
       const totalPotongPcs = batchesList.reduce((s, b) => s + (Number(b.jumlahPotong) || 0), 0);
       const totalUpahPotong = batchesList.reduce((s, b) => s + (Number(b.totalUpahPotong) || 0), 0);
       let okJahit = 0, rejJahit = 0, sisaJahit = 0, totalUpahProd = 0;
 
-      batchesList.forEach(b => {
-        sisaJahit += Math.max(0, (Number(b.jumlahPotong) || 0) - getUsedQuota(b.id, "jahit"));
-      });
+      batchesList.forEach(b => { sisaJahit += Math.max(0, (Number(b.jumlahPotong) || 0) - getUsedQuota(b.id, "jahit")); });
       entriesList.forEach(e => {
         totalUpahProd += Number(e.totalUpah) || 0;
-        if (e.jasa === "jahit") {
-          okJahit += Number(e.jumlahBagus) || 0;
-          rejJahit += Number(e.jumlahRijek) || 0;
-        }
+        if (e.jasa === "jahit") { okJahit += Number(e.jumlahBagus) || 0; rejJahit += Number(e.jumlahRijek) || 0; }
       });
 
       document.getElementById("kpiRoll").textContent = `${totalRoll} Roll`;
-      document.getElementById("kpiPotongPcs").textContent = `${totalPotongPcs.toLocaleString("id-ID")} pcs hasil potongan`;
+      document.getElementById("kpiPotongPcs").textContent = `${totalPotongPcs.toLocaleString("id-ID")} pcs potongan`;
       document.getElementById("kpiJahitOk").textContent = `${okJahit.toLocaleString("id-ID")} pcs`;
-      document.getElementById("kpiJahitMeta").textContent = `Sisa: ${sisaJahit} pcs • Reject: ${rejJahit} pcs`;
+      document.getElementById("kpiJahitMeta").textContent = `Sisa: ${sisaJahit} • Reject: ${rejJahit}`;
       document.getElementById("kpiUpahPotong").textContent = rupiah(totalUpahPotong);
       document.getElementById("kpiPotongRateNote").textContent = appConfig.modeUpahPotong === "kg"
-        ? `Mode Per Kg (${rupiah(appConfig.tarifPotongPerKg)}/kg)`
-        : `Mode Per Roll (${rupiah(appConfig.tarifPotongPerRoll)}/roll)`;
+        ? `Per Kg (${rupiah(appConfig.tarifPotongPerKg)}/kg)` : `Per Roll (${rupiah(appConfig.tarifPotongPerRoll)}/roll)`;
       document.getElementById("kpiUpahProd").textContent = rupiah(totalUpahProd);
     }
 
-    // === MENU 1: PAPAN UTAMA BERSAMA ===
+    // === TAB 1: PAPAN UTAMA BERSAMA ===
     function renderLiveBoard() {
-      const selP = document.getElementById("boardFilterPemotong");
-      const curP = selP.value;
-      const pemotongNames = [...new Set(batchesList.map(b => b.namaPotong).filter(Boolean))].sort();
-      selP.innerHTML = `<option value="ALL">Semua Tukang Potong</option>` +
-        pemotongNames.map(n => `<option value="${n}">Potongan: ${n}</option>`).join("");
-      if (pemotongNames.includes(curP)) selP.value = curP;
-
-      const fPemotong = selP.value;
-      const fStatus = document.getElementById("boardFilterStatus").value;
-      const kwList = (document.getElementById("boardSearch").value || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
-
-      // Live Feed 3 terbaru
-      const feedEl = document.getElementById("liveActivityFeed");
-      const latest3 = [...entriesList].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 3);
-      feedEl.innerHTML = latest3.length
-        ? latest3.map(e => {
-            const b = batchesList.find(x => x.id === e.batchId);
-            return `<div class="feed-item">
-              <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-                <strong>${e.namaKaryawan}</strong>
-                <span style="font-size:10.5px; color:#cbd5e1;">${fmtDateID(e.tanggal)}</span>
-              </div>
-              <div>Ambil <strong style="color:#6ee7b7;">${(Number(e.jumlahBagus)||0)+(Number(e.jumlahRijek)||0)} pcs ${(e.jasa||"").toUpperCase()}</strong> (${e.warna} - ${e.namaModel}) dari <strong style="color:#fcd34d;">${b?.namaPotong || "-"}</strong>.</div>
-            </div>`;
-          }).join("")
-        : `<div class="feed-item">Belum ada aktivitas setoran terbaru.</div>`;
-
-      const groups = groupBatchesByRoll(batchesList).filter(g => {
-        if (fPemotong !== "ALL" && g.namaPotong !== fPemotong) return false;
-        if (kwList.length) {
-          const hay = [g.warna, g.namaPotong, g.tanggal, ...g.items.map(i => i.namaModel)].join(" ").toLowerCase();
-          if (!kwList.every(k => hay.includes(k))) return false;
-        }
-        if (fStatus !== "ALL") {
-          const hasOpen = g.items.some(it => {
-            const t = Number(it.jumlahPotong) || 0;
-            return getUsedQuota(it.id, "jahit") < t || getUsedQuota(it.id, "obras") < t || getUsedQuota(it.id, "overdeck") < t;
-          });
-          if (fStatus === "OPEN" && !hasOpen) return false;
-          if (fStatus === "DONE" && hasOpen) return false;
-        }
-        return true;
-      });
-
-      const el = document.getElementById("liveBoardCards");
+      const groups = groupBatchesByRoll(batchesList);
       if (!groups.length) {
-        el.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">Belum ada batch potongan yang cocok.</div>`;
+        document.getElementById("potonganCarousel").innerHTML = `<div style="padding:20px; color:var(--muted); font-size:12.5px;">Belum ada batch potongan kain.</div>`;
+        document.getElementById("carouselDots").innerHTML = "";
+        document.getElementById("workerPullGrid").innerHTML = "";
+        document.getElementById("modelBreakdownCards").innerHTML = "";
         return;
       }
+      if (!selectedGroupId || !groups.some(g => g.groupId === selectedGroupId)) selectedGroupId = groups[0].groupId;
 
+      const carEl = document.getElementById("potonganCarousel");
+      const miniHtml = `
+        <button type="button" class="mini-ice-card" id="btnMiniBagan">
+          <div class="mini-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </div>
+          <div style="position:relative; z-index:1; margin-top:22px;">
+            <div style="font-size:10px; font-weight:700; color:var(--blue-deep);">${groups.length} Roll</div>
+            <div style="font-size:12px; font-weight:800; color:var(--ink); line-height:1.2; margin-top:2px;">Lihat<br>Bagan</div>
+          </div>
+        </button>`;
+
+      const cardsHtml = groups.slice(0, 15).map(g => {
+        const totalPcs = g.items.reduce((s, it) => s + (Number(it.jumlahPotong) || 0), 0);
+        const usedJahit = g.items.reduce((s, it) => s + getUsedQuota(it.id, "jahit"), 0);
+        const sisaJahit = Math.max(0, totalPcs - usedJahit);
+        const isSel = g.groupId === selectedGroupId;
+        const mainNum = isCensored ? "**** pcs" : `${totalPcs} pcs`;
+        const subInfo = isCensored ? `Sisa **** • ${g.beratKg} kg` : (sisaJahit > 0 ? `Sisa ${sisaJahit} pcs belum dijahit` : "Penuh / Balance ✓");
+
+        return `
+          <div class="hero-blue-card ${isSel ? "selected" : "dim"}" data-sel-group="${g.groupId}">
+            <div style="position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                ${g.fotoWarna ? `<img src="${g.fotoWarna}" class="swatch-thumb" data-zoom-src="${g.fotoWarna}" data-zoom-title="Warna ${g.warna}" data-zoom-sub="Dipotong oleh ${g.namaPotong} • ${fmtDateID(g.tanggal)}" alt="Sampel ${g.warna}" />` : ""}
+                <div style="min-width:0;">
+                  <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:#DBEAFE;">DIPOTONG • ${g.namaPotong}</div>
+                  <div style="font-size:16px; font-weight:800; color:#FFF; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.warna} <span style="font-size:11.5px; font-weight:600; color:#DBEAFE;">(${g.beratKg}kg)</span></div>
+                </div>
+              </div>
+              <span style="padding:3px 8px; border-radius:999px; background:#FFF; color:var(--blue-deep); font-size:10px; font-weight:800; flex-shrink:0;">${isSel ? "Utama" : fmtDateID(g.tanggal).slice(0, 6)}</span>
+            </div>
+            <div style="position:relative; z-index:1; margin-top:16px;">
+              <div style="font-size:10.5px; font-weight:600; color:#DBEAFE;">Jumlah potongan utama</div>
+              <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
+                <span style="font-size:22px; font-weight:800;">${mainNum}</span>
+                <button type="button" class="btn-censor" style="border:none; background:rgba(255,255,255,0.16); color:#FFF; width:28px; height:28px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Sensor / Buka Angka">
+                  <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </button>
+              </div>
+              <div style="font-size:11px; font-weight:700; color:#DBEAFE; margin-top:3px;">${subInfo}</div>
+            </div>
+          </div>`;
+      }).join("");
+
+      carEl.innerHTML = miniHtml + cardsHtml;
+      document.getElementById("btnMiniBagan").onclick = () => switchTab("tabBagan");
+      carEl.querySelectorAll("[data-sel-group]").forEach(c => { c.onclick = () => { selectedGroupId = c.dataset.selGroup; showAllWorkersScope = false; renderLiveBoard(); }; });
+      carEl.querySelectorAll(".btn-censor").forEach(b => { b.onclick = (e) => { e.stopPropagation(); isCensored = !isCensored; renderLiveBoard(); }; });
+      carEl.querySelectorAll("[data-zoom-src]").forEach(img => { img.onclick = (e) => { e.stopPropagation(); openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle, img.dataset.zoomSub); }; });
+
+      document.getElementById("carouselDots").innerHTML = groups.slice(0, 10).map(g =>
+        `<button type="button" class="dot-btn ${g.groupId === selectedGroupId ? "active" : ""}" data-dot="${g.groupId}"></button>`
+      ).join("");
+      document.querySelectorAll("[data-dot]").forEach(d => { d.onclick = () => { selectedGroupId = d.dataset.dot; showAllWorkersScope = false; renderLiveBoard(); }; });
+
+      const activeGroup = groups.find(g => g.groupId === selectedGroupId) || groups[0];
+      const itemIds = activeGroup.items.map(i => i.id);
+      document.getElementById("activeBatchHint").textContent = showAllWorkersScope
+        ? "Semua penarikan dari seluruh roll aktif"
+        : `Potongan ${activeGroup.warna} (oleh ${activeGroup.namaPotong}) • Ketuk nama untuk detail estafet & slip`;
+      document.getElementById("btnToggleScope").textContent = showAllWorkersScope ? `Khusus ${activeGroup.warna}` : "Semua Batch";
+
+      const rel = showAllWorkersScope ? entriesList : entriesList.filter(e => itemIds.includes(e.batchId));
+      const wMap = {};
+      rel.forEach(e => {
+        const nama = e.namaKaryawan || "Karyawan";
+        if (!wMap[nama]) wMap[nama] = { nama, total: 0, reject: 0, jasaSet: new Set() };
+        wMap[nama].total += (Number(e.jumlahBagus) || 0) + (Number(e.jumlahRijek) || 0);
+        wMap[nama].reject += Number(e.jumlahRijek) || 0;
+        if (e.jasa) wMap[nama].jasaSet.add(e.jasa);
+      });
+      const workers = Object.values(wMap).sort((a, b) => b.total - a.total);
+      const grid = document.getElementById("workerPullGrid");
+      grid.innerHTML = workers.length ? workers.map((w, idx) => {
+        const jasaLbl = [...w.jasaSet].map(j => j.charAt(0).toUpperCase() + j.slice(1)).join("/");
+        return `
+          <button type="button" class="worker-tile-btn" data-worker="${w.nama}">
+            <div class="worker-bubble tile-${idx % 5}">
+              <span style="font-size:15px; font-weight:800; line-height:1;">${w.total}</span>
+              <span style="font-size:9px; font-weight:700; opacity:0.85; margin-top:2px;">pcs</span>
+              ${w.reject > 0 ? `<span class="rj-badge">${w.reject}R</span>` : ""}
+            </div>
+            <span class="worker-name">${w.nama}</span>
+            <span class="worker-role">${jasaLbl || "-"}</span>
+          </button>`;
+      }).join("") : `<div style="grid-column:1/-1; font-size:12px; color:var(--muted);">Belum ada penarikan pada roll ini.</div>`;
+
+      grid.querySelectorAll("[data-worker]").forEach(btn => { btn.onclick = () => openWorkerModal(btn.dataset.worker); });
+
+      // Pecahan Model & Sisa Kuota
       const stages = [
-        { key: "jahit", label: "Jahit", fill: "fill-jahit" },
-        { key: "obras", label: "Obras", fill: "fill-obras" },
-        { key: "overdeck", label: "Overdeck", fill: "fill-overdeck" }
+        { key: "jahit", label: "Jahit", cls: "pf-jahit" },
+        { key: "obras", label: "Obras", cls: "pf-obras" },
+        { key: "overdeck", label: "Overdeck", cls: "pf-overdeck" }
       ];
-
-      el.innerHTML = groups.map(g => {
-        const totPcs = g.items.reduce((s, it) => s + (Number(it.jumlahPotong) || 0), 0);
-        const modelsHtml = g.items.map((it, idx) => {
-          const tipe = it.tipePecahan || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
-          const target = Number(it.jumlahPotong) || 0;
-          const stHtml = stages.map(st => {
-            const claims = entriesList.filter(e => e.batchId === it.id && e.jasa === st.key);
-            const used = claims.reduce((s, e) => s + (Number(e.jumlahBagus) || 0) + (Number(e.jumlahRijek) || 0), 0);
-            const sisa = Math.max(0, target - used);
-            const pct = target > 0 ? Math.min(100, Math.round((used / target) * 100)) : 0;
-            const chips = claims.length
-              ? claims.map(c => `<span class="chip">${c.namaKaryawan}: <strong>${c.jumlahBagus} OK</strong>${c.jumlahRijek > 0 ? `<span style="color:#b91c1c;">+${c.jumlahRijek} Rj</span>` : ""}</span>`).join(" ")
-              : `<span style="color:#94a3b8; font-size:11px; font-style:italic;">Belum diambil</span>`;
-            return `<div class="stage-box">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-                <div><strong style="font-size:12px; color:var(--navy-900); text-transform:uppercase;">${st.label}</strong> <span style="font-size:11.5px; color:var(--muted);">${used}/${target} pcs (${pct}%)</span></div>
+      document.getElementById("modelBreakdownCards").innerHTML = activeGroup.items.map((it, idx) => {
+        const tipe = it.tipePecahan || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
+        const target = Number(it.jumlahPotong) || 0;
+        const rows = stages.map(st => {
+          const used = getUsedQuota(it.id, st.key);
+          const sisa = Math.max(0, target - used);
+          const pct = target > 0 ? Math.min(100, Math.round((used / target) * 100)) : 0;
+          return `
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+                <span style="font-weight:800; color:#334155;">${st.label} <span style="color:var(--muted); font-weight:600;">(${used}/${target})</span></span>
                 ${sisa > 0 ? `<span class="badge b-warn">Sisa ${sisa} pcs</span>` : `<span class="badge b-ok">&#10003; Balance</span>`}
               </div>
-              <div class="prog-track"><div class="prog-fill ${st.fill}" style="width:${pct}%"></div></div>
-              <div style="display:flex; flex-wrap:wrap; gap:4px; align-items:center;"><span style="font-size:10.5px; font-weight:700; color:var(--muted);">Diambil:</span> ${chips}</div>
+              <div class="prog-track"><div class="prog-fill ${st.cls}" style="width:${pct}%"></div></div>
             </div>`;
-          }).join("");
-
-          return `<div class="model-box">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:8px; margin-bottom:9px; border-bottom:1px solid #eef2f7;">
-              <div>
-                <span class="badge ${tipe === "Angka Bulat" ? "b-bulat" : "b-sisa"}">${tipe}</span>
-                <div style="font-size:14.5px; font-weight:800; color:var(--navy-900); margin-top:3px;">${it.namaModel}</div>
-              </div>
-              <span class="badge b-navy" style="font-size:12px; padding:4px 9px;">${target} pcs</span>
-            </div>
-            ${stHtml}
-          </div>`;
         }).join("");
-
-        return `<article class="batch-card">
-          <div class="batch-head">
-            <div style="display:flex; align-items:center; gap:10px;">
-              <div class="avatar-cut">${(g.namaPotong || "P").charAt(0).toUpperCase()}</div>
+        return `
+          <div class="model-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
-                <span class="cut-pill">Dipotong oleh: ${g.namaPotong}</span>
-                <span style="font-size:11.5px; color:var(--muted); margin-left:6px; font-weight:600;">${fmtDateID(g.tanggal)}</span>
-                <div style="font-size:15px; font-weight:800; color:var(--navy-900); margin-top:3px;">Warna ${g.warna} <span style="font-size:12px; color:var(--muted); font-weight:600;">(${g.jumlahRoll} Roll • ${g.beratKg} kg • Total ${totPcs} pcs)</span></div>
+                <span class="badge ${tipe === "Angka Bulat" ? "b-ice" : "b-warn"}">${tipe}</span>
+                <div style="font-size:14.5px; font-weight:800; color:var(--ink); margin-top:4px;">${it.namaModel}</div>
               </div>
+              <span class="badge b-ink" style="font-size:11.5px; padding:4px 10px;">${target} pcs</span>
             </div>
-            <span class="badge b-navy">Upah Potong: ${rupiah(g.totalUpahPotong)}</span>
-          </div>
-          <div class="models-grid">${modelsHtml}</div>
-        </article>`;
+            <div style="display:flex; flex-direction:column; gap:8px;">${rows}</div>
+          </div>`;
       }).join("");
     }
+    document.getElementById("btnToggleScope").addEventListener("click", () => { showAllWorkersScope = !showAllWorkersScope; renderLiveBoard(); });
 
-    document.getElementById("boardFilterPemotong").addEventListener("change", renderLiveBoard);
-    document.getElementById("boardFilterStatus").addEventListener("change", renderLiveBoard);
-    document.getElementById("boardSearch").addEventListener("input", renderLiveBoard);
+    // === TAB 2: TABEL BAGAN SEJAJAR + KOLOM TOTAL PALING KANAN (REVISI #5) ===
+    // Menggabungkan jasa milik karyawan yang sama pada model/batch yang sama sehingga jika merangkap Jahit + Obras, kolom TOTAL otomatis menjumlahkan keduanya!
+    function buildBaganTableData(groups) {
+      let bodyHtml = "";
+      let sumJahit = 0, sumObras = 0, sumOverdeck = 0;
 
-    // === MENU 2: TABEL BAGAN SEJAJAR (ROWSPAN) ===
+      if (!groups.length) {
+        return {
+          bodyHtml: `<tr><td colspan="10" style="text-align:center; padding:22px; color:var(--muted);">Belum ada data potongan pada filter ini.</td></tr>`,
+          footHtml: ""
+        };
+      }
+
+      groups.forEach(g => {
+        // Kelompokkan entry per model -> per nama karyawan (untuk mendukung rangkap jasa dalam 1 baris + total gabungan)
+        const itemWorkerGroups = g.items.map(it => {
+          const rel = entriesList.filter(e => e.batchId === it.id);
+          const byWorker = new Map();
+          rel.forEach(e => {
+            const key = e.namaKaryawan || "Karyawan";
+            if (!byWorker.has(key)) byWorker.set(key, { nama: key, entries: [], uJ: 0, uO: 0, uV: 0, ok: 0, rj: 0 });
+            const w = byWorker.get(key);
+            w.entries.push(e);
+            const upah = Number(e.totalUpah) || 0;
+            if (e.jasa === "jahit") w.uJ += upah;
+            if (e.jasa === "obras") w.uO += upah;
+            if (e.jasa === "overdeck") w.uV += upah;
+            w.ok += Number(e.jumlahBagus) || 0;
+            w.rj += Number(e.jumlahRijek) || 0;
+          });
+          return { item: it, workers: byWorker.size ? Array.from(byWorker.values()) : [null] };
+        });
+
+        const totalGroupRows = itemWorkerGroups.reduce((s, x) => s + x.workers.length, 0);
+        let firstInGroup = true;
+
+        itemWorkerGroups.forEach((iw, idx) => {
+          const it = iw.item;
+          const tipe = it.tipePecahan || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
+          const rowSpan = iw.workers.length;
+
+          iw.workers.forEach((w, wIdx) => {
+            bodyHtml += `<tr>`;
+            if (firstInGroup) {
+              bodyHtml += `<td rowspan="${totalGroupRows}" class="td-group">
+                <div style="display:flex; gap:8px; align-items:flex-start;">
+                  ${g.fotoWarna ? `<img src="${g.fotoWarna}" class="swatch-mini" data-zoom-src="${g.fotoWarna}" data-zoom-title="Warna ${g.warna}" data-zoom-sub="Potong: ${g.namaPotong}" />` : ""}
+                  <div>
+                    <strong>${g.warna}</strong><br>
+                    <small>${g.jumlahRoll} Roll • ${g.beratKg} kg</small><br>
+                    <small>Potong: <strong>${g.namaPotong}</strong></small><br>
+                    <small style="color:var(--muted);">${fmtDateID(g.tanggal)}</small>
+                  </div>
+                </div>
+              </td>`;
+              firstInGroup = false;
+            }
+            if (wIdx === 0) {
+              bodyHtml += `<td rowspan="${rowSpan}">
+                <strong>${it.namaModel}</strong><br>
+                <span class="badge ${tipe === "Angka Bulat" ? "b-ice" : "b-warn"}" style="margin-top:3px;">${tipe}</span>
+                <div style="margin-top:4px;"><span class="badge b-ink">${it.jumlahPotong} pcs</span></div>
+              </td>`;
+            }
+
+            if (!w) {
+              bodyHtml += `<td colspan="4" style="text-align:center; color:var(--muted);">
+                Belum ada setoran — Sisa kuota: <strong>${it.jumlahPotong} pcs</strong>
+                <div style="margin-top:4px;"><button type="button" class="btn btn-err btn-sm" data-del-batch="${it.id}">Hapus Pecahan</button></div>
+              </td>
+              <td style="text-align:right;">-</td><td style="text-align:right;">-</td><td style="text-align:right;">-</td>
+              <td class="td-total">Rp 0</td>`;
+            } else {
+              sumJahit += w.uJ;
+              sumObras += w.uO;
+              sumOverdeck += w.uV;
+              const rowTotal = w.uJ + w.uO + w.uV;
+              const jasaBadges = w.entries.map(en => {
+                const est = formatEstafetBadge(en, it);
+                return `<div style="margin-top:3px; padding-top:3px; border-top:1px dashed #E2E8F0;">
+                  <span class="badge b-ice">${(en.jasa || "").toUpperCase()}</span>
+                  <small>${en.jumlahBagus} OK${en.jumlahRijek > 0 ? ` • ${en.jumlahRijek} Rj` : ""}</small>
+                  <button type="button" class="btn btn-err btn-sm" style="padding:1px 6px; font-size:9.5px; margin-left:4px;" data-del-entry="${en.id}" title="Hapus setoran">&times;</button>
+                  <div style="font-size:10px; color:var(--blue-deep);">${est}</div>
+                </div>`;
+              }).join("");
+
+              const lastJasa = w.entries[w.entries.length - 1].jasa;
+              const sisa = Math.max(0, (Number(it.jumlahPotong) || 0) - getUsedQuota(it.id, lastJasa));
+              const bal = sisa === 0 ? `<span class="badge b-ok">&#10003; Balance</span>` : `<span class="badge b-warn">Sisa ${sisa}</span>`;
+              const ketAll = w.entries.map(en => en.keterangan).filter(Boolean).join("; ");
+
+              bodyHtml += `
+                <td>
+                  <strong>${w.nama}</strong>${w.entries.length > 1 ? ` <span class="badge b-ok">Rangkap ${w.entries.length} Jasa</span>` : ""}
+                  ${jasaBadges}
+                </td>
+                <td style="text-align:center;"><strong>${w.ok}</strong></td>
+                <td style="text-align:center;">${w.rj > 0 ? `<span class="badge b-err">${w.rj}</span>${ketAll ? `<div style="font-size:9.5px; color:var(--muted); margin-top:2px;">${ketAll}</div>` : ""}` : `<span style="color:#94A3B8;">0</span>`}</td>
+                <td style="text-align:center;">${bal}</td>
+                <td style="text-align:right; white-space:nowrap;">${w.uJ ? rupiah(w.uJ) : "-"}</td>
+                <td style="text-align:right; white-space:nowrap;">${w.uO ? rupiah(w.uO) : "-"}</td>
+                <td style="text-align:right; white-space:nowrap;">${w.uV ? rupiah(w.uV) : "-"}</td>
+                <td class="td-total">${rupiah(rowTotal)}</td>`;
+            }
+            bodyHtml += `</tr>`;
+          });
+        });
+      });
+
+      const grandAll = sumJahit + sumObras + sumOverdeck;
+      const footHtml = `<tr>
+        <td colspan="6" style="text-align:right;">GRAND TOTAL UPAH PRODUKSI:</td>
+        <td style="text-align:right; white-space:nowrap;">${rupiah(sumJahit)}</td>
+        <td style="text-align:right; white-space:nowrap;">${rupiah(sumObras)}</td>
+        <td style="text-align:right; white-space:nowrap;">${rupiah(sumOverdeck)}</td>
+        <td class="ft-total">${rupiah(grandAll)}</td>
+      </tr>`;
+
+      return { bodyHtml, footHtml };
+    }
+
+    let lastFilteredGroups = [];
     function renderBagan() {
       const from = document.getElementById("baganFrom").value;
       const to = document.getElementById("baganTo").value;
@@ -1071,96 +1699,49 @@
       const fWarna = selW.value;
 
       const filteredBatches = batchesList.filter(b => inRange(b.tanggal, from, to) && (fWarna === "ALL" || b.warna === fWarna));
-      const groups = groupBatchesByRoll(filteredBatches);
+      lastFilteredGroups = groupBatchesByRoll(filteredBatches);
 
-      const tb = document.getElementById("tbBagan");
-      if (!groups.length) {
-        tb.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:18px; color:var(--muted);">Belum ada data potongan pada filter ini.</td></tr>`;
-      } else {
-        let html = "";
-        groups.forEach(g => {
-          const itemCounts = g.items.map(it => Math.max(1, entriesList.filter(e => e.batchId === it.id).length));
-          const totalGroupRows = itemCounts.reduce((a, b) => a + b, 0);
-          let firstInGroup = true;
+      const { bodyHtml, footHtml } = buildBaganTableData(lastFilteredGroups);
+      document.getElementById("tbBagan").innerHTML = bodyHtml;
+      document.getElementById("tfBagan").innerHTML = footHtml;
 
-          g.items.forEach((it, idx) => {
-            const rel = entriesList.filter(e => e.batchId === it.id);
-            const rowSpan = Math.max(1, rel.length);
-            const rows = rel.length ? rel : [null];
-            const tipe = it.tipePecahan || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
+      // Rekap Khusus Tukang Potong (Batas 5 + Lihat Selengkapnya)
+      const totalPot = lastFilteredGroups.reduce((s, g) => s + g.totalUpahPotong, 0);
+      document.getElementById("totalUpahPotongBadge").textContent = rupiah(totalPot);
 
-            rows.forEach((entry, eIdx) => {
-              html += `<tr>`;
-              if (firstInGroup) {
-                html += `<td rowspan="${totalGroupRows}" class="td-group">
-                  <strong>${g.warna}</strong><br>
-                  <small>${g.jumlahRoll} Roll • ${g.beratKg} kg</small><br>
-                  <small>Potong: <strong>${g.namaPotong}</strong></small><br>
-                  <small style="color:var(--muted);">${fmtDateID(g.tanggal)}</small>
-                </td>`;
-                firstInGroup = false;
-              }
-              if (eIdx === 0) {
-                html += `<td rowspan="${rowSpan}">
-                  <strong>${it.namaModel}</strong><br>
-                  <span class="badge ${tipe === "Angka Bulat" ? "b-bulat" : "b-sisa"}">${tipe}</span>
-                </td>
-                <td rowspan="${rowSpan}" style="text-align:center;">
-                  <span class="badge b-navy">${it.jumlahPotong} pcs</span>
-                </td>`;
-              }
-              if (!entry) {
-                html += `<td colspan="4" style="text-align:center; color:var(--muted);">Belum ada setoran — Sisa kuota: <strong>${it.jumlahPotong} pcs</strong></td>
-                  <td>-</td><td>-</td><td>-</td><td><strong>Rp 0</strong></td>
-                  <td><button class="btn btn-danger btn-sm" data-del-batch="${it.id}">Hapus</button></td>`;
-              } else {
-                const uJ = entry.jasa === "jahit" ? Number(entry.totalUpah) || 0 : 0;
-                const uO = entry.jasa === "obras" ? Number(entry.totalUpah) || 0 : 0;
-                const uV = entry.jasa === "overdeck" ? Number(entry.totalUpah) || 0 : 0;
-                const used = getUsedQuota(it.id, entry.jasa);
-                const sisa = (Number(it.jumlahPotong) || 0) - used;
-                const bal = sisa === 0
-                  ? `<span class="badge b-ok">&#10003; Balance</span>`
-                  : `<span class="badge b-warn">Sisa ${sisa} pcs</span>`;
-                html += `<td><strong>${entry.namaKaryawan}</strong><br><span class="badge b-navy">${(entry.jasa||"").toUpperCase()}</span> <small>${fmtDateID(entry.tanggal)}</small></td>
-                  <td><strong>${entry.jumlahBagus}</strong> pcs</td>
-                  <td>${entry.jumlahRijek > 0 ? `<span class="badge b-err">${entry.jumlahRijek} Rj</span><br><small>${entry.keterangan || "-"}</small>` : `<span style="color:#94a3b8;">0</span>`}</td>
-                  <td>${bal}</td>
-                  <td>${uJ ? rupiah(uJ) : "-"}</td>
-                  <td>${uO ? rupiah(uO) : "-"}</td>
-                  <td>${uV ? rupiah(uV) : "-"}</td>
-                  <td><strong>${rupiah(uJ + uO + uV)}</strong></td>
-                  <td><button class="btn btn-danger btn-sm" data-del-entry="${entry.id}">Hapus</button></td>`;
-              }
-              html += `</tr>`;
-            });
-          });
-        });
-        tb.innerHTML = html;
-      }
+      const shown = lastFilteredGroups.slice(0, potongLimit);
+      const listEl = document.getElementById("rekapPotongList");
+      listEl.innerHTML = shown.length ? shown.map(g => {
+        const ringkasan = g.items.map(i => `${i.namaModel} (${i.jumlahPotong} pcs)`).join(" + ");
+        return `
+          <div class="hist-card">
+            <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
+              ${g.fotoWarna ? `<img src="${g.fotoWarna}" class="swatch-mini" data-zoom-src="${g.fotoWarna}" data-zoom-title="Warna ${g.warna}" />` : ""}
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800; color:var(--ink);">${g.namaPotong} <span style="color:var(--muted); font-weight:600;">• ${fmtDateID(g.tanggal)}</span></div>
+                <div style="font-size:11px; color:#334155; margin-top:2px;"><strong>${g.warna}</strong> (${g.jumlahRoll} Roll • ${g.beratKg} kg) — ${ringkasan}</div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:12.5px; font-weight:800; color:var(--blue-deep);">${rupiah(g.totalUpahPotong)}</div>
+              <button type="button" class="btn btn-err btn-sm" style="margin-top:4px;" data-del-roll="${g.groupId}">Hapus Roll</button>
+            </div>
+          </div>`;
+      }).join("") : `<div style="text-align:center; padding:14px; font-size:12px; color:var(--muted);">Belum ada data potong pada filter ini.</div>`;
 
-      // Tabel Rekap Khusus Tukang Potong
-      const tbPot = document.getElementById("tbRekapPotong");
-      tbPot.innerHTML = groups.length
-        ? groups.map(g => {
-            const ringkasan = g.items.map(i => `${i.namaModel} (${i.jumlahPotong} pcs)`).join(" + ");
-            return `<tr>
-              <td>${fmtDateID(g.tanggal)}</td>
-              <td><strong>${g.namaPotong}</strong></td>
-              <td><strong>${g.warna}</strong> (${g.beratKg} kg)</td>
-              <td><strong>${g.jumlahRoll} Roll</strong></td>
-              <td>${ringkasan}</td>
-              <td><strong>${rupiah(g.totalUpahPotong)}</strong></td>
-              <td><button class="btn btn-danger btn-sm" data-del-roll="${g.groupId}">Hapus Roll</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="7" style="text-align:center; padding:16px; color:var(--muted);">Belum ada data potong pada filter ini.</td></tr>`;
+      const rem = lastFilteredGroups.length - shown.length;
+      const moreBtn = document.getElementById("btnMorePotong");
+      moreBtn.classList.toggle("hidden", rem <= 0);
+      if (rem > 0) moreBtn.textContent = `Lihat Selengkapnya (+${rem} roll lagi)`;
 
-      bindDeleteButtons();
+      bindBaganActions(document.getElementById("tabBagan"));
     }
 
-    function bindDeleteButtons() {
-      document.querySelectorAll("[data-del-entry]").forEach(btn => {
+    function bindBaganActions(scopeEl) {
+      scopeEl.querySelectorAll("[data-zoom-src]").forEach(img => {
+        img.onclick = () => openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle, img.dataset.zoomSub || "");
+      });
+      scopeEl.querySelectorAll("[data-del-entry]").forEach(btn => {
         btn.onclick = async () => {
           if (!confirm("Hapus transaksi setoran ini?")) return;
           if (!confirm("Konfirmasi ke-2: Data dihapus permanen. Lanjutkan?")) return;
@@ -1169,7 +1750,7 @@
           await loadOperationalData();
         };
       });
-      document.querySelectorAll("[data-del-batch]").forEach(btn => {
+      scopeEl.querySelectorAll("[data-del-batch]").forEach(btn => {
         btn.onclick = async () => {
           if (!confirm("Hapus pecahan potongan ini?")) return;
           if (!confirm("Konfirmasi ke-2: Yakin hapus permanen?")) return;
@@ -1178,7 +1759,7 @@
           await loadOperationalData();
         };
       });
-      document.querySelectorAll("[data-del-roll]").forEach(btn => {
+      scopeEl.querySelectorAll("[data-del-roll]").forEach(btn => {
         btn.onclick = async () => {
           const gid = btn.dataset.delRoll;
           const targets = batchesList.filter(b => (b.rollGroupId || b.id) === gid);
@@ -1191,48 +1772,24 @@
       });
     }
 
-    document.getElementById("btnLoadBagan").addEventListener("click", renderBagan);
-    document.getElementById("baganWarna").addEventListener("change", renderBagan);
-
-    // === MENU 3: RANKING GAJI TERTINGGI & PERIODE ===
-    document.querySelectorAll("[data-rpreset]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const p = btn.dataset.rpreset;
-        const t = todayStr();
-        if (p === "today") {
-          document.getElementById("rankStart").value = t;
-          document.getElementById("rankEnd").value = t;
-        } else if (p === "3days") {
-          document.getElementById("rankStart").value = daysAgoStr(2);
-          document.getElementById("rankEnd").value = t;
-        } else if (p === "week") {
-          document.getElementById("rankStart").value = daysAgoStr(6);
-          document.getElementById("rankEnd").value = t;
-        } else if (p === "month") {
-          document.getElementById("rankStart").value = firstOfMonthStr();
-          document.getElementById("rankEnd").value = t;
-        } else {
-          document.getElementById("rankStart").value = "";
-          document.getElementById("rankEnd").value = "";
-        }
-        renderRanking();
-      });
+    document.getElementById("btnOpenBaganFull").addEventListener("click", () => {
+      const { bodyHtml, footHtml } = buildBaganTableData(lastFilteredGroups);
+      document.getElementById("tbBaganFull").innerHTML = bodyHtml;
+      document.getElementById("tfBaganFull").innerHTML = footHtml;
+      bindBaganActions(document.getElementById("baganFullModal"));
+      document.getElementById("baganFullModal").classList.remove("hidden");
     });
+    document.getElementById("btnMorePotong").addEventListener("click", () => { potongLimit += 10; renderBagan(); });
+    document.getElementById("btnLoadBagan").addEventListener("click", () => { potongLimit = 5; renderBagan(); });
+    document.getElementById("baganWarna").addEventListener("change", () => { potongLimit = 5; renderBagan(); });
 
+    // === TAB 3: RANKING GAJI ===
     function buildPayrollByRange(start, end) {
       const map = {};
       const ensure = (nama, kategori) => {
-        if (!map[nama]) {
-          map[nama] = {
-            nama, kategori,
-            rollPotong: 0, upahPotong: 0,
-            pcsJahit: 0, pcsObras: 0, pcsOverdeck: 0,
-            totalRijek: 0, upahProduksi: 0, totalGaji: 0
-          };
-        }
+        if (!map[nama]) map[nama] = { nama, kategori, rollPotong: 0, upahPotong: 0, pcsJahit: 0, pcsObras: 0, pcsOverdeck: 0, totalRijek: 0, upahProduksi: 0, totalGaji: 0 };
         return map[nama];
       };
-
       batchesList.forEach(b => {
         if (!inRange(b.tanggal, start, end)) return;
         const p = ensure(b.namaPotong || "Pemotong", "POTONG");
@@ -1240,13 +1797,10 @@
         p.upahPotong += Number(b.totalUpahPotong) || 0;
         p.totalGaji += Number(b.totalUpahPotong) || 0;
       });
-
       entriesList.forEach(e => {
         if (!inRange(e.tanggal, start, end)) return;
         const p = ensure(e.namaKaryawan || "Karyawan", "PRODUKSI");
-        const bgs = Number(e.jumlahBagus) || 0;
-        const rjk = Number(e.jumlahRijek) || 0;
-        const uph = Number(e.totalUpah) || 0;
+        const bgs = Number(e.jumlahBagus) || 0, rjk = Number(e.jumlahRijek) || 0, uph = Number(e.totalUpah) || 0;
         if (e.jasa === "jahit") p.pcsJahit += bgs;
         if (e.jasa === "obras") p.pcsObras += bgs;
         if (e.jasa === "overdeck") p.pcsOverdeck += bgs;
@@ -1254,92 +1808,211 @@
         p.upahProduksi += uph;
         p.totalGaji += uph;
       });
-
       return Object.values(map);
     }
 
     function rincianText(p) {
-      const arr = [];
-      if (p.rollPotong > 0) arr.push(`${p.rollPotong} Roll Potong`);
-      if (p.pcsJahit > 0) arr.push(`${p.pcsJahit} pcs Jahit`);
-      if (p.pcsObras > 0) arr.push(`${p.pcsObras} pcs Obras`);
-      if (p.pcsOverdeck > 0) arr.push(`${p.pcsOverdeck} pcs Overdeck`);
-      return arr.join(" • ") || "-";
+      const a = [];
+      if (p.rollPotong > 0) a.push(`${p.rollPotong} Roll`);
+      if (p.pcsJahit > 0) a.push(`${p.pcsJahit} Jahit`);
+      if (p.pcsObras > 0) a.push(`${p.pcsObras} Obras`);
+      if (p.pcsOverdeck > 0) a.push(`${p.pcsOverdeck} Overdeck`);
+      return a.join(" • ") || "-";
     }
 
     function renderRanking() {
       const start = document.getElementById("rankStart").value;
       const end = document.getElementById("rankEnd").value;
       const roleFilter = document.getElementById("rankRole").value;
-
       const jmlHari = countDays(start, end);
-      const labelPeriode = start && end
-        ? `${fmtDateID(start)} s/d ${fmtDateID(end)}${jmlHari > 0 ? ` (${jmlHari} Hari)` : ""}`
-        : "Semua Periode";
-
+      const labelPeriode = start && end ? `${fmtDateID(start)} s/d ${fmtDateID(end)}${jmlHari > 0 ? ` (${jmlHari} Hari)` : ""}` : "Semua Periode";
       document.getElementById("rankPeriodBanner").textContent = `Kurun Waktu: ${labelPeriode}`;
-      document.getElementById("rankSubhead").textContent = `Diurutkan dari gaji tertinggi pada periode ${labelPeriode}`;
 
-      const list = buildPayrollByRange(start, end)
-        .filter(p => roleFilter === "ALL" || p.kategori === roleFilter)
-        .sort((a, b) => b.totalGaji - a.totalGaji);
-
+      const list = buildPayrollByRange(start, end).filter(p => roleFilter === "ALL" || p.kategori === roleFilter).sort((a, b) => b.totalGaji - a.totalGaji);
       const grandTotal = list.reduce((s, p) => s + p.totalGaji, 0);
       const maxGaji = list.length ? Math.max(1, list[0].totalGaji) : 1;
-      document.getElementById("rankGrandTotal").textContent = `Total: ${rupiah(grandTotal)}`;
+      document.getElementById("rankGrandTotal").textContent = rupiah(grandTotal);
+      document.getElementById("rankWorkerCount").textContent = `${list.length} Orang`;
 
-      // Podium Top 3
       const podEl = document.getElementById("rankingPodium");
-      if (!list.length) {
-        podEl.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Belum ada data gaji pada kurun waktu <strong>${labelPeriode}</strong>.</div>`;
-      } else {
-        const labels = ["Peringkat #1 • Tertinggi", "Peringkat #2", "Peringkat #3"];
-        podEl.innerHTML = list.slice(0, 3).map((p, idx) => `
-          <div class="podium-card podium-${idx + 1}">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div>
-                <span class="badge ${idx === 0 ? "b-warn" : "b-navy"}">${labels[idx]}</span>
-                <div style="font-size:16px; font-weight:800; color:var(--navy-900); margin-top:6px;">${p.nama}</div>
-                <div style="font-size:12px; color:var(--muted); margin-top:3px;">${rincianText(p)}</div>
-              </div>
-              <div class="rank-medal m-${idx + 1}">#${idx + 1}</div>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; padding-top:10px; border-top:1px solid #e2e8f0;">
-              <div>
-                <div style="font-size:10.5px; color:var(--muted); font-weight:700;">TOTAL GAJI</div>
-                <div style="font-size:19px; font-weight:800; color:var(--navy-900);">${rupiah(p.totalGaji)}</div>
-              </div>
-              <button class="btn btn-primary btn-sm" data-open-slip="${p.nama}">Slip PDF</button>
-            </div>
+      podEl.innerHTML = list.length ? list.slice(0, 3).map((p, i) => `
+        <div class="podium-card ${i === 0 ? "podium-1" : ""}" data-open-slip="${p.nama}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="rank-num ${i === 0 ? "top1" : ""}">#${i + 1}</span>
+            <span class="badge ${p.kategori === "POTONG" ? "b-warn" : "b-ice"}">${p.kategori}</span>
           </div>
-        `).join("");
-      }
+          <div>
+            <div style="font-size:14.5px; font-weight:800; color:var(--ink);">${p.nama}</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${rincianText(p)}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #E2E8F0;">
+            <strong style="font-size:15px; color:var(--blue-deep);">${rupiah(p.totalGaji)}</strong>
+            <span class="badge b-ice">Slip PDF</span>
+          </div>
+        </div>`).join("") : `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--muted); font-size:12.5px;">Belum ada data gaji pada periode ini.</div>`;
 
-      // Tabel Ranking Lengkap
-      const tb = document.getElementById("tbRanking");
-      tb.innerHTML = list.length
-        ? list.map((p, idx) => {
-            const pct = Math.max(6, Math.round((p.totalGaji / maxGaji) * 100));
-            const mClass = idx < 3 ? `m-${idx + 1}` : "m-other";
-            return `<tr>
-              <td style="text-align:center;"><span class="rank-medal ${mClass}" style="margin:0 auto;">#${idx + 1}</span></td>
-              <td><strong>${p.nama}</strong> <span class="badge ${p.kategori === "POTONG" ? "b-warn" : "b-navy"}">${p.kategori}</span></td>
-              <td>${rincianText(p)}${p.totalRijek > 0 ? `<br><small style="color:#b91c1c;">Reject: ${p.totalRijek} pcs (0 denda)</small>` : ""}</td>
-              <td style="vertical-align:middle;"><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></td>
-              <td style="text-align:right;"><strong>${rupiah(p.totalGaji)}</strong></td>
-              <td style="text-align:center;"><button class="btn btn-ok btn-sm" data-open-slip="${p.nama}">Lihat Slip</button></td>
-            </tr>`;
-          }).join("")
-        : `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">Tidak ada data gaji pada rentang tanggal ini.</td></tr>`;
+      const wrap = document.getElementById("rankListWrap");
+      wrap.innerHTML = list.length ? list.map((p, idx) => {
+        const pct = Math.max(8, Math.round((p.totalGaji / maxGaji) * 100));
+        return `
+          <div class="rank-row">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+              <span class="rank-num ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
+              <div style="min-width:0; flex:1;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-size:13px;">${p.nama}</strong>
+                  <span class="badge ${p.kategori === "POTONG" ? "b-warn" : "b-ice"}">${p.kategori}</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">${rincianText(p)}${p.totalRijek > 0 ? ` • <span style="color:var(--err-tx);">${p.totalRijek} Rj</span>` : ""}</div>
+                <div class="prog-track" style="margin-top:6px;"><div class="prog-fill pf-jahit" style="width:${pct}%"></div></div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:13px; font-weight:800; color:var(--ink);">${rupiah(p.totalGaji)}</div>
+              <button type="button" class="btn btn-ok btn-sm" style="margin-top:4px;" data-open-slip="${p.nama}">Slip PDF</button>
+            </div>
+          </div>`;
+      }).join("") : `<div style="text-align:center; padding:20px; font-size:12.5px; color:var(--muted);">Tidak ada data gaji.</div>`;
 
-      document.querySelectorAll("[data-open-slip]").forEach(btn => {
-        btn.onclick = () => openSlipModal(btn.dataset.openSlip, start, end);
+      document.querySelectorAll("[data-open-slip]").forEach(el => {
+        el.onclick = () => openSlipModal(el.dataset.openSlip, start, end);
       });
     }
 
+    document.querySelectorAll("[data-rpreset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-rpreset]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyPresetDates(btn.dataset.rpreset, "rankStart", "rankEnd");
+        renderRanking();
+      });
+    });
     document.getElementById("rankStart").addEventListener("change", renderRanking);
     document.getElementById("rankEnd").addEventListener("change", renderRanking);
     document.getElementById("rankRole").addEventListener("change", renderRanking);
+
+    // === MODAL DETAIL PENARIKAN KARYAWAN (REVISI #3 & #4) ===
+    function openWorkerModal(nama) {
+      activeWorkerModalName = nama;
+      wmLimit = 5;
+      document.getElementById("wmTitle").textContent = nama;
+      applyPresetDates("week", "wmFrom", "wmTo");
+      document.querySelectorAll("[data-wpreset]").forEach(b => b.classList.toggle("active", b.dataset.wpreset === "week"));
+      renderWorkerModalBody();
+      document.getElementById("workerModal").classList.remove("hidden");
+    }
+
+    function renderWorkerModalBody() {
+      const from = document.getElementById("wmFrom").value;
+      const to = document.getElementById("wmTo").value;
+      const recs = entriesList.filter(e => e.namaKaryawan === activeWorkerModalName && inRange(e.tanggal, from, to))
+        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+      const totOk = recs.reduce((s, r) => s + (Number(r.jumlahBagus) || 0), 0);
+      const totRj = recs.reduce((s, r) => s + (Number(r.jumlahRijek) || 0), 0);
+      const totUpah = recs.reduce((s, r) => s + (Number(r.totalUpah) || 0), 0);
+
+      document.getElementById("wmStats").innerHTML = `
+        <div style="background:var(--ice-tint); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--blue-deep);">Bersih OK</div><div style="font-size:15px; font-weight:800;">${totOk} pcs</div></div>
+        <div style="background:var(--err-bg); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--err-tx);">Reject</div><div style="font-size:15px; font-weight:800; color:var(--err-tx);">${totRj} pcs</div></div>
+        <div style="background:var(--canvas); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--muted);">Upah</div><div style="font-size:12.5px; font-weight:800; margin-top:2px;">${rupiah(totUpah)}</div></div>`;
+
+      const shown = recs.slice(0, wmLimit);
+      const listEl = document.getElementById("wmList");
+      listEl.innerHTML = shown.length ? shown.map(r => {
+        const b = batchesList.find(x => x.id === r.batchId);
+        const photo = getBatchPhoto(b);
+        return `
+          <div class="hist-card">
+            <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
+              ${photo ? `<img src="${photo}" class="swatch-mini" data-zoom-src="${photo}" data-zoom-title="Warna ${r.warna}" />` : ""}
+              <div style="min-width:0;">
+                <div style="font-size:12px; font-weight:800;">${r.warna} • ${r.namaModel}</div>
+                <div style="font-size:10.5px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(r, b)}</div>
+                <div style="font-size:10.5px; color:var(--muted); margin-top:2px;"><span class="badge b-ice">${(r.jasa || "").toUpperCase()}</span> ${fmtDateID(r.tanggal)}${r.jumlahRijek > 0 ? ` • <strong style="color:var(--err-tx);">${r.jumlahRijek} Rj</strong>` : ""}</div>
+              </div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <div style="font-size:12px; font-weight:800;">${r.jumlahBagus} OK</div>
+              <div style="font-size:10.5px; font-weight:800; color:var(--blue-deep);">${rupiah(r.totalUpah)}</div>
+            </div>
+          </div>`;
+      }).join("") : `<div style="text-align:center; padding:18px; font-size:12px; color:var(--muted);">Tidak ada penarikan pada rentang tanggal ini.</div>`;
+
+      listEl.querySelectorAll("[data-zoom-src]").forEach(img => { img.onclick = () => openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle); });
+      const rem = recs.length - shown.length;
+      const moreBtn = document.getElementById("btnMoreWorker");
+      moreBtn.classList.toggle("hidden", rem <= 0);
+      if (rem > 0) moreBtn.textContent = `Lihat Selengkapnya (+${rem} data lagi)`;
+    }
+
+    document.querySelectorAll("[data-wpreset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-wpreset]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyPresetDates(btn.dataset.wpreset, "wmFrom", "wmTo");
+        wmLimit = 5;
+        renderWorkerModalBody();
+      });
+    });
+    document.getElementById("wmFrom").addEventListener("change", () => { wmLimit = 5; renderWorkerModalBody(); });
+    document.getElementById("wmTo").addEventListener("change", () => { wmLimit = 5; renderWorkerModalBody(); });
+    document.getElementById("btnMoreWorker").addEventListener("click", () => { wmLimit += 10; renderWorkerModalBody(); });
+    document.getElementById("btnSlipFromWorker").addEventListener("click", () => {
+      document.getElementById("workerModal").classList.add("hidden");
+      openSlipModal(activeWorkerModalName, document.getElementById("wmFrom").value, document.getElementById("wmTo").value);
+    });
+
+    // === MODAL AKTIVITAS KLAIM & ESTAFET (REVISI #3 & #4) ===
+    document.getElementById("btnOpenAktivitas").addEventListener("click", () => {
+      amLimit = 5;
+      applyPresetDates("week", "amFrom", "amTo");
+      document.querySelectorAll("[data-apreset]").forEach(b => b.classList.toggle("active", b.dataset.apreset === "week"));
+      renderAktivitasModal();
+      document.getElementById("aktivitasModal").classList.remove("hidden");
+    });
+
+    function renderAktivitasModal() {
+      const from = document.getElementById("amFrom").value;
+      const to = document.getElementById("amTo").value;
+      const list = [...entriesList].filter(e => inRange(e.tanggal, from, to))
+        .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+      const shown = list.slice(0, amLimit);
+      const wrap = document.getElementById("amList");
+      wrap.innerHTML = shown.length ? shown.map(e => {
+        const b = batchesList.find(x => x.id === e.batchId);
+        const photo = getBatchPhoto(b);
+        return `
+          <div class="hist-card">
+            <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
+              ${photo ? `<img src="${photo}" class="swatch-mini" data-zoom-src="${photo}" data-zoom-title="Warna ${e.warna}" />` : `<div style="width:30px; height:30px; border-radius:9px; background:var(--blue); color:#FFF; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.namaKaryawan)}</div>`}
+              <div style="min-width:0;">
+                <div style="font-size:12px;"><strong>${e.namaKaryawan}</strong> menarik <strong style="color:var(--blue-deep);">${(Number(e.jumlahBagus)||0)+(Number(e.jumlahRijek)||0)} pcs ${(e.jasa||"").toUpperCase()}</strong></div>
+                <div style="font-size:10.5px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(e, b)}</div>
+                <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">${e.warna} • ${e.namaModel} &bull; ${fmtDateID(e.tanggal)}</div>
+              </div>
+            </div>
+          </div>`;
+      }).join("") : `<div style="text-align:center; padding:18px; font-size:12px; color:var(--muted);">Belum ada aktivitas pada rentang ini.</div>`;
+
+      wrap.querySelectorAll("[data-zoom-src]").forEach(img => { img.onclick = () => openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle); });
+      const rem = list.length - shown.length;
+      const moreBtn = document.getElementById("btnMoreAktivitas");
+      moreBtn.classList.toggle("hidden", rem <= 0);
+      if (rem > 0) moreBtn.textContent = `Lihat Selengkapnya (+${rem} aktivitas lagi)`;
+    }
+
+    document.querySelectorAll("[data-apreset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-apreset]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyPresetDates(btn.dataset.apreset, "amFrom", "amTo");
+        amLimit = 5;
+        renderAktivitasModal();
+      });
+    });
+    document.getElementById("amFrom").addEventListener("change", () => { amLimit = 5; renderAktivitasModal(); });
+    document.getElementById("amTo").addEventListener("change", () => { amLimit = 5; renderAktivitasModal(); });
+    document.getElementById("btnMoreAktivitas").addEventListener("click", () => { amLimit += 10; renderAktivitasModal(); });
 
     // === MODAL SLIP GAJI PDF A4 ===
     function openSlipModal(selectedNama = null, start = null, end = null) {
@@ -1348,14 +2021,12 @@
       usersList.forEach(u => { if (u.role !== "admin") names.add(u.nama); });
       batchesList.forEach(b => { if (b.namaPotong) names.add(b.namaPotong); });
       entriesList.forEach(e => { if (e.namaKaryawan) names.add(e.namaKaryawan); });
-
       const sortedNames = [...names].sort();
       sel.innerHTML = sortedNames.map(n => `<option value="${n}">${n}</option>`).join("");
       if (selectedNama && sortedNames.includes(selectedNama)) sel.value = selectedNama;
 
       document.getElementById("slipStart").value = start !== null ? start : (document.getElementById("rankStart").value || firstOfMonthStr());
       document.getElementById("slipEnd").value = end !== null ? end : (document.getElementById("rankEnd").value || todayStr());
-
       renderSlipBody();
       document.getElementById("slipModal").classList.remove("hidden");
     }
@@ -1368,32 +2039,26 @@
 
       const pRows = batchesList.filter(b => b.namaPotong === nama && inRange(b.tanggal, start, end));
       const eRows = entriesList.filter(e => e.namaKaryawan === nama && inRange(e.tanggal, start, end));
-
-      let rowsHtml = "";
-      let grand = 0;
+      let rowsHtml = "", grand = 0;
 
       pRows.forEach(b => {
-        const sub = Number(b.totalUpahPotong) || 0;
-        grand += sub;
-        const qtyTxt = b.jumlahRoll > 0 ? `${b.jumlahRoll} Roll` : "Pecahan Roll";
-        const tarifTxt = b.jumlahRoll > 0 ? rupiah(b.tarifPotongSnapshot) : "-";
+        const sub = Number(b.totalUpahPotong) || 0; grand += sub;
         rowsHtml += `<tr>
           <td>${fmtDateID(b.tanggal)}</td>
           <td>Potong: ${b.warna} — ${b.namaModel} (${b.jumlahPotong} pcs / ${b.beratKg} kg)</td>
           <td><span class="badge b-warn">POTONG</span></td>
-          <td>${qtyTxt}</td>
-          <td style="text-align:right;">${tarifTxt}</td>
+          <td>${b.jumlahRoll > 0 ? `${b.jumlahRoll} Roll` : "Pecahan"}</td>
+          <td style="text-align:right;">${b.jumlahRoll > 0 ? rupiah(b.tarifPotongSnapshot) : "-"}</td>
           <td style="text-align:right;"><strong>${rupiah(sub)}</strong></td>
         </tr>`;
       });
 
       eRows.forEach(e => {
-        const sub = Number(e.totalUpah) || 0;
-        grand += sub;
+        const sub = Number(e.totalUpah) || 0; grand += sub;
         rowsHtml += `<tr>
           <td>${fmtDateID(e.tanggal)}</td>
-          <td>${e.warna} — ${e.namaModel}${e.jumlahRijek > 0 ? `<br><small style="color:#b91c1c;">Reject: ${e.jumlahRijek} pcs (0 denda${e.keterangan ? ` • ${e.keterangan}` : ""})</small>` : ""}</td>
-          <td><span class="badge b-navy">${(e.jasa||"").toUpperCase()}</span></td>
+          <td>${e.warna} — ${e.namaModel}${e.jumlahRijek > 0 ? `<br><small style="color:var(--err-tx);">Reject: ${e.jumlahRijek} pcs (0 denda${e.keterangan ? ` • ${e.keterangan}` : ""})</small>` : ""}</td>
+          <td><span class="badge b-ice">${(e.jasa || "").toUpperCase()}</span></td>
           <td>${e.jumlahBagus} pcs</td>
           <td style="text-align:right;">${rupiah(e.tarifSatuan)}</td>
           <td style="text-align:right;"><strong>${rupiah(sub)}</strong></td>
@@ -1403,47 +2068,39 @@
       document.getElementById("slipBody").innerHTML = `
         <div class="slip-head">
           <div style="display:flex; align-items:center; gap:12px;">
-            <img src="logo-wiaa.png" alt="Logo" style="height:44px; width:auto; object-fit:contain;" onerror="this.style.display='none'" />
+            <img src="logo-wiaa.png" alt="Logo" style="height:42px; width:auto; object-fit:contain;" onerror="this.style.display='none'" />
             <div>
-              <h3 style="font-size:18px; font-weight:800; color:var(--navy-900);">SLIP UPAH BORONGAN</h3>
-            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${appConfig.namaKonveksi} ${appConfig.alamat ? "• " + appConfig.alamat : ""}</div>
-              <div style="font-size:12px; font-weight:700; color:var(--navy-700); margin-top:4px;">Periode: ${labelPeriode}</div>
+              <h3 style="font-size:17px; font-weight:800; color:var(--blue-deep);">SLIP UPAH BORONGAN</h3>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${appConfig.namaKonveksi} ${appConfig.alamat ? "• " + appConfig.alamat : ""}</div>
+              <div style="font-size:11.5px; font-weight:700; color:var(--blue); margin-top:3px;">Periode: ${labelPeriode}</div>
             </div>
           </div>
           <div style="text-align:right;">
-            <div style="font-size:11px; color:var(--muted); font-weight:700;">NAMA KARYAWAN</div>
-            <div style="font-size:16px; font-weight:800; color:var(--navy-900);">${nama}</div>
+            <div style="font-size:10.5px; color:var(--muted); font-weight:700;">NAMA KARYAWAN</div>
+            <div style="font-size:16px; font-weight:800; color:var(--ink);">${nama}</div>
           </div>
         </div>
         <div class="table-wrap">
           <table style="min-width:100%;">
-            <thead>
-              <tr>
-                <th>Tanggal</th><th>Uraian Pekerjaan</th><th>Jasa</th><th>Qty OK</th>
-                <th style="text-align:right;">Tarif</th><th style="text-align:right;">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">Tidak ada transaksi pada periode ini.</td></tr>`}
-            </tbody>
+            <thead><tr><th>Tanggal</th><th>Uraian Pekerjaan</th><th>Jasa</th><th>Qty OK</th><th style="text-align:right;">Tarif</th><th style="text-align:right;">Subtotal</th></tr></thead>
+            <tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">Tidak ada transaksi pada periode ini.</td></tr>`}</tbody>
           </table>
         </div>
         <div class="slip-total-bar">
           <div>
-            <div style="font-size:12.5px; color:#cbd5e1;">Total Upah Diterima (Bersih)</div>
-            <div style="font-size:11px; color:#94a3b8;">Periode ${labelPeriode} • Tanpa denda reject</div>
+            <div style="font-size:12px; color:#DBEAFE; font-weight:600;">Total Upah Diterima (Bersih)</div>
+            <div style="font-size:10.5px; color:#BFDBFE;">Periode ${labelPeriode} • Tanpa denda reject</div>
           </div>
-          <div style="font-size:21px; font-weight:800; color:#6ee7b7;">${rupiah(grand)}</div>
+          <div style="font-size:20px; font-weight:800;">${rupiah(grand)}</div>
         </div>
         <div class="slip-sign">
-          <div>Diterima Oleh,<div style="height:52px;"></div><strong>( ${nama} )</strong></div>
-          <div>Mengetahui (Admin / Pemilik),<div style="height:52px;"></div><strong>( _____________________ )</strong></div>
-        </div>
-      `;
+          <div>Diterima Oleh,<div style="height:50px;"></div><strong>( ${nama} )</strong></div>
+          <div>Mengetahui (Admin / Pemilik),<div style="height:50px;"></div><strong>( _____________________ )</strong></div>
+        </div>`;
     }
 
     document.getElementById("btnOpenSlipHeader").addEventListener("click", () => openSlipModal());
-    document.getElementById("btnCloseSlip").addEventListener("click", () => document.getElementById("slipModal").classList.add("hidden"));
+    document.getElementById("btnFloatingSlip").addEventListener("click", () => openSlipModal());
     document.getElementById("btnPrintSlipNow").addEventListener("click", () => window.print());
     document.getElementById("slipKaryawanSelect").addEventListener("change", renderSlipBody);
     document.getElementById("slipStart").addEventListener("change", renderSlipBody);
@@ -1451,29 +2108,23 @@
 
     // === EXPORT EXCEL (.xlsx) ===
     function exportExcel() {
-      if (typeof XLSX === "undefined") {
-        showToast("Library Excel belum termuat. Cek koneksi internet.", true);
-        return;
-      }
+      if (typeof XLSX === "undefined") { showToast("Library Excel belum termuat.", true); return; }
       const start = document.getElementById("rankStart").value;
       const end = document.getElementById("rankEnd").value;
       const payroll = buildPayrollByRange(start, end).sort((a, b) => b.totalGaji - a.totalGaji);
 
       const potongRows = batchesList.map(b => ({
         Tanggal: b.tanggal, Pemotong: b.namaPotong, Warna: b.warna, "Berat (Kg)": b.beratKg,
-        "Roll": b.jumlahRoll, Model: b.namaModel, Tipe: b.tipePecahan || "-",
-        "Qty Potong": b.jumlahPotong, "Upah Potong (Rp)": b.totalUpahPotong
+        Roll: b.jumlahRoll, Model: b.namaModel, Tipe: b.tipePecahan || "-", "Qty Potong": b.jumlahPotong, "Upah Potong (Rp)": b.totalUpahPotong
       }));
       const entryRows = entriesList.map(e => ({
         Tanggal: e.tanggal, Karyawan: e.namaKaryawan, Warna: e.warna, Model: e.namaModel,
-        Jasa: (e.jasa || "").toUpperCase(), "Bersih (OK)": e.jumlahBagus, "Reject": e.jumlahRijek,
-        "Tarif (Rp)": e.tarifSatuan, "Total Upah (Rp)": e.totalUpah, Keterangan: e.keterangan || ""
+        Jasa: (e.jasa || "").toUpperCase(), "Sumber Estafet": e.sumberNama ? `${e.sumberNama} (${e.sumberBagian || "-"})` : "-",
+        "Bersih (OK)": e.jumlahBagus, Reject: e.jumlahRijek, "Tarif (Rp)": e.tarifSatuan, "Total Upah (Rp)": e.totalUpah, Keterangan: e.keterangan || ""
       }));
       const rankRows = payroll.map((p, i) => ({
-        Peringkat: i + 1, Nama: p.nama, Bagian: p.kategori,
-        "Roll Potong": p.rollPotong, "Upah Potong": p.upahPotong,
-        "Jahit (Pcs)": p.pcsJahit, "Obras (Pcs)": p.pcsObras, "Overdeck (Pcs)": p.pcsOverdeck,
-        "Total Reject": p.totalRijek, "Total Gaji (Rp)": p.totalGaji
+        Peringkat: i + 1, Nama: p.nama, Bagian: p.kategori, "Roll Potong": p.rollPotong, "Upah Potong": p.upahPotong,
+        "Jahit (Pcs)": p.pcsJahit, "Obras (Pcs)": p.pcsObras, "Overdeck (Pcs)": p.pcsOverdeck, "Total Reject": p.totalRijek, "Total Gaji (Rp)": p.totalGaji
       }));
 
       const wb = XLSX.utils.book_new();
@@ -1490,21 +2141,19 @@
     // === MASTER MODEL & TARIF ===
     function renderModels() {
       const tb = document.getElementById("tbModels");
-      tb.innerHTML = modelsList.length
-        ? modelsList.map(m => `<tr>
-            <td><strong>${m.nama}</strong></td>
-            <td>${rupiah(m.tarifJahit)}/pcs</td>
-            <td>${rupiah(m.tarifObras)}/pcs</td>
-            <td>${rupiah(m.tarifOverdeck)}/pcs</td>
-            <td>${m.active !== false ? `<span class="badge b-ok">Aktif</span>` : `<span class="badge b-err">Nonaktif</span>`}</td>
-            <td style="display:flex; gap:5px;">
-              <button class="btn btn-outline btn-sm" data-edit-m="${m.id}">Edit</button>
-              <button class="btn btn-danger btn-sm" data-tog-m="${m.id}">${m.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>
-            </td>
-          </tr>`).join("")
-        : `<tr><td colspan="6" style="text-align:center; padding:16px;">Belum ada model.</td></tr>`;
+      tb.innerHTML = modelsList.length ? modelsList.map(m => `<tr>
+        <td><strong>${m.nama}</strong></td>
+        <td>${rupiah(m.tarifJahit)}/pcs</td>
+        <td>${rupiah(m.tarifObras)}/pcs</td>
+        <td>${rupiah(m.tarifOverdeck)}/pcs</td>
+        <td>${m.active !== false ? `<span class="badge b-ok">Aktif</span>` : `<span class="badge b-err">Nonaktif</span>`}</td>
+        <td style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-soft btn-sm" data-edit-m="${m.id}">Edit</button>
+          <button type="button" class="btn btn-err btn-sm" data-tog-m="${m.id}">${m.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>
+        </td>
+      </tr>`).join("") : `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">Belum ada model.</td></tr>`;
 
-      document.querySelectorAll("[data-edit-m]").forEach(btn => {
+      tb.querySelectorAll("[data-edit-m]").forEach(btn => {
         btn.onclick = () => {
           const m = modelsList.find(x => x.id === btn.dataset.editM);
           if (!m) return;
@@ -1516,7 +2165,7 @@
           document.getElementById("modelFormTitle").textContent = `Edit Model: ${m.nama}`;
         };
       });
-      document.querySelectorAll("[data-tog-m]").forEach(btn => {
+      tb.querySelectorAll("[data-tog-m]").forEach(btn => {
         btn.onclick = async () => {
           const m = modelsList.find(x => x.id === btn.dataset.togM);
           if (!m) return;
@@ -1541,8 +2190,7 @@
         tarifJahit: Number(document.getElementById("mJahit").value) || 0,
         tarifObras: Number(document.getElementById("mObras").value) || 0,
         tarifOverdeck: Number(document.getElementById("mOverdeck").value) || 0,
-        active: true,
-        updatedAt: serverTimestamp()
+        active: true, updatedAt: serverTimestamp()
       };
       if (!payload.nama) return;
       if (id) {
@@ -1557,7 +2205,7 @@
       await loadMasterData();
     });
 
-    // === PENGATURAN & AKUN ===
+    // === PENGATURAN, AKUN & BACKUP ===
     document.getElementById("formConfig").addEventListener("submit", async (e) => {
       e.preventDefault();
       await setDoc(doc(db, "config", "app"), {
@@ -1581,17 +2229,16 @@
       tb.innerHTML = usersList.map(u => `<tr>
         <td><strong>${u.nama}</strong></td>
         <td><code>${u.username || "-"}</code></td>
-        <td><span class="badge ${u.role === "potong" ? "b-warn" : "b-navy"}">${u.role === "potong" ? "POTONG" : u.role.toUpperCase()}</span></td>
+        <td><span class="badge ${u.role === "potong" ? "b-warn" : "b-ice"}">${u.role === "potong" ? "POTONG" : (u.role || "").toUpperCase()}</span></td>
         <td>${u.active !== false ? `<span class="badge b-ok">Aktif</span>` : `<span class="badge b-err">Nonaktif</span>`}</td>
-        <td style="display:flex; gap:5px; flex-wrap:wrap;">
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
           ${u.role === "admin" ? "-" : `
-            <button class="btn btn-outline btn-sm" data-swap-role="${u.id}">Ubah ke ${u.role === "potong" ? "Produksi" : "Potong"}</button>
-            <button class="btn btn-danger btn-sm" data-tog-u="${u.id}">${u.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>
-          `}
+            <button type="button" class="btn btn-soft btn-sm" data-swap-role="${u.id}">Ubah ke ${u.role === "potong" ? "Produksi" : "Potong"}</button>
+            <button type="button" class="btn btn-err btn-sm" data-tog-u="${u.id}">${u.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>`}
         </td>
       </tr>`).join("");
 
-      document.querySelectorAll("[data-swap-role]").forEach(btn => {
+      tb.querySelectorAll("[data-swap-role]").forEach(btn => {
         btn.onclick = async () => {
           const u = usersList.find(x => x.id === btn.dataset.swapRole);
           if (!u) return;
@@ -1603,8 +2250,7 @@
           await loadMasterData();
         };
       });
-
-      document.querySelectorAll("[data-tog-u]").forEach(btn => {
+      tb.querySelectorAll("[data-tog-u]").forEach(btn => {
         btn.onclick = async () => {
           const u = usersList.find(x => x.id === btn.dataset.togU);
           if (!u) return;
@@ -1617,7 +2263,6 @@
       });
     }
 
-    // === BACKUP & RESTORE JSON ===
     document.getElementById("btnBackupJson").addEventListener("click", async () => {
       try {
         showToast("Mengambil seluruh data untuk Backup JSON...");
@@ -1631,33 +2276,26 @@
         const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `Backup_Konveksi_${todayStr()}.json`;
-        a.click();
+        a.href = url; a.download = `Backup_Konveksi_${todayStr()}.json`; a.click();
         URL.revokeObjectURL(url);
         showToast("Backup JSON berhasil diunduh. Simpan ke Google Drive.");
-      } catch (err) {
-        showToast("Gagal backup JSON: " + err.message, true);
-      }
+      } catch (err) { showToast("Gagal backup JSON: " + err.message, true); }
     });
 
     document.getElementById("restoreFile").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       const prev = document.getElementById("restorePreview");
       const btn = document.getElementById("btnRunRestore");
-      parsedRestoreData = null;
-      btn.classList.add("hidden");
+      parsedRestoreData = null; btn.classList.add("hidden");
       if (!file) return;
       try {
         const json = JSON.parse(await file.text());
         if (!json.collections) throw new Error("Format JSON backup tidak valid.");
         parsedRestoreData = json.collections;
-        const summary = Object.entries(parsedRestoreData).map(([k, v]) => `${k}: ${Object.keys(v || {}).length} dok`).join(" • ");
-        prev.innerHTML = `<strong>Pratinjau Backup (${json.exportedAt || "-"}):</strong><br>${summary}`;
+        prev.innerHTML = `<strong>Pratinjau (${json.exportedAt || "-"}):</strong><br>` +
+          Object.entries(parsedRestoreData).map(([k, v]) => `${k}: ${Object.keys(v || {}).length} dok`).join(" • ");
         btn.classList.remove("hidden");
-      } catch (err) {
-        prev.textContent = "Gagal membaca file: " + err.message;
-      }
+      } catch (err) { prev.textContent = "Gagal membaca file: " + err.message; }
     });
 
     document.getElementById("btnRunRestore").addEventListener("click", async () => {
@@ -1665,54 +2303,77 @@
       if (!confirm("Pulihkan data dari file JSON ini?")) return;
       if (!confirm("Konfirmasi ke-2: Dokumen dengan ID sama akan diperbarui. Lanjutkan?")) return;
       const btn = document.getElementById("btnRunRestore");
-      btn.disabled = true;
-      btn.textContent = "Memulihkan...";
+      btn.disabled = true; btn.textContent = "Memulihkan...";
       try {
         let count = 0;
         for (const [colName, docsMap] of Object.entries(parsedRestoreData)) {
           for (const [docId, docData] of Object.entries(docsMap || {})) {
-            await setDoc(doc(db, colName, docId), docData, { merge: true });
-            count++;
+            await setDoc(doc(db, colName, docId), docData, { merge: true }); count++;
           }
         }
         showToast(`Restore selesai! ${count} dokumen dipulihkan.`);
-        await loadMasterData();
-        await loadOperationalData();
-      } catch (err) {
-        showToast("Gagal restore: " + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Konfirmasi & Pulihkan Data JSON";
-      }
+        await loadMasterData(); await loadOperationalData();
+      } catch (err) { showToast("Gagal restore: " + err.message, true); }
+      finally { btn.disabled = false; btn.textContent = "Konfirmasi & Pulihkan Data JSON"; }
     });
+
+    // === LOAD DATA FIREBASE ===
+    async function loadMasterData() {
+      const cfgSnap = await getDoc(doc(db, "config", "app"));
+      if (cfgSnap.exists()) appConfig = { ...appConfig, ...cfgSnap.data() };
+      const brand = appConfig.namaKonveksi || "WiA'a Hijab";
+      document.getElementById("brandTitle").textContent = brand;
+      document.title = `Dashboard Bos — ${brand}`;
+      document.getElementById("cNama").value = brand;
+      document.getElementById("cModePotong").value = appConfig.modeUpahPotong || "roll";
+      document.getElementById("cTarifRoll").value = Number(appConfig.tarifPotongPerRoll) || 0;
+      document.getElementById("cTarifKg").value = Number(appConfig.tarifPotongPerKg) || 0;
+      document.getElementById("cAlamat").value = appConfig.alamat || "";
+      document.getElementById("cKontak").value = appConfig.kontak || "";
+      document.getElementById("cStatus").value = appConfig.status || "aktif";
+      document.getElementById("cPesanSuspend").value = appConfig.pesanSuspend || "";
+
+      const [uSnap, mSnap] = await Promise.all([getDocs(collection(db, "users")), getDocs(collection(db, "models"))]);
+      usersList = uSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+      modelsList = mSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+      renderModels();
+      renderUsers();
+    }
+
+    async function loadOperationalData() {
+      const since = daysAgoStr(90);
+      const [bSnap, eSnap] = await Promise.all([
+        getDocs(query(collection(db, "batches"), orderBy("createdAt", "desc"), limit(250))),
+        getDocs(query(collection(db, "entries"), where("tanggal", ">=", since)))
+      ]);
+      batchesList = bSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+      entriesList = eSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+      renderKpi();
+      renderLiveBoard();
+      renderBagan();
+      renderRanking();
+    }
 
     document.getElementById("btnRefresh").addEventListener("click", async () => {
-      await loadMasterData();
-      await loadOperationalData();
-      showToast("Seluruh data diperbarui.");
+      await loadMasterData(); await loadOperationalData(); showToast("Seluruh data diperbarui.");
     });
 
-    // === AUTH GUARD ===
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = "index.html"; return; }
       const uSnap = await getDoc(doc(db, "users", user.uid));
-      if (!uSnap.exists() || uSnap.data().role !== "admin" || uSnap.data().active === false) {
-        window.location.href = "karyawan.html";
-        return;
-      }
-      document.getElementById("adminSub").textContent = `Login sebagai: ${uSnap.data().nama} (Admin)`;
+      if (!uSnap.exists() || uSnap.data().role !== "admin" || uSnap.data().active === false) { window.location.href = "karyawan.html"; return; }
+      const nama = uSnap.data().nama || "Bos";
+      document.getElementById("greetingName").textContent = `Hi, ${nama}!`;
+      document.getElementById("adminAvatar").textContent = initials(nama);
+      document.getElementById("adminSub").textContent = `Admin Konveksi • Bagan, Ranking & Kendali Penuh`;
+
       const t = todayStr();
       document.getElementById("baganFrom").value = firstOfMonthStr();
       document.getElementById("baganTo").value = t;
-      document.getElementById("rankStart").value = daysAgoStr(6);
-      document.getElementById("rankEnd").value = t;
+      applyPresetDates("week", "rankStart", "rankEnd");
 
-      try {
-        await loadMasterData();
-        await loadOperationalData();
-      } catch (err) {
-        showToast("Gagal memuat data: " + err.message, true);
-      }
+      try { await loadMasterData(); await loadOperationalData(); }
+      catch (err) { showToast("Gagal memuat data: " + err.message, true); }
     });
   </script>
 </body>
