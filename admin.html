@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Dashboard Admin — Sistem Konveksi</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy-950: #071226;
+      --navy-900: #0d1f42;
+      --navy-800: #153166;
+      --navy-700: #1e448c;
+      --navy-100: #e8effb;
+      --navy-50: #f4f7fc;
+      --white: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok-bg: #ecfdf5;
+      --ok-tx: #065f46;
+      --err-bg: #fef2f2;
+      --err-tx: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-tx: #92400e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-800) 210px, var(--navy-50) 210px, var(--white) 100%);
+      min-height: 100vh;
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    .topbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px 16px 12px;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { font-size: 19px; font-weight: 800; }
+    .topbar .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: var(--white);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--navy-900);
+      border-color: var(--white);
+      box-shadow: 0 6px 16px rgba(7, 18, 38, 0.2);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid rgba(15, 31, 64, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 20px rgba(7, 18, 38, 0.07);
+    }
+    .kpi .lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; color: var(--navy-900); margin-top: 4px; }
+    .kpi .note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 31, 64, 0.06);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 16px; font-weight: 800; color: var(--navy-900); }
+    .card p.desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--navy-700);
+      background: var(--white);
+    }
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--navy-900), var(--navy-700)); color: var(--white); }
+    .btn-outline { background: var(--navy-50); color: var(--navy-900); border: 1px solid var(--border); }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 760px;
+    }
+    th {
+      background: var(--navy-900);
+      color: var(--white);
+      text-align: left;
+      padding: 10px 9px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-navy { background: var(--navy-100); color: var(--navy-900); }
+    .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .b-err { background: var(--err-bg); color: var(--err-tx); }
+    .toast {
+      display: none;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: var(--ok-bg); color: var(--ok-tx); border: 1px solid #a7f3d0; }
+    .toast.err { background: var(--err-bg); color: var(--err-tx); border: 1px solid #fecaca; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .hidden { display: none !important; }
+    .restore-box {
+      background: #f8fafc;
+      border: 1.5px dashed var(--navy-700);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    /* === AREA CETAK PDF A4 === */
+    #printArea { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body { background: #fff !important; padding: 0 !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      #printArea { display: block !important; }
+      .slip-header {
+        border-bottom: 2px solid #0d1f42;
+        padding-bottom: 8px;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .slip-header h2 { font-size: 17px; color: #0d1f42; }
+      .slip-header p { font-size: 11px; color: #334155; }
+      .slip-meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        font-size: 12px;
+        margin-bottom: 12px;
+        background: #f4f7fc;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+      }
+      #printArea table { min-width: 100%; font-size: 11px; border: 1px solid #94a3b8; }
+      #printArea th { background: #0d1f42 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 6px; }
+      #printArea td { border: 1px solid #cbd5e1; padding: 6px; }
+      .slip-total {
+        margin-top: 12px;
+        text-align: right;
+        font-size: 15px;
+        font-weight: 800;
+        color: #0d1f42;
+      }
+      .slip-sign {
+        margin-top: 34px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        text-align: center;
+        font-size: 12px;
+      }
+      .sign-space { height: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <div class="topbar">
+      <div>
+        <h1 id="appTitle">Dashboard Admin Konveksi</h1>
+        <div class="sub" id="adminSub">Memuat data...</div>
+      </div>
+      <div class="top-actions">
+        <button id="btnRefresh" class="btn-ghost">Muat Ulang Data</button>
+        <button id="btnLogout" class="btn-ghost">Keluar</button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div id="globalToast" class="toast"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabRekap">1. Rekap Tabel Estafet</button>
+        <button class="tab-btn" data-tab="tabGaji">2. Slip Gaji & Laporan</button>
+        <button class="tab-btn" data-tab="tabModels">3. Master Model & Tarif</button>
+        <button class="tab-btn" data-tab="tabSettings">4. Pengaturan, Akun & Backup</button>
+      </div>
+
+      <!-- FILTER PERIODE BERSAMA -->
+      <div class="card" id="periodBar">
+        <div class="filter-bar" style="margin-bottom:0;">
+          <div>
+            <label for="fFrom">Dari Tanggal</label>
+            <input id="fFrom" type="date" />
+          </div>
+          <div>
+            <label for="fTo">Sampai Tanggal</label>
+            <input id="fTo" type="date" />
+          </div>
+          <div>
+            <label for="fSearch">Cari Warna / Model / Nama</label>
+            <input id="fSearch" type="text" placeholder="Contoh: Sage, Amanda, Alit..." />
+          </div>
+          <div>
+            <button id="btnApplyFilter" class="btn btn-primary" style="width:100%; justify-content:center;">Terapkan Periode</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">Total Potong Periode</div>
+          <div class="val" id="kpiPotong">0 pcs</div>
+          <div class="note" id="kpiRoll">0 Roll</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Total Setor Bersih (3 Jasa)</div>
+          <div class="val" id="kpiBagus">0 pcs</div>
+          <div class="note">Jahit + Obras + Overdeck</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Total Barang Rijek</div>
+          <div class="val" id="kpiRijek">0 pcs</div>
+          <div class="note">Tercatat tanpa denda</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Total Akumulasi Upah</div>
+          <div class="val" id="kpiUpah">Rp 0</div>
+          <div class="note">Potong + Jahit + Obras + Overdeck</div>
+        </div>
+      </div>
+
+      <!-- TAB 1: REKAP TABEL ESTAFET -->
+      <div id="tabRekap" class="tab-pane">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Tabel Rekap Produksi Estafet (Per Warna & Model)</h2>
+              <p class="desc">Menampilkan alur Potong → Jahit → Obras → Overdeck beserta rijek, keterangan, dan status balance.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnExportExcel1" class="btn btn-outline">Export Excel (.xlsx)</button>
+              <button id="btnPrintRekap" class="btn btn-primary">Cetak Rekap PDF A4</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Warna & Berat</th>
+                  <th>Model</th>
+                  <th>Potong (Roll & Pcs)</th>
+                  <th>Jahit</th>
+                  <th>Obras</th>
+                  <th>Overdeck</th>
+                  <th>Ket & Balance</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbEstafet">
+                <tr><td colspan="9" style="text-align:center; padding:18px;">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Detail Transaksi Setoran (Jahit / Obras / Overdeck)</h2>
+              <p class="desc">Daftar per setoran karyawan. Gunakan tombol Hapus jika ada karyawan salah input.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Karyawan</th>
+                  <th>Warna & Model</th>
+                  <th>Jasa</th>
+                  <th>Bagus</th>
+                  <th>Rijek</th>
+                  <th>Tarif</th>
+                  <th>Total Upah</th>
+                  <th>Keterangan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbEntries">
+                <tr><td colspan="10" style="text-align:center; padding:18px;">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: SLIP GAJI & LAPORAN -->
+      <div id="tabGaji" class="tab-pane hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Rekap Gaji & Cetak Slip PDF A4</h2>
+              <p class="desc">Akumulasi otomatis upah Potong (per roll) + Jahit + Obras + Overdeck (per pcs) pada periode terpilih.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="btnExportExcel2" class="btn btn-outline">Download Excel (.xlsx)</button>
+              <button id="btnPrintAllGaji" class="btn btn-primary">Cetak Rekap Gaji PDF A4</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Karyawan</th>
+                  <th>Jobdesk</th>
+                  <th>Potong (Roll / Rp)</th>
+                  <th>Jahit (Pcs / Rp)</th>
+                  <th>Obras (Pcs / Rp)</th>
+                  <th>Overdeck (Pcs / Rp)</th>
+                  <th>Rijek</th>
+                  <th>Total Gaji</th>
+                  <th>Slip PDF</th>
+                </tr>
+              </thead>
+              <tbody id="tbGaji">
+                <tr><td colspan="9" style="text-align:center; padding:18px;">Memuat rekap gaji...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MASTER MODEL & TARIF -->
+      <div id="tabModels" class="tab-pane hidden">
+        <div class="card">
+          <h2 id="modelFormTitle">Tambah / Edit Model & Tarif Borongan</h2>
+          <p class="desc" style="margin-bottom:12px;">Tarif baru hanya berlaku untuk setoran baru. Histori gaji lama tetap memakai tarif snapshot sebelumnya.</p>
+          <form id="formModel">
+            <input type="hidden" id="mId" />
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div>
+                <label for="mNama">Nama Model</label>
+                <input id="mNama" type="text" placeholder="Contoh: Amanda Renda" required />
+              </div>
+              <div>
+                <label for="mJahit">Tarif Jahit (Rp/pcs)</label>
+                <input id="mJahit" type="number" min="0" value="1800" required />
+              </div>
+              <div>
+                <label for="mObras">Tarif Obras (Rp/pcs)</label>
+                <input id="mObras" type="number" min="0" value="200" required />
+              </div>
+              <div>
+                <label for="mOverdeck">Tarif Overdeck (Rp/pcs)</label>
+                <input id="mOverdeck" type="number" min="0" value="300" required />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">Simpan Model & Tarif</button>
+              <button type="button" id="btnResetModel" class="btn btn-outline">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Daftar Model & Tarif Aktif</h2>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Model</th>
+                  <th>Tarif Jahit</th>
+                  <th>Tarif Obras</th>
+                  <th>Tarif Overdeck</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbModels"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PENGATURAN, AKUN & BACKUP -->
+      <div id="tabSettings" class="tab-pane hidden">
+        <div class="card">
+          <h2>Pengaturan Konveksi, Tarif Potong & Suspend Mode</h2>
+          <p class="desc" style="margin-bottom:12px;">Ubah nama konveksi, kop slip gaji, tarif potong per roll, atau tangguhkan akses karyawan bila perlu.</p>
+          <form id="formConfig">
+            <div class="grid-2" style="margin-bottom:10px;">
+              <div>
+                <label for="cNama">Nama Konveksi (muncul di Login & Kop Slip PDF)</label>
+                <input id="cNama" type="text" required />
+              </div>
+              <div>
+                <label for="cTarifPotong">Tarif Potong per Roll (Rp)</label>
+                <input id="cTarifPotong" type="number" min="0" required />
+              </div>
+              <div>
+                <label for="cAlamat">Alamat Konveksi (Kop Slip PDF)</label>
+                <input id="cAlamat" type="text" />
+              </div>
+              <div>
+                <label for="cKontak">No. HP / WhatsApp (Kop Slip PDF)</label>
+                <input id="cKontak" type="text" />
+              </div>
+              <div>
+                <label for="cStatus">Status Aplikasi (Suspend Mode)</label>
+                <select id="cStatus">
+                  <option value="aktif">Aktif (Normal)</option>
+                  <option value="ditangguhkan">Ditangguhkan (Karyawan tidak bisa masuk)</option>
+                </select>
+              </div>
+              <div>
+                <label for="cPesanSuspend">Pesan Resmi Saat Ditangguhkan</label>
+                <input id="cPesanSuspend" type="text" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Backup & Restore Data (Gratis Pengganti Auto-Backup)</h2>
+          <p class="desc" style="margin-bottom:12px;">Biasakan unduh backup JSON & Excel setiap minggu (misal tiap selesai gajian) lalu simpan ke Google Drive.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btnBackupExcel" class="btn btn-outline">Download Backup Excel (.xlsx)</button>
+            <button id="btnBackupJson" class="btn btn-primary">Download Backup Lengkap (.json)</button>
+          </div>
+
+          <div class="restore-box">
+            <label for="restoreFile">Restore Data dari File Backup (.json)</label>
+            <input id="restoreFile" type="file" accept=".json" style="margin-bottom:8px;" />
+            <div id="restorePreview" style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Pilih file .json untuk melihat pratinjau jumlah data sebelum dipulihkan.</div>
+            <button id="btnRunRestore" class="btn btn-danger hidden">Konfirmasi & Pulihkan Data JSON</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Daftar Akun Karyawan & Admin</h2>
+          <p class="desc" style="margin-bottom:10px;">Penambahan akun massal dilakukan lewat <code>seed.html</code> lokal. Di sini Anda bisa mengaktifkan atau menonaktifkan akses akun.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Jobdesk</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbUsers"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CETAK PDF A4 -->
+  <div id="printArea"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB4wy4XmPldHoNSCg4u-toFTZqKipYm984",
+      authDomain: "web-klien-2026.firebaseapp.com",
+      projectId: "web-klien-2026",
+      storageBucket: "web-klien-2026.firebasestorage.app",
+      messagingSenderId: "547129057908",
+      appId: "1:547129057908:web:d92c70ad1309addbbee721"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let appConfig = {
+      namaKonveksi: "Sistem Manajemen Konveksi",
+      alamat: "-",
+      kontak: "-",
+      status: "aktif",
+      pesanSuspend: "Akses aplikasi sedang ditangguhkan sementara.",
+      tarifPotongPerRoll: 15000
+    };
+    let usersList = [];
+    let modelsList = [];
+    let batchesList = [];
+    let entriesList = [];
+    let parsedRestoreData = null;
+
+    const rupiah = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
+    const todayStr = () => {
+      const d = new Date();
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    const firstOfMonthStr = () => todayStr().slice(0, 8) + "01";
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById("globalToast");
+      el.textContent = msg;
+      el.className = "toast show " + (isErr ? "err" : "ok");
+      setTimeout(() => { el.className = "toast"; }, 5000);
+    }
+
+    // === TABS ===
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+
+    // === LOAD DATA ===
+    async function loadMasterData() {
+      const cfgSnap = await getDoc(doc(db, "config", "app"));
+      if (cfgSnap.exists()) appConfig = { ...appConfig, ...cfgSnap.data() };
+
+      document.getElementById("appTitle").textContent = appConfig.namaKonveksi || "Dashboard Admin Konveksi";
+      document.title = `Admin — ${appConfig.namaKonveksi || "Sistem Konveksi"}`;
+      document.getElementById("cNama").value = appConfig.namaKonveksi || "";
+      document.getElementById("cTarifPotong").value = Number(appConfig.tarifPotongPerRoll) || 0;
+      document.getElementById("cAlamat").value = appConfig.alamat || "";
+      document.getElementById("cKontak").value = appConfig.kontak || "";
+      document.getElementById("cStatus").value = appConfig.status || "aktif";
+      document.getElementById("cPesanSuspend").value = appConfig.pesanSuspend || "";
+
+      const [uSnap, mSnap] = await Promise.all([
+        getDocs(collection(db, "users")),
+        getDocs(collection(db, "models"))
+      ]);
+      usersList = uSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+      modelsList = mSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+
+      renderModels();
+      renderUsers();
+    }
+
+    async function loadPeriodData() {
+      const from = document.getElementById("fFrom").value || firstOfMonthStr();
+      const to = document.getElementById("fTo").value || todayStr();
+
+      // Single-field range query pada 'tanggal' (hemat kuota & tanpa composite index)
+      const [bSnap, eSnap] = await Promise.all([
+        getDocs(query(collection(db, "batches"), where("tanggal", ">=", from), where("tanggal", "<=", to))),
+        getDocs(query(collection(db, "entries"), where("tanggal", ">=", from), where("tanggal", "<=", to)))
+      ]);
+
+      batchesList = bSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+      entriesList = eSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+
+      renderAllTables();
+    }
+
+    function getFilteredData() {
+      const kw = (document.getElementById("fSearch").value || "").trim().toLowerCase();
+      if (!kw) return { batches: batchesList, entries: entriesList };
+
+      const entries = entriesList.filter(e =>
+        (e.warna || "").toLowerCase().includes(kw) ||
+        (e.namaModel || "").toLowerCase().includes(kw) ||
+        (e.namaKaryawan || "").toLowerCase().includes(kw) ||
+        (e.jasa || "").toLowerCase().includes(kw)
+      );
+      const matchedBatchIds = new Set(entries.map(e => e.batchId));
+      const batches = batchesList.filter(b =>
+        matchedBatchIds.has(b.id) ||
+        (b.warna || "").toLowerCase().includes(kw) ||
+        (b.namaModel || "").toLowerCase().includes(kw) ||
+        (b.namaPotong || "").toLowerCase().includes(kw)
+      );
+      return { batches, entries };
+    }
+
+    function summarizeJasa(list) {
+      if (!list.length) return `<span style="color:#94a3b8;">Belum setor</span>`;
+      const names = [...new Set(list.map(x => x.namaKaryawan))].join(", ");
+      const bagus = list.reduce((s, x) => s + (Number(x.jumlahBagus) || 0), 0);
+      const rijek = list.reduce((s, x) => s + (Number(x.jumlahRijek) || 0), 0);
+      const upah = list.reduce((s, x) => s + (Number(x.totalUpah) || 0), 0);
+      return `<strong>${names}</strong><br>` +
+        `<span class="badge b-navy">${bagus} bagus</span>` +
+        (rijek > 0 ? ` <span class="badge b-warn">${rijek} rijek</span>` : "") +
+        `<br><small>${rupiah(upah)}</small>`;
+    }
+
+    function computePayroll(batches, entries) {
+      const map = {};
+      const ensure = (uid, nama, jobdesk) => {
+        if (!map[uid]) {
+          map[uid] = {
+            uid, nama: nama || "Tanpa Nama", jobdesk: jobdesk || "-",
+            potongRoll: 0, potongPcs: 0, potongUpah: 0,
+            jahitPcs: 0, jahitUpah: 0,
+            obrasPcs: 0, obrasUpah: 0,
+            overdeckPcs: 0, overdeckUpah: 0,
+            totalRijek: 0, totalGaji: 0, items: []
+          };
+        }
+        return map[uid];
+      };
+
+      usersList.forEach(u => {
+        if (u.role !== "admin") ensure(u.uid || u.id, u.nama, u.jobdesk);
+      });
+
+      batches.forEach(b => {
+        const rec = ensure(b.uidPotong || "potong", b.namaPotong, "Potong");
+        rec.potongRoll += Number(b.jumlahRoll) || 0;
+        rec.potongPcs += Number(b.jumlahPotong) || 0;
+        rec.potongUpah += Number(b.totalUpahPotong) || 0;
+        rec.totalGaji += Number(b.totalUpahPotong) || 0;
+        rec.items.push({
+          tanggal: b.tanggal,
+          uraian: `Potong: ${b.warna} — ${b.namaModel} (${b.jumlahPotong} pcs / ${b.beratKg} kg)`,
+          jasa: "Potong",
+          qty: b.jumlahRoll > 0 ? `${b.jumlahRoll} roll` : "Pecahan roll",
+          rijek: 0,
+          tarif: b.jumlahRoll > 0 ? rupiah(b.tarifPotongSnapshot) + "/roll" : "-",
+          upah: Number(b.totalUpahPotong) || 0
+        });
+      });
+
+      entries.forEach(e => {
+        const uFound = usersList.find(u => (u.uid || u.id) === e.uid);
+        const rec = ensure(e.uid, e.namaKaryawan, uFound?.jobdesk || e.jasa);
+        const bagus = Number(e.jumlahBagus) || 0;
+        const rijek = Number(e.jumlahRijek) || 0;
+        const upah = Number(e.totalUpah) || 0;
+        if (e.jasa === "jahit") { rec.jahitPcs += bagus; rec.jahitUpah += upah; }
+        else if (e.jasa === "obras") { rec.obrasPcs += bagus; rec.obrasUpah += upah; }
+        else if (e.jasa === "overdeck") { rec.overdeckPcs += bagus; rec.overdeckUpah += upah; }
+        rec.totalRijek += rijek;
+        rec.totalGaji += upah;
+        rec.items.push({
+          tanggal: e.tanggal,
+          uraian: `${e.warna} — ${e.namaModel}${e.keterangan ? ` (${e.keterangan})` : ""}`,
+          jasa: (e.jasa || "").toUpperCase(),
+          qty: `${bagus} pcs`,
+          rijek,
+          tarif: rupiah(e.tarifSatuan) + "/pcs",
+          upah
+        });
+      });
+
+      return Object.values(map)
+        .filter(r => r.items.length > 0)
+        .sort((a, b) => b.totalGaji - a.totalGaji);
+    }
+
+    function renderAllTables() {
+      const { batches, entries } = getFilteredData();
+
+      // KPI
+      const totPotongPcs = batches.reduce((s, b) => s + (Number(b.jumlahPotong) || 0), 0);
+      const totRoll = batches.reduce((s, b) => s + (Number(b.jumlahRoll) || 0), 0);
+      const totPotongUpah = batches.reduce((s, b) => s + (Number(b.totalUpahPotong) || 0), 0);
+      const totBagus = entries.reduce((s, e) => s + (Number(e.jumlahBagus) || 0), 0);
+      const totRijek = entries.reduce((s, e) => s + (Number(e.jumlahRijek) || 0), 0);
+      const totEntryUpah = entries.reduce((s, e) => s + (Number(e.totalUpah) || 0), 0);
+
+      document.getElementById("kpiPotong").textContent = `${totPotongPcs.toLocaleString("id-ID")} pcs`;
+      document.getElementById("kpiRoll").textContent = `${totRoll} Roll (${rupiah(totPotongUpah)})`;
+      document.getElementById("kpiBagus").textContent = `${totBagus.toLocaleString("id-ID")} pcs`;
+      document.getElementById("kpiRijek").textContent = `${totRijek.toLocaleString("id-ID")} pcs`;
+      document.getElementById("kpiUpah").textContent = rupiah(totPotongUpah + totEntryUpah);
+
+      // Tabel Estafet
+      const tbEstafet = document.getElementById("tbEstafet");
+      if (!batches.length) {
+        tbEstafet.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:18px; color:#64748b;">Belum ada data potong pada periode ini.</td></tr>`;
+      } else {
+        tbEstafet.innerHTML = batches.map(b => {
+          const rel = entries.filter(e => e.batchId === b.id);
+          const jahit = rel.filter(e => e.jasa === "jahit");
+          const obras = rel.filter(e => e.jasa === "obras");
+          const overdeck = rel.filter(e => e.jasa === "overdeck");
+
+          const totJahitAll = jahit.reduce((s, x) => s + (Number(x.jumlahBagus) || 0) + (Number(x.jumlahRijek) || 0), 0);
+          const selisihJahit = (Number(b.jumlahPotong) || 0) - totJahitAll;
+          const kets = rel.map(x => x.keterangan).filter(Boolean);
+          let balBadge = `<span class="badge b-warn">Sisa Jahit: ${selisihJahit} pcs</span>`;
+          if (totJahitAll > 0 && selisihJahit === 0) balBadge = `<span class="badge b-ok">Balance (Klir)</span>`;
+          else if (selisihJahit < 0) balBadge = `<span class="badge b-err">Lebih ${Math.abs(selisihJahit)} pcs</span>`;
+
+          return `<tr>
+            <td>${b.tanggal}</td>
+            <td><strong>${b.warna}</strong><br><small>${b.beratKg} kg</small></td>
+            <td><strong>${b.namaModel}</strong></td>
+            <td>
+              <strong>${b.namaPotong || "-"}</strong><br>
+              <span class="badge b-navy">${b.jumlahPotong} pcs</span>
+              ${b.jumlahRoll > 0 ? `<br><small>${b.jumlahRoll} roll (${rupiah(b.totalUpahPotong)})</small>` : `<br><small>Pecahan roll</small>`}
+            </td>
+            <td>${summarizeJasa(jahit)}</td>
+            <td>${summarizeJasa(obras)}</td>
+            <td>${summarizeJasa(overdeck)}</td>
+            <td>${balBadge}${kets.length ? `<br><small>${kets.join("; ")}</small>` : ""}</td>
+            <td><button class="btn btn-danger btn-sm" data-del-batch="${b.id}">Hapus</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      // Tabel Detail Entries
+      const tbEntries = document.getElementById("tbEntries");
+      if (!entries.length) {
+        tbEntries.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:18px; color:#64748b;">Belum ada setoran kerja pada periode ini.</td></tr>`;
+      } else {
+        tbEntries.innerHTML = entries.map(e => `<tr>
+          <td>${e.tanggal}</td>
+          <td><strong>${e.namaKaryawan}</strong></td>
+          <td>${e.warna} — ${e.namaModel}</td>
+          <td><span class="badge b-navy">${(e.jasa || "").toUpperCase()}</span></td>
+          <td>${e.jumlahBagus} pcs</td>
+          <td>${e.jumlahRijek > 0 ? `<span class="badge b-warn">${e.jumlahRijek} pcs</span>` : "0"}</td>
+          <td>${rupiah(e.tarifSatuan)}</td>
+          <td><strong>${rupiah(e.totalUpah)}</strong></td>
+          <td>${e.keterangan || "-"}</td>
+          <td><button class="btn btn-danger btn-sm" data-del-entry="${e.id}">Hapus</button></td>
+        </tr>`).join("");
+      }
+
+      // Tabel Rekap Gaji
+      const payroll = computePayroll(batches, entries);
+      const tbGaji = document.getElementById("tbGaji");
+      if (!payroll.length) {
+        tbGaji.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:18px; color:#64748b;">Belum ada data upah pada periode ini.</td></tr>`;
+      } else {
+        tbGaji.innerHTML = payroll.map(p => `<tr>
+          <td><strong>${p.nama}</strong></td>
+          <td>${p.jobdesk}</td>
+          <td>${p.potongRoll > 0 ? `${p.potongRoll} roll<br><small>${rupiah(p.potongUpah)}</small>` : "-"}</td>
+          <td>${p.jahitPcs > 0 ? `${p.jahitPcs} pcs<br><small>${rupiah(p.jahitUpah)}</small>` : "-"}</td>
+          <td>${p.obrasPcs > 0 ? `${p.obrasPcs} pcs<br><small>${rupiah(p.obrasUpah)}</small>` : "-"}</td>
+          <td>${p.overdeckPcs > 0 ? `${p.overdeckPcs} pcs<br><small>${rupiah(p.overdeckUpah)}</small>` : "-"}</td>
+          <td>${p.totalRijek > 0 ? `<span class="badge b-warn">${p.totalRijek} pcs</span>` : "0"}</td>
+          <td><strong>${rupiah(p.totalGaji)}</strong></td>
+          <td><button class="btn btn-primary btn-sm" data-print-uid="${p.uid}">Slip PDF</button></td>
+        </tr>`).join("");
+      }
+
+      bindDynamicButtons(payroll);
+    }
+
+    function bindDynamicButtons(payroll) {
+      document.querySelectorAll("[data-del-batch]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delBatch;
+          if (!confirm("Hapus data potongan ini? Pastikan tidak ada setoran yang salah.")) return;
+          if (!confirm("Konfirmasi ke-2: Data yang dihapus tidak bisa dikembalikan kecuali lewat Restore JSON. Lanjutkan?")) return;
+          await deleteDoc(doc(db, "batches", id));
+          toast("Data potongan berhasil dihapus.");
+          await loadPeriodData();
+        };
+      });
+
+      document.querySelectorAll("[data-del-entry]").forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delEntry;
+          if (!confirm("Hapus transaksi setoran ini?")) return;
+          if (!confirm("Konfirmasi ke-2: Yakin hapus permanen transaksi ini?")) return;
+          await deleteDoc(doc(db, "entries", id));
+          toast("Transaksi setoran berhasil dihapus.");
+          await loadPeriodData();
+        };
+      });
+
+      document.querySelectorAll("[data-print-uid]").forEach(btn => {
+        btn.onclick = () => {
+          const p = payroll.find(x => x.uid === btn.dataset.printUid);
+          if (p) printSlipGaji(p);
+        };
+      });
+    }
+
+    // === CETAK PDF A4 ===
+    function printSlipGaji(p) {
+      const from = document.getElementById("fFrom").value;
+      const to = document.getElementById("fTo").value;
+      const rows = p.items
+        .sort((a, b) => (a.tanggal || "").localeCompare(b.tanggal || ""))
+        .map((it, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${it.tanggal}</td>
+            <td>${it.uraian}</td>
+            <td>${it.jasa}</td>
+            <td>${it.qty}</td>
+            <td>${it.rijek}</td>
+            <td>${it.tarif}</td>
+            <td style="text-align:right;">${rupiah(it.upah)}</td>
+          </tr>
+        `).join("");
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="slip-header">
+          <div>
+            <h2>${appConfig.namaKonveksi}</h2>
+            <p>${appConfig.alamat || ""} ${appConfig.kontak ? "• " + appConfig.kontak : ""}</p>
+          </div>
+          <div style="text-align:right;">
+            <strong>SLIP GAJI BORONGAN</strong>
+            <p>Periode: ${from} s/d ${to}</p>
+          </div>
+        </div>
+        <div class="slip-meta">
+          <div><strong>Nama Karyawan:</strong> ${p.nama}</div>
+          <div><strong>Jobdesk Utama:</strong> ${p.jobdesk}</div>
+          <div><strong>Total Rijek (Tanpa Denda):</strong> ${p.totalRijek} pcs</div>
+          <div><strong>Tanggal Cetak:</strong> ${todayStr()}</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>Tanggal</th><th>Warna / Model / Ket</th><th>Jasa</th>
+              <th>Hasil</th><th>Rijek</th><th>Tarif</th><th style="text-align:right;">Upah</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="slip-total">TOTAL DITERIMA: ${rupiah(p.totalGaji)}</div>
+        <div class="slip-sign">
+          <div>Penerima (Karyawan)<div class="sign-space"></div>( ${p.nama} )</div>
+          <div>Pemilik / Admin Konveksi<div class="sign-space"></div>( _______________________ )</div>
+        </div>
+      `;
+      window.print();
+    }
+
+    document.getElementById("btnPrintAllGaji").addEventListener("click", () => {
+      const { batches, entries } = getFilteredData();
+      const payroll = computePayroll(batches, entries);
+      const from = document.getElementById("fFrom").value;
+      const to = document.getElementById("fTo").value;
+      const grandTotal = payroll.reduce((s, p) => s + p.totalGaji, 0);
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="slip-header">
+          <div>
+            <h2>${appConfig.namaKonveksi}</h2>
+            <p>${appConfig.alamat || ""}</p>
+          </div>
+          <div style="text-align:right;">
+            <strong>REKAP GAJI KARYAWAN</strong>
+            <p>Periode: ${from} s/d ${to}</p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th><th>Nama</th><th>Jobdesk</th><th>Potong</th><th>Jahit</th>
+              <th>Obras</th><th>Overdeck</th><th>Rijek</th><th style="text-align:right;">Total Gaji</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${payroll.map((p, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${p.nama}</td>
+                <td>${p.jobdesk}</td>
+                <td>${p.potongRoll} roll (${rupiah(p.potongUpah)})</td>
+                <td>${p.jahitPcs} pcs (${rupiah(p.jahitUpah)})</td>
+                <td>${p.obrasPcs} pcs (${rupiah(p.obrasUpah)})</td>
+                <td>${p.overdeckPcs} pcs (${rupiah(p.overdeckUpah)})</td>
+                <td>${p.totalRijek}</td>
+                <td style="text-align:right;"><strong>${rupiah(p.totalGaji)}</strong></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <div class="slip-total">GRAND TOTAL GAJI: ${rupiah(grandTotal)}</div>
+      `;
+      window.print();
+    });
+
+    document.getElementById("btnPrintRekap").addEventListener("click", () => {
+      const { batches, entries } = getFilteredData();
+      const from = document.getElementById("fFrom").value;
+      const to = document.getElementById("fTo").value;
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="slip-header">
+          <div>
+            <h2>${appConfig.namaKonveksi}</h2>
+            <p>Laporan Rekap Produksi Estafet (Potong → Jahit → Obras → Overdeck)</p>
+          </div>
+          <div style="text-align:right;">
+            <strong>PERIODE</strong>
+            <p>${from} s/d ${to}</p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Warna (Kg)</th><th>Model</th><th>Potong</th>
+              <th>Jahit</th><th>Obras</th><th>Overdeck</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${batches.map(b => {
+              const rel = entries.filter(e => e.batchId === b.id);
+              const fmt = (j) => {
+                const arr = rel.filter(x => x.jasa === j);
+                if (!arr.length) return "-";
+                const n = [...new Set(arr.map(x => x.namaKaryawan))].join(", ");
+                const bg = arr.reduce((s, x) => s + (Number(x.jumlahBagus) || 0), 0);
+                const rj = arr.reduce((s, x) => s + (Number(x.jumlahRijek) || 0), 0);
+                return `${n}: ${bg} bgs${rj ? ` / ${rj} rjk` : ""}`;
+              };
+              return `<tr>
+                <td>${b.tanggal}</td>
+                <td>${b.warna} (${b.beratKg}kg)</td>
+                <td>${b.namaModel}</td>
+                <td>${b.namaPotong}: ${b.jumlahPotong} pcs (${b.jumlahRoll} roll)</td>
+                <td>${fmt("jahit")}</td>
+                <td>${fmt("obras")}</td>
+                <td>${fmt("overdeck")}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      window.print();
+    });
+
+    // === EXPORT EXCEL (.xlsx) ===
+    function exportExcel() {
+      if (typeof XLSX === "undefined") {
+        toast("Library Excel belum termuat. Periksa koneksi internet.", true);
+        return;
+      }
+      const { batches, entries } = getFilteredData();
+      const payroll = computePayroll(batches, entries);
+
+      const estafetRows = batches.map(b => {
+        const rel = entries.filter(e => e.batchId === b.id);
+        const sum = (j) => {
+          const arr = rel.filter(x => x.jasa === j);
+          return {
+            nama: [...new Set(arr.map(x => x.namaKaryawan))].join(", ") || "-",
+            bagus: arr.reduce((s, x) => s + (Number(x.jumlahBagus) || 0), 0),
+            rijek: arr.reduce((s, x) => s + (Number(x.jumlahRijek) || 0), 0),
+            upah: arr.reduce((s, x) => s + (Number(x.totalUpah) || 0), 0)
+          };
+        };
+        const jh = sum("jahit"), ob = sum("obras"), ov = sum("overdeck");
+        return {
+          Tanggal: b.tanggal,
+          Warna: b.warna,
+          "Berat (Kg)": b.beratKg,
+          Model: b.namaModel,
+          "Tukang Potong": b.namaPotong,
+          "Roll Potong": b.jumlahRoll,
+          "Hasil Potong (Pcs)": b.jumlahPotong,
+          "Upah Potong (Rp)": b.totalUpahPotong,
+          "Tukang Jahit": jh.nama,
+          "Jahit Bagus": jh.bagus,
+          "Jahit Rijek": jh.rijek,
+          "Upah Jahit (Rp)": jh.upah,
+          "Tukang Obras": ob.nama,
+          "Obras Bagus": ob.bagus,
+          "Obras Rijek": ob.rijek,
+          "Upah Obras (Rp)": ob.upah,
+          "Tukang Overdeck": ov.nama,
+          "Overdeck Bagus": ov.bagus,
+          "Overdeck Rijek": ov.rijek,
+          "Upah Overdeck (Rp)": ov.upah,
+          Keterangan: rel.map(x => x.keterangan).filter(Boolean).join("; ")
+        };
+      });
+
+      const entryRows = entries.map(e => ({
+        Tanggal: e.tanggal,
+        Karyawan: e.namaKaryawan,
+        Warna: e.warna,
+        Model: e.namaModel,
+        Jasa: (e.jasa || "").toUpperCase(),
+        "Bagus (Pcs)": e.jumlahBagus,
+        "Rijek (Pcs)": e.jumlahRijek,
+        "Tarif Satuan (Rp)": e.tarifSatuan,
+        "Total Upah (Rp)": e.totalUpah,
+        Keterangan: e.keterangan || ""
+      }));
+
+      const gajiRows = payroll.map(p => ({
+        "Nama Karyawan": p.nama,
+        Jobdesk: p.jobdesk,
+        "Potong (Roll)": p.potongRoll,
+        "Upah Potong (Rp)": p.potongUpah,
+        "Jahit (Pcs)": p.jahitPcs,
+        "Upah Jahit (Rp)": p.jahitUpah,
+        "Obras (Pcs)": p.obrasPcs,
+        "Upah Obras (Rp)": p.obrasUpah,
+        "Overdeck (Pcs)": p.overdeckPcs,
+        "Upah Overdeck (Rp)": p.overdeckUpah,
+        "Total Rijek (Pcs)": p.totalRijek,
+        "Total Gaji (Rp)": p.totalGaji
+      }));
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(estafetRows.length ? estafetRows : [{ Info: "Kosong" }]), "Rekap_Estafet");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entryRows.length ? entryRows : [{ Info: "Kosong" }]), "Detail_Setoran");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(gajiRows.length ? gajiRows : [{ Info: "Kosong" }]), "Rekap_Gaji");
+
+      const from = document.getElementById("fFrom").value;
+      const to = document.getElementById("fTo").value;
+      XLSX.writeFile(wb, `Rekap_Konveksi_${from}_sd_${to}.xlsx`);
+      toast("File Excel (.xlsx) berhasil diunduh.");
+    }
+
+    document.getElementById("btnExportExcel1").addEventListener("click", exportExcel);
+    document.getElementById("btnExportExcel2").addEventListener("click", exportExcel);
+    document.getElementById("btnBackupExcel").addEventListener("click", exportExcel);
+
+    // === MASTER MODEL & TARIF ===
+    function renderModels() {
+      const tb = document.getElementById("tbModels");
+      if (!modelsList.length) {
+        tb.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:16px;">Belum ada model.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = modelsList.map(m => `<tr>
+        <td><strong>${m.nama}</strong></td>
+        <td>${rupiah(m.tarifJahit)}/pcs</td>
+        <td>${rupiah(m.tarifObras)}/pcs</td>
+        <td>${rupiah(m.tarifOverdeck)}/pcs</td>
+        <td>${m.active !== false ? `<span class="badge b-ok">Aktif</span>` : `<span class="badge b-err">Nonaktif</span>`}</td>
+        <td style="display:flex; gap:6px;">
+          <button class="btn btn-outline btn-sm" data-edit-model="${m.id}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-toggle-model="${m.id}">${m.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>
+        </td>
+      </tr>`).join("");
+
+      document.querySelectorAll("[data-edit-model]").forEach(btn => {
+        btn.onclick = () => {
+          const m = modelsList.find(x => x.id === btn.dataset.editModel);
+          if (!m) return;
+          document.getElementById("mId").value = m.id;
+          document.getElementById("mNama").value = m.nama;
+          document.getElementById("mJahit").value = m.tarifJahit;
+          document.getElementById("mObras").value = m.tarifObras;
+          document.getElementById("mOverdeck").value = m.tarifOverdeck;
+          document.getElementById("modelFormTitle").textContent = `Edit Model: ${m.nama}`;
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+
+      document.querySelectorAll("[data-toggle-model]").forEach(btn => {
+        btn.onclick = async () => {
+          const m = modelsList.find(x => x.id === btn.dataset.toggleModel);
+          if (!m) return;
+          await updateDoc(doc(db, "models", m.id), { active: m.active === false });
+          toast(`Status model '${m.nama}' diperbarui.`);
+          await loadMasterData();
+        };
+      });
+    }
+
+    document.getElementById("btnResetModel").addEventListener("click", () => {
+      document.getElementById("formModel").reset();
+      document.getElementById("mId").value = "";
+      document.getElementById("modelFormTitle").textContent = "Tambah / Edit Model & Tarif Borongan";
+    });
+
+    document.getElementById("formModel").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("mId").value.trim();
+      const payload = {
+        nama: document.getElementById("mNama").value.trim(),
+        tarifJahit: Number(document.getElementById("mJahit").value) || 0,
+        tarifObras: Number(document.getElementById("mObras").value) || 0,
+        tarifOverdeck: Number(document.getElementById("mOverdeck").value) || 0,
+        active: true,
+        updatedAt: serverTimestamp()
+      };
+      if (!payload.nama) return;
+
+      if (id) {
+        await setDoc(doc(db, "models", id), payload, { merge: true });
+        toast(`Model '${payload.nama}' berhasil diperbarui.`);
+      } else {
+        const slug = payload.nama.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Date.now().toString().slice(-4);
+        await setDoc(doc(db, "models", slug), { ...payload, createdAt: serverTimestamp() });
+        toast(`Model baru '${payload.nama}' ditambahkan.`);
+      }
+      document.getElementById("btnResetModel").click();
+      await loadMasterData();
+    });
+
+    // === PENGATURAN & USERS ===
+    document.getElementById("formConfig").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "config", "app"), {
+        namaKonveksi: document.getElementById("cNama").value.trim() || "Sistem Manajemen Konveksi",
+        tarifPotongPerRoll: Number(document.getElementById("cTarifPotong").value) || 0,
+        alamat: document.getElementById("cAlamat").value.trim(),
+        kontak: document.getElementById("cKontak").value.trim(),
+        status: document.getElementById("cStatus").value,
+        pesanSuspend: document.getElementById("cPesanSuspend").value.trim(),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      toast("Pengaturan konveksi berhasil disimpan.");
+      await loadMasterData();
+    });
+
+    function renderUsers() {
+      const tb = document.getElementById("tbUsers");
+      tb.innerHTML = usersList.map(u => `<tr>
+        <td><strong>${u.nama}</strong></td>
+        <td><code>${u.username || "-"}</code></td>
+        <td><span class="badge b-navy">${u.role}</span></td>
+        <td>${u.jobdesk || "-"}</td>
+        <td>${u.active !== false ? `<span class="badge b-ok">Aktif</span>` : `<span class="badge b-err">Nonaktif</span>`}</td>
+        <td>
+          ${u.role === "admin" ? "-" : `<button class="btn btn-outline btn-sm" data-toggle-user="${u.id}">${u.active !== false ? "Nonaktifkan" : "Aktifkan"}</button>`}
+        </td>
+      </tr>`).join("");
+
+      document.querySelectorAll("[data-toggle-user]").forEach(btn => {
+        btn.onclick = async () => {
+          const u = usersList.find(x => x.id === btn.dataset.toggleUser);
+          if (!u) return;
+          const nextState = u.active === false;
+          await updateDoc(doc(db, "users", u.id), { active: nextState });
+          if (u.username) {
+            await setDoc(doc(db, "directory", u.username), { active: nextState }, { merge: true });
+          }
+          toast(`Akun ${u.nama} kini ${nextState ? "Aktif" : "Nonaktif"}.`);
+          await loadMasterData();
+        };
+      });
+    }
+
+    // === BACKUP & RESTORE JSON ===
+    document.getElementById("btnBackupJson").addEventListener("click", async () => {
+      try {
+        toast("Mengambil seluruh data untuk backup JSON...");
+        const cols = ["config", "users", "directory", "models", "batches", "entries"];
+        const out = { exportedAt: new Date().toISOString(), projectId: firebaseConfig.projectId, collections: {} };
+        for (const c of cols) {
+          const snap = await getDocs(collection(db, c));
+          out.collections[c] = {};
+          snap.forEach(d => { out.collections[c][d.id] = d.data(); });
+        }
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Backup_Konveksi_${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast("Backup JSON lengkap berhasil diunduh. Simpan ke Google Drive.");
+      } catch (err) {
+        toast("Gagal backup JSON: " + err.message, true);
+      }
+    });
+
+    document.getElementById("restoreFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const prev = document.getElementById("restorePreview");
+      const btn = document.getElementById("btnRunRestore");
+      parsedRestoreData = null;
+      btn.classList.add("hidden");
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        if (!json.collections) throw new Error("Format file backup JSON tidak valid.");
+        parsedRestoreData = json.collections;
+        const summary = Object.entries(parsedRestoreData)
+          .map(([k, v]) => `${k}: ${Object.keys(v || {}).length} dok`)
+          .join(" • ");
+        prev.innerHTML = `<strong>Pratinjau Backup (${json.exportedAt || "-"}):</strong><br>${summary}`;
+        btn.classList.remove("hidden");
+      } catch (err) {
+        prev.textContent = "Gagal membaca file JSON: " + err.message;
+      }
+    });
+
+    document.getElementById("btnRunRestore").addEventListener("click", async () => {
+      if (!parsedRestoreData) return;
+      if (!confirm("Yakin memulihkan data dari file JSON ini? Dokumen dengan ID sama akan diperbarui.")) return;
+      if (!confirm("Konfirmasi ke-2: Pastikan Anda sudah menyimpan backup terbaru sebelum Restore. Lanjutkan?")) return;
+
+      const btn = document.getElementById("btnRunRestore");
+      btn.disabled = true;
+      btn.textContent = "Memulihkan data...";
+      try {
+        let count = 0;
+        for (const [colName, docsMap] of Object.entries(parsedRestoreData)) {
+          for (const [docId, docData] of Object.entries(docsMap || {})) {
+            await setDoc(doc(db, colName, docId), docData, { merge: true });
+            count++;
+          }
+        }
+        toast(`Restore selesai! ${count} dokumen berhasil dipulihkan.`);
+        await loadMasterData();
+        await loadPeriodData();
+      } catch (err) {
+        toast("Gagal restore: " + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Konfirmasi & Pulihkan Data JSON";
+      }
+    });
+
+    // === FILTER EVENTS ===
+    document.getElementById("btnApplyFilter").addEventListener("click", loadPeriodData);
+    document.getElementById("btnRefresh").addEventListener("click", async () => {
+      await loadMasterData();
+      await loadPeriodData();
+      toast("Data berhasil dimuat ulang.");
+    });
+    document.getElementById("fSearch").addEventListener("input", renderAllTables);
+
+    // === AUTH GUARD ===
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const uSnap = await getDoc(doc(db, "users", user.uid));
+      if (!uSnap.exists() || uSnap.data().role !== "admin" || uSnap.data().active === false) {
+        window.location.href = "karyawan.html";
+        return;
+      }
+      document.getElementById("adminSub").textContent = `Login sebagai: ${uSnap.data().nama} (Admin)`;
+      document.getElementById("fFrom").value = firstOfMonthStr();
+      document.getElementById("fTo").value = todayStr();
+      try {
+        await loadMasterData();
+        await loadPeriodData();
+      } catch (err) {
+        toast("Gagal memuat data: " + err.message, true);
+      }
+    });
+  </script>
+</body>
+</html>
