@@ -2426,6 +2426,15 @@
 
     
     // === PROFIL SAYA: FOTO PROFIL PRIBADI (<22KB Base64) & TAUTKAN GOOGLE ===
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function renderMyAvatar() {
       const namaAsli = userProfile?.nama || userProfile?.username || "K";
       const foto = userProfile?.fotoProfil || "";
