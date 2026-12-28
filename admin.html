@@ -94,7 +94,7 @@
       color: var(--white);
       padding: 10px 16px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       text-align: center;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
@@ -119,27 +119,32 @@
     .brand-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      gap: 9px;
+      background: transparent;
+      border: none;
+      padding: 2px 0;
+      border-radius: 0;
+      box-shadow: none;
       flex-shrink: 0;
-      max-width: 58%;
+      max-width: 60%;
       cursor: pointer;
     }
     .brand-logo {
-      height: 26px;
+      height: 36px;
       width: auto;
-      max-width: 86px;
+      max-width: 122px;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
     }
-    .brand-divider { width: 1px; height: 18px; background: var(--border); flex-shrink: 0; }
+    .brand-divider {
+      width: 1.5px;
+      height: 22px;
+      background: rgba(37, 99, 235, 0.25);
+      flex-shrink: 0;
+    }
     .brand-name {
-      font-size: 12.5px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--blue-deep);
       white-space: nowrap;
@@ -157,7 +162,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--ink);
       white-space: nowrap;
@@ -212,7 +217,7 @@
       text-overflow: ellipsis;
     }
     .greeting-sub {
-      font-size: 11px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--muted);
       margin-top: 2px;
@@ -234,7 +239,7 @@
       padding: 2px;
     }
     .qa-btn:hover { color: var(--blue); }
-    .qa-btn span { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .qa-btn span { font-size: 12px; font-weight: 700; color: var(--muted); }
     .notif-dot {
       width: 8px;
       height: 8px;
@@ -266,7 +271,7 @@
       padding: 9px 12px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -305,9 +310,9 @@
       border-radius: 18px;
       padding: 13px 14px;
     }
-    .kpi-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
     .kpi-val { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 4px; }
-    .kpi-note { font-size: 10.5px; font-weight: 600; color: var(--blue-deep); margin-top: 3px; }
+    .kpi-note { font-size: 12.5px; font-weight: 600; color: var(--blue-deep); margin-top: 3px; }
 
     .sec-head {
       display: flex;
@@ -318,13 +323,13 @@
       margin-bottom: 10px;
     }
     .sec-title { font-size: 16px; font-weight: 800; letter-spacing: -0.25px; color: var(--ink); }
-    .sec-sub { font-size: 11.5px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .sec-sub { font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.4; }
     .link-btn {
       border: none;
       background: transparent;
       color: var(--blue);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -462,9 +467,9 @@
     .tile-2 { background: #A5B4FC; color: #1E1B4B; }
     .tile-3 { background: #6EE7B7; color: #064E3B; }
     .tile-4 { background: #C4B5FD; color: #2E1065; }
-    .rj-badge { position: absolute; top: -4px; right: -4px; background: #F43F5E; color: var(--white); font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
-    .worker-name { font-size: 11px; font-weight: 800; color: var(--ink); margin-top: 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .worker-role { font-size: 9.5px; font-weight: 600; color: #94A3B8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rj-badge { position: absolute; top: -4px; right: -4px; background: #F43F5E; color: var(--white); font-size: 12px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
+    .worker-name { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .worker-role { font-size: 12px; font-weight: 600; color: #94A3B8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* MODEL CARDS & PROGRESS */
     .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -484,7 +489,7 @@
     .pf-overdeck { background: #6366F1; }
 
     /* BADGES & BUTTONS */
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
     .b-ice { background: var(--ice); color: var(--blue-deep); }
     .b-ink { background: var(--ink); color: var(--white); }
     .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
@@ -496,7 +501,7 @@
       border-radius: 999px;
       padding: 9px 14px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -511,7 +516,7 @@
     .btn-soft.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
     .btn-ok { background: var(--ok-bg); color: var(--ok-tx); }
     .btn-err { background: var(--err-bg); color: var(--err-tx); }
-    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
 
     /* FORMS & SURFACE PANEL */
     .panel {
@@ -523,7 +528,7 @@
       flex-direction: column;
       gap: 12px;
     }
-    .fl { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 5px; }
+    .fl { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 5px; }
     input, select {
       width: 100%;
       padding: 9px 12px;
@@ -532,7 +537,7 @@
       background: var(--white);
       color: var(--ink);
       font-family: inherit;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
     }
     input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
@@ -548,7 +553,7 @@
       border-radius: 18px;
       background: var(--white);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; min-width: 860px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
     th {
       background: var(--ink);
       color: var(--white);
@@ -578,7 +583,7 @@
       padding: 10px 9px;
       border: none;
     }
-    tfoot td.ft-total { background: var(--blue); color: var(--white); text-align: right; font-size: 12.5px; }
+    tfoot td.ft-total { background: var(--blue); color: var(--white); text-align: right; font-size: 14px; }
 
     /* PODIUM & RANKING */
     .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -610,7 +615,7 @@
       border-radius: 10px;
       background: var(--ice);
       color: var(--blue-deep);
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -638,7 +643,7 @@
       background: var(--ice-tint);
       color: var(--blue-deep);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -658,7 +663,7 @@
       align-items: center;
       gap: 9px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -730,23 +735,203 @@
       color: var(--white);
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 6px 10px;
-      font-size: 12px;
+      font-size: 13.5px;
     }
     .slip-bar select option { color: var(--ink); background: var(--white); }
     .slip-body { padding: 22px; }
     .slip-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid var(--blue); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
     .slip-total-bar { background: var(--blue); color: var(--white); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
-    .slip-sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 30px; font-size: 12px; }
+    .slip-sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 30px; font-size: 13.5px; }
 
     @media print {
-      @page { size: A4 portrait; margin: 14mm; }
-      body * { visibility: hidden; }
-      #slipModalBox, #slipModalBox * { visibility: visible; }
-      #slipModalBox { position: fixed; left: 0; top: 0; width: 100%; max-width: 100%; border-radius: 0 !important; box-shadow: none !important; }
-      .no-print { display: none !important; }
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF !important; }
+      .no-print, .app-shell, .toast-wrap, .modal-bg:not(#slipModal) { display: none !important; }
+      #slipModal {
+        position: static !important;
+        inset: auto !important;
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #slipModalBox {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .slip-body { padding: 0 !important; overflow: visible !important; max-height: none !important; }
+      .slip-page-break { page-break-after: always; break-after: page; padding-bottom: 10px; }
+      .slip-page-break:last-child { page-break-after: auto; break-after: auto; }
       .slip-total-bar, #slipModalBox th { background: #2563EB !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-  </style>
+  
+    .avatar-btn {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: 999px;
+    }
+    .user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      border: 2.5px solid var(--blue);
+      background: linear-gradient(135deg, var(--ice) 0%, var(--white) 100%);
+      color: var(--blue-deep);
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-cam-badge {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+    .prof-preview-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      border: 3px solid var(--blue);
+      background: linear-gradient(135deg, var(--ice), #FFFFFF);
+      color: var(--blue-deep);
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .prof-preview-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .google-link-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-google-link {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-google-link:hover { border-color: var(--blue); background: var(--ice-tint); }
+    .slip-page-break {
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 2px dashed #CBD5E1;
+    }
+    .slip-page-break:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    /* Insight Charts */
+    .insight-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .insight-kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .insight-kpi-card {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .insight-kpi-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .insight-kpi-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .insight-kpi-sub {
+      font-size: 12.5px;
+      color: var(--blue-deep);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .chart-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chart-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .chart-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 255px;
+    }
+    .insight-split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 760px) {
+      .insight-split-grid { grid-template-columns: 1.4fr 1fr; }
+    }
+    body { font-size: 14.5px; }
+    input, select, textarea { font-size: 15px !important; }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
   <div id="toastWrap" class="toast-wrap"></div>
@@ -783,7 +968,15 @@
 
       <div class="greeting-row">
         <div class="greeting-left">
-          <div id="adminAvatar" class="user-avatar">B</div>
+          <button type="button" id="btnOpenProfile" class="avatar-btn" title="Ubah Foto Profil & Akun Google">
+            <div id="adminAvatar" class="user-avatar">B</div>
+            <span class="avatar-cam-badge" aria-hidden="true">
+              <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <circle cx="12" cy="13" r="3"/>
+              </svg>
+            </span>
+          </button>
           <div style="min-width:0;">
             <h1 id="greetingName" class="greeting-name">Hi, Bos!</h1>
             <p id="adminSub" class="greeting-sub">Memuat data konveksi...</p>
@@ -812,6 +1005,7 @@
         <button type="button" class="nav-pill-btn active" data-tab="tabBoard">Papan Utama</button>
         <button type="button" class="nav-pill-btn" data-tab="tabBagan">Bagan Sejajar</button>
         <button type="button" class="nav-pill-btn" data-tab="tabRanking">Ranking Gaji</button>
+        <button type="button" class="nav-pill-btn" data-tab="tabInsight">Insight Grafik</button>
         <button type="button" class="nav-pill-btn" data-tab="tabModels">Model &amp; Tarif</button>
         <button type="button" class="nav-pill-btn" data-tab="tabSettings">Pengaturan</button>
       </nav>
@@ -994,6 +1188,89 @@
       <!-- =========================================================== -->
       <!-- TAB 4: MASTER MODEL & KUNCI TARIF                           -->
       <!-- =========================================================== -->
+      
+      <!-- TAB INSIGHT GRAFIK NAIK-TURUN BARANG & GAJI -->
+      <section id="tabInsight" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="sec-head">
+          <div>
+            <h2 class="sec-title">Insight Produksi &amp; Gaji</h2>
+            <p class="sec-sub">Grafik naik-turun barang potong, produksi selesai, dan pengeluaran upah harian.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="preset-row" id="insPresets">
+            <button type="button" class="preset-btn active" data-ins-preset="7d">7 Hari</button>
+            <button type="button" class="preset-btn" data-ins-preset="14d">14 Hari</button>
+            <button type="button" class="preset-btn" data-ins-preset="30d">30 Hari</button>
+            <button type="button" class="preset-btn" data-ins-preset="month">Bulan Ini</button>
+            <button type="button" class="preset-btn" data-ins-preset="all">Semua</button>
+          </div>
+          <div class="date-row">
+            <input type="date" id="insStart" />
+            <span style="font-size:13px; font-weight:700; color:var(--muted);">s/d</span>
+            <input type="date" id="insEnd" />
+          </div>
+        </div>
+
+        <div class="insight-kpi-grid">
+          <div class="insight-kpi-card">
+            <div class="insight-kpi-label">Produksi Selesai</div>
+            <div id="insKpiPcs" class="insight-kpi-val">0 pcs</div>
+            <div id="insKpiPotong" class="insight-kpi-sub">Potong: 0 pcs</div>
+          </div>
+          <div class="insight-kpi-card">
+            <div class="insight-kpi-label">Total Gaji Periode</div>
+            <div id="insKpiGaji" class="insight-kpi-val">Rp 0</div>
+            <div id="insKpiAvgGaji" class="insight-kpi-sub">Rata-rata: Rp 0/hr</div>
+          </div>
+          <div class="insight-kpi-card">
+            <div class="insight-kpi-label">Hari Puncak Produksi</div>
+            <div id="insKpiPeakDay" class="insight-kpi-val">-</div>
+            <div id="insKpiPeakVal" class="insight-kpi-sub">0 pcs selesai</div>
+          </div>
+          <div class="insight-kpi-card">
+            <div class="insight-kpi-label">Model Paling Banyak</div>
+            <div id="insKpiTopModel" class="insight-kpi-val" style="font-size:16px;">-</div>
+            <div id="insKpiTopModelVal" class="insight-kpi-sub">0 pcs</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div>
+            <div class="chart-title">Grafik Naik-Turun Barang Harian (Pcs)</div>
+            <div class="chart-sub">Perbandingan jumlah potongan masuk vs hasil produksi selesai (Jahit/Obras/Overdeck) per hari.</div>
+          </div>
+          <div class="chart-box"><canvas id="chartProdTrend"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+          <div>
+            <div class="chart-title">Grafik Naik-Turun Pengeluaran Gaji Harian (Rp)</div>
+            <div class="chart-sub">Akumulasi upah Tukang Potong dan upah Tim Produksi setiap hari pada periode terpilih.</div>
+          </div>
+          <div class="chart-box"><canvas id="chartWageTrend"></canvas></div>
+        </div>
+
+        <div class="insight-split-grid">
+          <div class="chart-card">
+            <div>
+              <div class="chart-title">Top Model Dikerjakan (Pcs)</div>
+              <div class="chart-sub">Model baju dengan volume produksi terbanyak.</div>
+            </div>
+            <div class="chart-box" style="height:230px;"><canvas id="chartTopModels"></canvas></div>
+          </div>
+
+          <div class="chart-card">
+            <div>
+              <div class="chart-title">Porsi Tahapan Jasa (Pcs)</div>
+              <div class="chart-sub">Sebaran volume Jahit, Obras, dan Overdeck.</div>
+            </div>
+            <div class="chart-box" style="height:230px;"><canvas id="chartJasaShare"></canvas></div>
+          </div>
+        </div>
+      </section>
+
       <section id="tabModels" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
         <div class="panel">
           <div>
@@ -1243,9 +1520,53 @@
     </div>
   </div>
 
+  
+  <!-- MODAL 6: PROFIL BOS (FOTO PROFIL + TAUTKAN AKUN GOOGLE) -->
+  <div id="profileModal" class="modal-bg hidden no-print">
+    <div class="modal-sheet" style="max-width:420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <strong style="font-size:17px;">Profil &amp; Keamanan Akun Bos</strong>
+          <p class="sec-sub" style="margin-top:2px;">Unggah foto profil &amp; tautkan Akun Google pribadi.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="profileModal">&times;</button>
+      </div>
+
+      <div style="text-align:center; display:flex; flex-direction:column; gap:10px; padding:8px 0;">
+        <div id="profPreviewCircle" class="prof-preview-circle">B</div>
+        <div>
+          <div id="profModalName" style="font-size:17px; font-weight:800;">Bos</div>
+          <div id="profModalRole" style="font-size:13.5px; color:var(--muted); font-weight:600;">Admin Konveksi</div>
+        </div>
+        <input type="file" id="profPhotoInput" accept="image/*" style="display:none;" />
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+          <button type="button" id="btnPickProfPhoto" class="btn btn-primary btn-sm" style="padding:10px 16px; font-size:14px;">Pilih / Ambil Foto</button>
+          <button type="button" id="btnRemoveProfPhoto" class="btn btn-soft btn-sm hidden" style="padding:10px 14px; font-size:13.5px; color:#BE123C;">Hapus Foto</button>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted);">Foto otomatis dikompres ringan (&lt; 22 KB) — 100% gratis.</div>
+      </div>
+
+      <div class="google-link-card">
+        <div style="font-size:14px; font-weight:800; color:var(--ink);">Integrasi Akun Google Pribadi</div>
+        <div id="profGoogleStatus" style="font-size:13px; color:var(--muted); line-height:1.45;">
+          Tautkan akun Google Anda agar bisa login cepat dan reset kata sandi mandiri (100% privasi).
+        </div>
+        <button type="button" id="btnLinkGoogle" class="btn-google-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.09A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.39 14.32A7.2 7.2 0 0 1 5.01 12c0-.81.14-1.59.38-2.32V6.59H1.4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.4 5.41l3.99-3.09z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.4 6.59l3.99 3.09A7.18 7.18 0 0 1 12 4.75z"/>
+          </svg>
+          <span id="btnLinkGoogleText">Tautkan Akun Google Saya</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, linkWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1337,8 +1658,10 @@
       document.getElementById(tabId).classList.remove("hidden");
       document.querySelectorAll(".nav-pill-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
       if (tabId === "tabBoard") renderLiveBoard();
+      if (tabId === "tabInsight") renderInsight();
       if (tabId === "tabBagan") renderBagan();
       if (tabId === "tabRanking") renderRanking();
+      renderInsight();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.querySelectorAll(".nav-pill-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
@@ -2014,7 +2337,7 @@
     document.getElementById("amTo").addEventListener("change", () => { amLimit = 5; renderAktivitasModal(); });
     document.getElementById("btnMoreAktivitas").addEventListener("click", () => { amLimit += 10; renderAktivitasModal(); });
 
-    // === MODAL SLIP GAJI PDF A4 ===
+    // === MODAL SLIP GAJI PDF A4 (TERMASUK OPSI SEMUA KARYAWAN / ALL) ===
     function openSlipModal(selectedNama = null, start = null, end = null) {
       const sel = document.getElementById("slipKaryawanSelect");
       const names = new Set();
@@ -2022,8 +2345,12 @@
       batchesList.forEach(b => { if (b.namaPotong) names.add(b.namaPotong); });
       entriesList.forEach(e => { if (e.namaKaryawan) names.add(e.namaKaryawan); });
       const sortedNames = [...names].sort();
-      sel.innerHTML = sortedNames.map(n => `<option value="${n}">${n}</option>`).join("");
-      if (selectedNama && sortedNames.includes(selectedNama)) sel.value = selectedNama;
+      sel.innerHTML = `<option value="__ALL__">Semua Karyawan (All)</option>` + sortedNames.map(n => `<option value="${n}">${n}</option>`).join("");
+      if (selectedNama && sortedNames.includes(selectedNama)) {
+        sel.value = selectedNama;
+      } else {
+        sel.value = "__ALL__";
+      }
 
       document.getElementById("slipStart").value = start !== null ? start : (document.getElementById("rankStart").value || firstOfMonthStr());
       document.getElementById("slipEnd").value = end !== null ? end : (document.getElementById("rankEnd").value || todayStr());
@@ -2031,12 +2358,7 @@
       document.getElementById("slipModal").classList.remove("hidden");
     }
 
-    function renderSlipBody() {
-      const nama = document.getElementById("slipKaryawanSelect").value;
-      const start = document.getElementById("slipStart").value;
-      const end = document.getElementById("slipEnd").value;
-      const labelPeriode = start && end ? `${fmtDateID(start)} s/d ${fmtDateID(end)}` : "Semua Periode";
-
+    function buildSingleSlipHtml(nama, start, end, labelPeriode) {
       const pRows = batchesList.filter(b => b.namaPotong === nama && inRange(b.tanggal, start, end));
       const eRows = entriesList.filter(e => e.namaKaryawan === nama && inRange(e.tanggal, start, end));
       let rowsHtml = "", grand = 0;
@@ -2065,38 +2387,85 @@
         </tr>`;
       });
 
-      document.getElementById("slipBody").innerHTML = `
-        <div class="slip-head">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <img src="logo-wiaa.png" alt="Logo" style="height:42px; width:auto; object-fit:contain;" onerror="this.style.display='none'" />
-            <div>
-              <h3 style="font-size:17px; font-weight:800; color:var(--blue-deep);">SLIP UPAH BORONGAN</h3>
-              <div style="font-size:12px; color:var(--muted); margin-top:2px;">${appConfig.namaKonveksi} ${appConfig.alamat ? "• " + appConfig.alamat : ""}</div>
-              <div style="font-size:11.5px; font-weight:700; color:var(--blue); margin-top:3px;">Periode: ${labelPeriode}</div>
+      return {
+        hasTx: (pRows.length + eRows.length) > 0,
+        grand,
+        html: `
+        <div class="slip-page-break">
+          <div class="slip-head">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <img src="logo-wiaa.png" alt="Logo" style="height:46px; width:auto; object-fit:contain;" onerror="this.style.display='none'" />
+              <div>
+                <h3 style="font-size:18px; font-weight:800; color:var(--blue-deep);">SLIP UPAH BORONGAN</h3>
+                <div style="font-size:13px; color:var(--muted); margin-top:2px;">${appConfig.namaKonveksi} ${appConfig.alamat ? "• " + appConfig.alamat : ""}</div>
+                <div style="font-size:12.5px; font-weight:700; color:var(--blue); margin-top:3px;">Periode: ${labelPeriode}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11.5px; color:var(--muted); font-weight:700;">NAMA KARYAWAN</div>
+              <div style="font-size:17px; font-weight:800; color:var(--ink);">${nama}</div>
             </div>
           </div>
-          <div style="text-align:right;">
-            <div style="font-size:10.5px; color:var(--muted); font-weight:700;">NAMA KARYAWAN</div>
-            <div style="font-size:16px; font-weight:800; color:var(--ink);">${nama}</div>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead><tr><th>Tanggal</th><th>Uraian Pekerjaan</th><th>Jasa</th><th>Qty OK</th><th style="text-align:right;">Tarif</th><th style="text-align:right;">Subtotal</th></tr></thead>
+              <tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">Tidak ada transaksi pada periode ini.</td></tr>`}</tbody>
+            </table>
           </div>
-        </div>
-        <div class="table-wrap">
-          <table style="min-width:100%;">
-            <thead><tr><th>Tanggal</th><th>Uraian Pekerjaan</th><th>Jasa</th><th>Qty OK</th><th style="text-align:right;">Tarif</th><th style="text-align:right;">Subtotal</th></tr></thead>
-            <tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">Tidak ada transaksi pada periode ini.</td></tr>`}</tbody>
-          </table>
-        </div>
-        <div class="slip-total-bar">
-          <div>
-            <div style="font-size:12px; color:#DBEAFE; font-weight:600;">Total Upah Diterima (Bersih)</div>
-            <div style="font-size:10.5px; color:#BFDBFE;">Periode ${labelPeriode} • Tanpa denda reject</div>
+          <div class="slip-total-bar">
+            <div>
+              <div style="font-size:13px; color:#DBEAFE; font-weight:600;">Total Upah Diterima (Bersih)</div>
+              <div style="font-size:12px; color:#BFDBFE;">Periode ${labelPeriode} • Tanpa denda reject</div>
+            </div>
+            <div style="font-size:21px; font-weight:800;">${rupiah(grand)}</div>
           </div>
-          <div style="font-size:20px; font-weight:800;">${rupiah(grand)}</div>
-        </div>
-        <div class="slip-sign">
-          <div>Diterima Oleh,<div style="height:50px;"></div><strong>( ${nama} )</strong></div>
-          <div>Mengetahui (Admin / Pemilik),<div style="height:50px;"></div><strong>( _____________________ )</strong></div>
+          <div class="slip-sign">
+            <div>Diterima Oleh,<div style="height:50px;"></div><strong>( ${nama} )</strong></div>
+            <div>Mengetahui (Admin / Pemilik),<div style="height:50px;"></div><strong>( _____________________ )</strong></div>
+          </div>
+        </div>`
+      };
+    }
+
+    function renderSlipBody() {
+      const nama = document.getElementById("slipKaryawanSelect").value;
+      const start = document.getElementById("slipStart").value;
+      const end = document.getElementById("slipEnd").value;
+      const labelPeriode = start && end ? `${fmtDateID(start)} s/d ${fmtDateID(end)}` : "Semua Periode";
+      const slipBody = document.getElementById("slipBody");
+
+      if (nama === "__ALL__") {
+        const names = new Set();
+        usersList.forEach(u => { if (u.role !== "admin") names.add(u.nama); });
+        batchesList.forEach(b => { if (b.namaPotong) names.add(b.namaPotong); });
+        entriesList.forEach(e => { if (e.namaKaryawan) names.add(e.namaKaryawan); });
+        const sortedNames = [...names].sort();
+
+        const activeSlips = [];
+        let totalAll = 0;
+        sortedNames.forEach(n => {
+          const res = buildSingleSlipHtml(n, start, end, labelPeriode);
+          if (res.hasTx) {
+            activeSlips.push(res.html);
+            totalAll += res.grand;
+          }
+        });
+
+        if (!activeSlips.length) {
+          slipBody.innerHTML = `<div style="text-align:center; padding:32px 16px; color:var(--muted); font-size:14.5px;">Belum ada transaksi karyawan pada periode <strong>${labelPeriode}</strong>.</div>`;
+          return;
+        }
+
+        const bannerInfo = `<div class="no-print" style="background:var(--ice); color:var(--blue-deep); border-radius:14px; padding:12px 14px; margin-bottom:18px; font-size:13.5px; font-weight:700; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span>Menampilkan ${activeSlips.length} slip karyawan aktif (1 halaman A4 per karyawan)</span>
+          <span>Total Semua Gaji: ${rupiah(totalAll)}</span>
         </div>`;
+        slipBody.innerHTML = bannerInfo + activeSlips.join("");
+        return;
+      }
+
+      const single = buildSingleSlipHtml(nama, start, end, labelPeriode);
+      slipBody.innerHTML = single.html;
     }
 
     document.getElementById("btnOpenSlipHeader").addEventListener("click", () => openSlipModal());
@@ -2358,19 +2727,439 @@
       await loadMasterData(); await loadOperationalData(); showToast("Seluruh data diperbarui.");
     });
 
+    
+    // === INSIGHT & GRAFIK NAIK-TURUN BARANG & GAJI (CHART.JS) ===
+    let chartProd = null, chartWage = null, chartModels = null, chartJasa = null;
+
+    function applyInsPreset(preset) {
+      document.querySelectorAll("[data-ins-preset]").forEach(b => b.classList.toggle("active", b.dataset.insPreset === preset));
+      const t = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const endEl = document.getElementById("insEnd");
+      const startEl = document.getElementById("insStart");
+      if (preset === "all") {
+        startEl.value = "";
+        endEl.value = "";
+      } else if (preset === "month") {
+        startEl.value = firstOfMonthStr();
+        endEl.value = fmt(t);
+      } else {
+        const days = preset === "7d" ? 6 : preset === "14d" ? 13 : 29;
+        const s = new Date(t);
+        s.setDate(s.getDate() - days);
+        startEl.value = fmt(s);
+        endEl.value = fmt(t);
+      }
+      renderInsight();
+    }
+
+    document.querySelectorAll("[data-ins-preset]").forEach(btn => {
+      btn.addEventListener("click", () => applyInsPreset(btn.dataset.insPreset));
+    });
+    document.getElementById("insStart").addEventListener("change", () => {
+      document.querySelectorAll("[data-ins-preset]").forEach(b => b.classList.remove("active"));
+      renderInsight();
+    });
+    document.getElementById("insEnd").addEventListener("change", () => {
+      document.querySelectorAll("[data-ins-preset]").forEach(b => b.classList.remove("active"));
+      renderInsight();
+    });
+
+    function renderInsight() {
+      const start = document.getElementById("insStart").value;
+      const end = document.getElementById("insEnd").value;
+
+      const fBatches = batchesList.filter(b => inRange(b.tanggal, start, end));
+      const fEntries = entriesList.filter(e => inRange(e.tanggal, start, end));
+
+      // Kumpulkan daftar tanggal unik terurut naik
+      const dayMap = {};
+      const ensureDay = (d) => {
+        if (!d) return;
+        if (!dayMap[d]) dayMap[d] = { potongPcs: 0, prodPcs: 0, wagePotong: 0, wageProd: 0 };
+      };
+
+      // Isi rentang tanggal jika <= 35 hari agar grafik naik-turun kontinyu
+      if (start && end) {
+        const sd = new Date(start + "T00:00:00");
+        const ed = new Date(end + "T00:00:00");
+        const diffDays = Math.round((ed - sd) / 86400000);
+        if (diffDays >= 0 && diffDays <= 35) {
+          for (let i = 0; i <= diffDays; i++) {
+            const cur = new Date(sd);
+            cur.setDate(sd.getDate() + i);
+            const key = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,"0")}-${String(cur.getDate()).padStart(2,"0")}`;
+            ensureDay(key);
+          }
+        }
+      }
+
+      let totalPotongPcs = 0, totalProdPcs = 0, totalGajiAll = 0;
+      const modelMap = {};
+      const jasaMap = { jahit: 0, obras: 0, overdeck: 0 };
+
+      fBatches.forEach(b => {
+        ensureDay(b.tanggal);
+        const pcs = Number(b.jumlahPotong) || 0;
+        const upah = Number(b.totalUpahPotong) || 0;
+        if (b.tanggal) {
+          dayMap[b.tanggal].potongPcs += pcs;
+          dayMap[b.tanggal].wagePotong += upah;
+        }
+        totalPotongPcs += pcs;
+        totalGajiAll += upah;
+      });
+
+      fEntries.forEach(e => {
+        ensureDay(e.tanggal);
+        const pcs = Number(e.jumlahBagus) || 0;
+        const upah = Number(e.totalUpah) || 0;
+        if (e.tanggal) {
+          dayMap[e.tanggal].prodPcs += pcs;
+          dayMap[e.tanggal].wageProd += upah;
+        }
+        totalProdPcs += pcs;
+        totalGajiAll += upah;
+        const mName = e.namaModel || "Lainnya";
+        modelMap[mName] = (modelMap[mName] || 0) + pcs;
+        const j = (e.jasa || "").toLowerCase();
+        if (jasaMap[j] !== undefined) jasaMap[j] += pcs;
+      });
+
+      const sortedDays = Object.keys(dayMap).sort();
+      const labels = sortedDays.map(d => {
+        const parts = d.split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}` : d;
+      });
+
+      const potongSeries = sortedDays.map(d => dayMap[d].potongPcs);
+      const prodSeries = sortedDays.map(d => dayMap[d].prodPcs);
+      const wagePotongSeries = sortedDays.map(d => dayMap[d].wagePotong);
+      const wageProdSeries = sortedDays.map(d => dayMap[d].wageProd);
+
+      // KPI Sorotan
+      const activeDayCount = sortedDays.filter(d => (dayMap[d].wagePotong + dayMap[d].wageProd) > 0).length || 1;
+      let peakDay = "-", peakVal = 0;
+      sortedDays.forEach(d => {
+        if (dayMap[d].prodPcs > peakVal) { peakVal = dayMap[d].prodPcs; peakDay = fmtDateID(d); }
+      });
+      const topModels = Object.entries(modelMap).sort((a, b) => b[1] - a[1]);
+      const topM = topModels[0] || ["-", 0];
+
+      document.getElementById("insKpiPcs").textContent = `${totalProdPcs.toLocaleString("id-ID")} pcs`;
+      document.getElementById("insKpiPotong").textContent = `Potong: ${totalPotongPcs.toLocaleString("id-ID")} pcs`;
+      document.getElementById("insKpiGaji").textContent = rupiah(totalGajiAll);
+      document.getElementById("insKpiAvgGaji").textContent = `Rata-rata: ${rupiah(Math.round(totalGajiAll / activeDayCount))}/hr`;
+      document.getElementById("insKpiPeakDay").textContent = peakDay;
+      document.getElementById("insKpiPeakVal").textContent = `${peakVal.toLocaleString("id-ID")} pcs selesai`;
+      document.getElementById("insKpiTopModel").textContent = topM[0];
+      document.getElementById("insKpiTopModelVal").textContent = `${topM[1].toLocaleString("id-ID")} pcs`;
+
+      if (typeof Chart === "undefined") return;
+
+      const commonFont = { family: "'Plus Jakarta Sans', 'Inter', sans-serif", size: 12 };
+
+      // Chart 1: Naik-Turun Barang (Pcs)
+      if (chartProd) chartProd.destroy();
+      chartProd = new Chart(document.getElementById("chartProdTrend"), {
+        type: "line",
+        data: {
+          labels: labels.length ? labels : ["-"],
+          datasets: [
+            {
+              label: "Produksi Selesai (pcs)",
+              data: prodSeries.length ? prodSeries : [0],
+              borderColor: "#2563EB",
+              backgroundColor: "rgba(37, 99, 235, 0.14)",
+              borderWidth: 2.8,
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3.5,
+              pointBackgroundColor: "#2563EB"
+            },
+            {
+              label: "Potongan Masuk (pcs)",
+              data: potongSeries.length ? potongSeries : [0],
+              borderColor: "#0EA5E9",
+              backgroundColor: "rgba(14, 165, 233, 0.08)",
+              borderWidth: 2.4,
+              borderDash: [5, 4],
+              tension: 0.35,
+              fill: true,
+              pointRadius: 3,
+              pointBackgroundColor: "#0EA5E9"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { font: commonFont, boxWidth: 12, padding: 14 } }
+          },
+          scales: {
+            x: { ticks: { font: commonFont, maxRotation: 0 } },
+            y: { beginAtZero: true, ticks: { font: commonFont } }
+          }
+        }
+      });
+
+      // Chart 2: Naik-Turun Pengeluaran Gaji (Rp)
+      if (chartWage) chartWage.destroy();
+      chartWage = new Chart(document.getElementById("chartWageTrend"), {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["-"],
+          datasets: [
+            {
+              label: "Upah Produksi (Rp)",
+              data: wageProdSeries.length ? wageProdSeries : [0],
+              backgroundColor: "#2563EB",
+              borderRadius: 6
+            },
+            {
+              label: "Upah Potong (Rp)",
+              data: wagePotongSeries.length ? wagePotongSeries : [0],
+              backgroundColor: "#38BDF8",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: {
+            legend: { position: "bottom", labels: { font: commonFont, boxWidth: 12, padding: 14 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${rupiah(ctx.parsed.y || 0)}`
+              }
+            }
+          },
+          scales: {
+            x: { stacked: true, ticks: { font: commonFont, maxRotation: 0 } },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                font: commonFont,
+                callback: (v) => v >= 1000000 ? (v / 1000000).toFixed(1) + "jt" : v >= 1000 ? Math.round(v / 1000) + "rb" : v
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 3: Top 6 Model
+      const top6 = topModels.slice(0, 6);
+      if (chartModels) chartModels.destroy();
+      chartModels = new Chart(document.getElementById("chartTopModels"), {
+        type: "bar",
+        data: {
+          labels: top6.length ? top6.map(x => x[0]) : ["Belum ada data"],
+          datasets: [{
+            label: "Total Pcs",
+            data: top6.length ? top6.map(x => x[1]) : [0],
+            backgroundColor: ["#1D4ED8", "#2563EB", "#3B82F6", "#0EA5E9", "#38BDF8", "#7DD3FC"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { font: commonFont } },
+            y: { ticks: { font: commonFont } }
+          }
+        }
+      });
+
+      // Chart 4: Porsi Jasa
+      if (chartJasa) chartJasa.destroy();
+      chartJasa = new Chart(document.getElementById("chartJasaShare"), {
+        type: "doughnut",
+        data: {
+          labels: ["Jahit", "Obras", "Overdeck"],
+          datasets: [{
+            data: [jasaMap.jahit, jasaMap.obras, jasaMap.overdeck],
+            backgroundColor: ["#2563EB", "#38BDF8", "#818CF8"],
+            borderWidth: 2,
+            borderColor: "#FFFFFF"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "58%",
+          plugins: {
+            legend: { position: "bottom", labels: { font: commonFont, boxWidth: 12, padding: 14 } }
+          }
+        }
+      });
+    }
+
+    // === PROFIL BOS: FOTO PROFIL PRIBADI (<22KB Base64) & TAUTKAN GOOGLE ===
+    let adminUser = null;
+    let adminProfile = null;
+
+    function renderAdminAvatar() {
+      const nama = adminProfile?.nama || "Bos";
+      const foto = adminProfile?.fotoProfil || "";
+      const avEl = document.getElementById("adminAvatar");
+      const pvEl = document.getElementById("profPreviewCircle");
+      const rmBtn = document.getElementById("btnRemoveProfPhoto");
+      if (foto) {
+        const imgHtml = `<img src="${foto}" alt="${nama}" />`;
+        if (avEl) avEl.innerHTML = imgHtml;
+        if (pvEl) pvEl.innerHTML = imgHtml;
+        if (rmBtn) rmBtn.classList.remove("hidden");
+      } else {
+        const ini = initials(nama);
+        if (avEl) avEl.textContent = ini;
+        if (pvEl) pvEl.textContent = ini;
+        if (rmBtn) rmBtn.classList.add("hidden");
+      }
+    }
+
+    function updateAdminGoogleUI() {
+      const linkedProvider = adminUser?.providerData?.find(p => p.providerId === "google.com");
+      const gEmail = linkedProvider?.email || adminProfile?.googleEmail || "";
+      const statusEl = document.getElementById("profGoogleStatus");
+      const btnText = document.getElementById("btnLinkGoogleText");
+      const btnEl = document.getElementById("btnLinkGoogle");
+      if (gEmail) {
+        statusEl.innerHTML = `Tersambung ke <strong style="color:#065F46;">${gEmail}</strong>. Anda dapat login cepat &amp; reset sandi mandiri lewat Gmail ini.`;
+        btnText.textContent = "Akun Google Sudah Terhubung";
+        btnEl.disabled = true;
+        btnEl.style.opacity = "0.7";
+      } else {
+        statusEl.textContent = "Tautkan akun Google pribadi Anda agar bisa login cepat dan reset kata sandi mandiri (100% privasi).";
+        btnText.textContent = "Tautkan Akun Google Saya";
+        btnEl.disabled = false;
+        btnEl.style.opacity = "1";
+      }
+    }
+
+    function compressSquareAvatar(file, size = 140) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Format gambar tidak didukung."));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            let dataUrl = canvas.toDataURL("image/webp", 0.72);
+            if (!dataUrl.startsWith("data:image/webp") || dataUrl.length > 28000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            }
+            if (dataUrl.length > 32000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.55);
+            }
+            resolve(dataUrl);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btnOpenProfile").addEventListener("click", () => {
+      if (!adminProfile) return;
+      document.getElementById("profModalName").textContent = adminProfile.nama || "Bos";
+      document.getElementById("profModalRole").textContent = `Admin Konveksi (@${adminProfile.username || "admin"})`;
+      renderAdminAvatar();
+      updateAdminGoogleUI();
+      document.getElementById("profileModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnPickProfPhoto").addEventListener("click", () => {
+      document.getElementById("profPhotoInput").click();
+    });
+
+    document.getElementById("profPhotoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !adminUser) return;
+      try {
+        const dataUrl = await compressSquareAvatar(file, 140);
+        await updateDoc(doc(db, "users", adminUser.uid), { fotoProfil: dataUrl });
+        adminProfile.fotoProfil = dataUrl;
+        renderAdminAvatar();
+        showToast("Foto profil Bos berhasil diperbarui!");
+      } catch (err) {
+        showToast("Gagal menyimpan foto profil: " + err.message, true);
+      }
+    });
+
+    document.getElementById("btnRemoveProfPhoto").addEventListener("click", async () => {
+      if (!adminUser) return;
+      try {
+        await updateDoc(doc(db, "users", adminUser.uid), { fotoProfil: "" });
+        adminProfile.fotoProfil = "";
+        renderAdminAvatar();
+        showToast("Foto profil dihapus.");
+      } catch (err) {
+        showToast("Gagal menghapus foto: " + err.message, true);
+      }
+    });
+
+    document.getElementById("btnLinkGoogle").addEventListener("click", async () => {
+      if (!adminUser) return;
+      const btn = document.getElementById("btnLinkGoogle");
+      btn.disabled = true;
+      try {
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const res = await linkWithPopup(adminUser, provider);
+        const gEmail = res.user.providerData.find(p => p.providerId === "google.com")?.email || res.user.email || "";
+        await updateDoc(doc(db, "users", adminUser.uid), { googleEmail: gEmail, googleLinked: true });
+        adminProfile.googleEmail = gEmail;
+        adminProfile.googleLinked = true;
+        if (adminProfile.username) {
+          try { await updateDoc(doc(db, "directory", adminProfile.username), { googleEmail: gEmail }); } catch (_) {}
+        }
+        updateAdminGoogleUI();
+        showToast("Akun Google Bos berhasil ditautkan!");
+      } catch (err) {
+        let msg = err.message || "Gagal menautkan Google.";
+        if (err.code === "auth/credential-already-in-use") msg = "Akun Google tersebut sudah tertaut ke akun lain.";
+        else if (err.code === "auth/provider-already-linked") msg = "Akun ini sudah tertaut ke Google.";
+        else if (err.code === "auth/popup-closed-by-user") msg = "";
+        if (msg) showToast(msg, true);
+      } finally {
+        updateAdminGoogleUI();
+      }
+    });
+
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = "index.html"; return; }
       const uSnap = await getDoc(doc(db, "users", user.uid));
       if (!uSnap.exists() || uSnap.data().role !== "admin" || uSnap.data().active === false) { window.location.href = "karyawan.html"; return; }
-      const nama = uSnap.data().nama || "Bos";
+      adminUser = user;
+      adminProfile = uSnap.data();
+      const nama = adminProfile.nama || "Bos";
       document.getElementById("greetingName").textContent = `Hi, ${nama}!`;
-      document.getElementById("adminAvatar").textContent = initials(nama);
+      renderAdminAvatar();
       document.getElementById("adminSub").textContent = `Admin Konveksi • Bagan, Ranking & Kendali Penuh`;
 
       const t = todayStr();
       document.getElementById("baganFrom").value = firstOfMonthStr();
       document.getElementById("baganTo").value = t;
       applyPresetDates("week", "rankStart", "rankEnd");
+      applyInsPreset("7d");
 
       try { await loadMasterData(); await loadOperationalData(); }
       catch (err) { showToast("Gagal memuat data: " + err.message, true); }

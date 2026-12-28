@@ -17,8 +17,8 @@
       --bg-canvas: #F4F7FB;
       --white: #FFFFFF;
       --text: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
+      --muted: #475569;
+      --border: #CBD5E1;
       --input-bg: #F8FAFC;
       --danger-bg: #FEF2F2;
       --danger-bd: #FECACA;
@@ -26,12 +26,16 @@
       --warn-bg: #FFFBEB;
       --warn-bd: #FDE68A;
       --warn-tx: #92400E;
+      --ok-bg: #ECFDF5;
+      --ok-bd: #A7F3D0;
+      --ok-tx: #065F46;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -39,49 +43,45 @@
       padding: 24px 16px;
       background-color: var(--bg-canvas);
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.22) 0%, transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 46%),
-        linear-gradient(180deg, #EAF3FF 0%, var(--bg-canvas) 52%, #FFFFFF 100%);
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.24) 0%, transparent 44%),
+        radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.16) 0%, transparent 48%),
+        linear-gradient(180deg, #E8F2FF 0%, var(--bg-canvas) 52%, #FFFFFF 100%);
       color: var(--text);
     }
 
     .wrap {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
     }
 
+    /* Logo tanpa background putih & ukuran lebih besar */
     .brand {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       margin-bottom: 22px;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .logo-box {
-      display: inline-flex;
+    .logo-wrap {
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 22px;
-      border-radius: 20px;
-      background: var(--white);
-      border: 1px solid rgba(37, 99, 235, 0.12);
-      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.12);
-      min-height: 62px;
+      padding: 4px 0;
     }
 
-    .logo-box img {
-      height: 40px;
+    .logo-wrap img {
+      height: 76px;
       width: auto;
-      max-width: 185px;
+      max-width: 270px;
       display: block;
       object-fit: contain;
     }
 
     .brand-text h1 {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 22px;
+      font-size: 25px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
@@ -89,7 +89,7 @@
     }
 
     .brand-text p {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
       margin-top: 4px;
       font-weight: 500;
@@ -97,7 +97,7 @@
 
     .card {
       background: var(--white);
-      border: 1px solid rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(37, 99, 235, 0.12);
       border-radius: 26px;
       padding: 26px 22px 24px;
       box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
@@ -114,7 +114,7 @@
 
     .card-title {
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       color: var(--text);
       letter-spacing: -0.01em;
@@ -123,64 +123,77 @@
     .badge-portal {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--blue-deep);
       background: var(--ice-blue);
-      padding: 5px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
     .badge-dot {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--blue-primary);
     }
 
     .card-sub {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--muted);
       margin-bottom: 20px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
     .banner {
       display: none;
       padding: 12px 14px;
       border-radius: 14px;
-      font-size: 13px;
-      line-height: 1.45;
+      font-size: 14px;
+      line-height: 1.5;
       margin-bottom: 16px;
       font-weight: 500;
     }
 
     .banner.show { display: block; }
-
-    .banner.error {
-      background: var(--danger-bg);
-      border: 1px solid var(--danger-bd);
-      color: var(--danger-tx);
-    }
-
-    .banner.warn {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-bd);
-      color: var(--warn-tx);
-    }
+    .banner.error { background: var(--danger-bg); border: 1px solid var(--danger-bd); color: var(--danger-tx); }
+    .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-bd); color: var(--warn-tx); }
+    .banner.ok { background: var(--ok-bg); border: 1px solid var(--ok-bd); color: var(--ok-tx); }
 
     .field {
       margin-bottom: 16px;
     }
 
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
     label {
       display: block;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 700;
-      color: #334155;
-      margin-bottom: 7px;
+      color: #1E293B;
+    }
+
+    .link-forgot {
+      background: none;
+      border: none;
+      color: var(--blue-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .link-forgot:hover {
+      text-decoration: underline;
     }
 
     .input-wrap {
@@ -193,14 +206,14 @@
       border: 1.5px solid var(--border);
       border-radius: 14px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 16px;
       color: var(--text);
       background: var(--input-bg);
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
     }
 
     input.has-toggle {
-      padding-right: 68px;
+      padding-right: 76px;
     }
 
     input:focus {
@@ -217,13 +230,13 @@
       transform: translateY(-50%);
       background: var(--ice-blue);
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       color: var(--blue-deep);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      padding: 6px 10px;
+      padding: 7px 11px;
       transition: background 0.15s ease;
     }
 
@@ -238,7 +251,7 @@
       padding: 14px 18px;
       margin-top: 4px;
       font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--white);
       background: linear-gradient(135deg, var(--blue-primary) 0%, var(--blue-deep) 100%);
@@ -260,6 +273,56 @@
       cursor: not-allowed;
     }
 
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #E2E8F0;
+    }
+
+    .btn-google {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-google:hover:not(:disabled) {
+      background: #F8FAFC;
+      border-color: var(--blue-primary);
+    }
+
+    .btn-google:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-google:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .divider-roles {
       margin-top: 20px;
       padding-top: 16px;
@@ -268,11 +331,11 @@
 
     .roles-label {
       text-align: center;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       margin-bottom: 10px;
     }
 
@@ -280,15 +343,15 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
     }
 
     .pill {
-      font-size: 11.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--blue-deep);
       background: var(--ice-blue);
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
     }
 
@@ -297,25 +360,151 @@
       background: var(--blue-primary);
     }
 
-    .footer-note {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
+    .footer-privacy {
       margin-top: 18px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(37, 99, 235, 0.14);
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .footer-privacy p {
+      font-size: 13.5px;
+      color: var(--muted);
       line-height: 1.5;
-      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-reset-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--ice-blue);
+      color: var(--blue-deep);
+      border: none;
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-reset-link:hover {
+      background: #BAE6FD;
+    }
+
+    /* Modal Lupa Kata Sandi */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .modal-head h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-sec {
+      flex: 1;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-prim {
+      flex: 1.5;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--blue-primary), var(--blue-deep));
+      color: var(--white);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-prim:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     @media (max-width: 380px) {
       .card { padding: 22px 18px 20px; border-radius: 22px; }
-      .logo-box img { height: 34px; }
+      .logo-wrap img { height: 64px; max-width: 230px; }
+      .brand-text h1 { font-size: 23px; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="brand">
-      <div class="logo-box">
+      <div class="logo-wrap">
         <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" onerror="this.parentElement.style.display='none'" />
       </div>
       <div class="brand-text">
@@ -329,19 +518,25 @@
         <div class="card-title">Masuk ke Akun</div>
         <span class="badge-portal"><span class="badge-dot"></span>Satu Pintu</span>
       </div>
-      <div class="card-sub">Gunakan username dan kata sandi yang diberikan Admin untuk masuk ke layar kerja Anda.</div>
+      <div class="card-sub">Masuk menggunakan username &amp; kata sandi atau Akun Google pribadi Anda.</div>
 
       <div id="suspendBanner" class="banner warn"></div>
       <div id="errorBanner" class="banner error"></div>
+      <div id="okBanner" class="banner ok"></div>
 
       <form id="loginForm" autocomplete="on">
         <div class="field">
-          <label for="username">Username</label>
+          <div class="label-row">
+            <label for="username">Username atau Email Google</label>
+          </div>
           <input id="username" name="username" type="text" placeholder="Contoh: admin atau jahit1" required autocomplete="username" />
         </div>
 
         <div class="field">
-          <label for="password">Kata Sandi</label>
+          <div class="label-row">
+            <label for="password">Kata Sandi</label>
+            <button type="button" id="openForgotTop" class="link-forgot">Lupa Kata Sandi?</button>
+          </div>
           <div class="input-wrap">
             <input id="password" name="password" type="password" class="has-toggle" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
             <button type="button" id="togglePass" class="toggle-pass">Lihat</button>
@@ -350,6 +545,18 @@
 
         <button type="submit" id="btnSubmit" class="btn-login">Masuk Sekarang</button>
       </form>
+
+      <div class="or-divider">atau masuk cepat</div>
+
+      <button type="button" id="btnGoogleLogin" class="btn-google">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3a7.17 7.17 0 0 1-10.67-3.77H1.4v3.09A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.39 14.32A7.2 7.2 0 0 1 5.01 12c0-.81.14-1.59.38-2.32V6.59H1.4A12 12 0 0 0 0 12c0 1.94.46 3.77 1.4 5.41l3.99-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.4 6.59l3.99 3.09A7.18 7.18 0 0 1 12 4.75z"/>
+        </svg>
+        <span>Masuk dengan Akun Google</span>
+      </button>
 
       <div class="divider-roles">
         <div class="roles-label">Otomatis Arahkan Sesuai Peran</div>
@@ -363,8 +570,34 @@
       </div>
     </div>
 
-    <div class="footer-note">
-      Lupa kata sandi atau akun belum aktif? Hubungi Admin / Pemilik Konveksi.
+    <div class="footer-privacy">
+      <p>Lupa kata sandi? Reset langsung secara mandiri ke <strong>Email Google pribadi Anda</strong> (100% aman &amp; privasi tanpa lewat Admin).</p>
+      <button type="button" id="openForgotBottom" class="btn-reset-link">Reset Kata Sandi via Google</button>
+    </div>
+  </div>
+
+  <!-- Modal Lupa Kata Sandi -->
+  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="forgotTitle">Reset Kata Sandi Mandiri</h2>
+        <button type="button" id="closeForgot" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+      <p class="modal-desc">Masukkan <strong>Email Google (Gmail)</strong> yang sudah ditautkan ke akun Anda (atau username Anda). Tautan reset akan dikirim langsung ke Gmail pribadi Anda.</p>
+
+      <div id="forgotErr" class="banner error"></div>
+      <div id="forgotOk" class="banner ok"></div>
+
+      <form id="forgotForm">
+        <div class="field">
+          <label for="forgotInput" style="margin-bottom:7px;">Email Google atau Username</label>
+          <input id="forgotInput" type="text" placeholder="Contoh: namaanda@gmail.com" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelForgot" class="btn-sec">Batal</button>
+          <button type="submit" id="btnSendReset" class="btn-prim">Kirim Tautan Reset</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -373,6 +606,9 @@
     import {
       getAuth,
       signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      sendPasswordResetEmail,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -393,15 +629,25 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    auth.languageCode = "id";
     const db = getFirestore(app);
 
     const appTitle = document.getElementById("appTitle");
     const suspendBanner = document.getElementById("suspendBanner");
     const errorBanner = document.getElementById("errorBanner");
+    const okBanner = document.getElementById("okBanner");
     const loginForm = document.getElementById("loginForm");
     const btnSubmit = document.getElementById("btnSubmit");
+    const btnGoogleLogin = document.getElementById("btnGoogleLogin");
     const passInput = document.getElementById("password");
     const togglePass = document.getElementById("togglePass");
+
+    const forgotModal = document.getElementById("forgotModal");
+    const forgotForm = document.getElementById("forgotForm");
+    const forgotInput = document.getElementById("forgotInput");
+    const forgotErr = document.getElementById("forgotErr");
+    const forgotOk = document.getElementById("forgotOk");
+    const btnSendReset = document.getElementById("btnSendReset");
 
     let appConfig = {
       namaKonveksi: "WiA'a Hijab",
@@ -410,18 +656,48 @@
     };
 
     function showError(msg) {
+      okBanner.classList.remove("show");
       errorBanner.textContent = msg;
       errorBanner.classList.add("show");
     }
-    function clearError() {
+    function clearBanners() {
       errorBanner.textContent = "";
       errorBanner.classList.remove("show");
+      okBanner.textContent = "";
+      okBanner.classList.remove("show");
+    }
+
+    function maskEmail(email) {
+      const [user, dom] = email.split("@");
+      if (!dom) return email;
+      const keep = user.length <= 3 ? user[0] : user.slice(0, 3);
+      return `${keep}***@${dom}`;
     }
 
     togglePass.addEventListener("click", () => {
       const isPass = passInput.type === "password";
       passInput.type = isPass ? "text" : "password";
       togglePass.textContent = isPass ? "Tutup" : "Lihat";
+    });
+
+    function openForgotModal() {
+      forgotErr.classList.remove("show");
+      forgotOk.classList.remove("show");
+      const currentVal = document.getElementById("username").value.trim();
+      if (currentVal && !forgotInput.value) forgotInput.value = currentVal;
+      forgotModal.classList.add("open");
+      setTimeout(() => forgotInput.focus(), 80);
+    }
+    function closeForgotModal() {
+      forgotModal.classList.remove("open");
+    }
+
+    document.getElementById("openForgotTop").addEventListener("click", openForgotModal);
+    document.getElementById("openForgotBottom").addEventListener("click", openForgotModal);
+    document.getElementById("closeForgot").addEventListener("click", closeForgotModal);
+    document.getElementById("cancelForgot").addEventListener("click", closeForgotModal);
+    forgotModal.addEventListener("click", (e) => {
+      if (e.target === forgotModal) closeForgotModal();
     });
 
     async function loadAppConfig() {
@@ -443,11 +719,15 @@
       }
     }
 
-    async function redirectByProfile(user) {
+    async function redirectByProfile(user, isGoogleAttempt = false) {
       const userSnap = await getDoc(doc(db, "users", user.uid));
       if (!userSnap.exists()) {
         await signOut(auth);
-        showError("Profil akun belum terdaftar di database. Hubungi Admin.");
+        if (isGoogleAttempt) {
+          showError("Akun Google ini belum ditautkan ke akun WiA'a Hijab Anda. Masuk sekali pakai username & sandi, lalu klik foto profil Anda untuk menautkan Akun Google.");
+        } else {
+          showError("Profil akun belum terdaftar di database. Hubungi Admin.");
+        }
         return;
       }
       const profile = userSnap.data();
@@ -474,15 +754,16 @@
       if (!user) return;
       await configReady;
       try {
-        await redirectByProfile(user);
+        await redirectByProfile(user, false);
       } catch (err) {
         showError("Gagal memuat sesi: " + err.message);
       }
     });
 
+    // Login Username/Email + Password
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      clearError();
+      clearBanners();
       const rawUser = document.getElementById("username").value.trim().toLowerCase();
       const password = passInput.value;
 
@@ -509,7 +790,7 @@
         }
 
         const cred = await signInWithEmailAndPassword(auth, email, password);
-        await redirectByProfile(cred.user);
+        await redirectByProfile(cred.user, false);
       } catch (err) {
         let msg = "Gagal masuk. Periksa kembali username dan kata sandi.";
         if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found") {
@@ -523,6 +804,92 @@
       } finally {
         btnSubmit.disabled = false;
         btnSubmit.textContent = "Masuk Sekarang";
+      }
+    });
+
+    // Login dengan Akun Google (100% Privasi)
+    btnGoogleLogin.addEventListener("click", async () => {
+      clearBanners();
+      btnGoogleLogin.disabled = true;
+      try {
+        await configReady;
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        const cred = await signInWithPopup(auth, provider);
+        await redirectByProfile(cred.user, true);
+      } catch (err) {
+        if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") {
+          // Dibatalkan pengguna
+        } else if (err.code === "auth/operation-not-allowed") {
+          showError("Login Google belum diaktifkan di Firebase Console (Authentication > Sign-in method > Google).");
+        } else if (err.code === "auth/unauthorized-domain") {
+          showError("Domain ini belum terdaftar di Authorized Domains Firebase Authentication.");
+        } else {
+          showError("Gagal masuk dengan Google: " + (err.message || "Coba lagi."));
+        }
+      } finally {
+        btnGoogleLogin.disabled = false;
+      }
+    });
+
+    // Reset Kata Sandi Mandiri via Email Google
+    forgotForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      forgotErr.classList.remove("show");
+      forgotOk.classList.remove("show");
+
+      const raw = forgotInput.value.trim().toLowerCase();
+      if (!raw) {
+        forgotErr.textContent = "Masukkan Email Google atau username Anda.";
+        forgotErr.classList.add("show");
+        return;
+      }
+
+      btnSendReset.disabled = true;
+      btnSendReset.textContent = "Mengirim...";
+
+      try {
+        let targetEmail = raw;
+        if (!raw.includes("@")) {
+          const cleanUser = raw.replace(/[^a-z0-9._-]/g, "");
+          const dirSnap = await getDoc(doc(db, "directory", cleanUser));
+          if (dirSnap.exists()) {
+            const d = dirSnap.data();
+            targetEmail = d.googleEmail || d.email || "";
+          } else {
+            targetEmail = "";
+          }
+        }
+
+        if (!targetEmail) {
+          forgotErr.textContent = "Username tidak ditemukan. Coba masukkan langsung alamat Email Google (Gmail) Anda.";
+          forgotErr.classList.add("show");
+          return;
+        }
+
+        if (targetEmail.endsWith("@konveksi.local")) {
+          forgotErr.textContent = "Akun ini belum ditautkan ke Email Google pribadi. Silakan masuk menggunakan tombol 'Masuk dengan Akun Google' jika sudah ditautkan, atau tautkan Gmail Anda dulu di menu Profil setelah login.";
+          forgotErr.classList.add("show");
+          return;
+        }
+
+        await sendPasswordResetEmail(auth, targetEmail);
+        forgotOk.textContent = `Tautan reset kata sandi telah dikirim ke ${maskEmail(targetEmail)}. Cek Kotak Masuk atau folder Spam Gmail Anda.`;
+        forgotOk.classList.add("show");
+      } catch (err) {
+        let msg = "Gagal mengirim email reset. Pastikan Email Google sudah benar.";
+        if (err.code === "auth/user-not-found") {
+          msg = "Email Google tersebut belum terdaftar atau belum ditautkan ke akun konveksi.";
+        } else if (err.code === "auth/invalid-email") {
+          msg = "Format alamat email tidak valid.";
+        } else if (err.code === "auth/too-many-requests") {
+          msg = "Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.";
+        }
+        forgotErr.textContent = msg;
+        forgotErr.classList.add("show");
+      } finally {
+        btnSendReset.disabled = false;
+        btnSendReset.textContent = "Kirim Tautan Reset";
       }
     });
   </script>
