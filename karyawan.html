@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Panel Karyawan — Sistem Konveksi</title>
+  <title>Web Karyawan — WiA'a Hijab</title>
   <style>
     :root {
-      --navy-950: #071226;
-      --navy-900: #0d1f42;
-      --navy-800: #153166;
-      --navy-700: #1e448c;
+      --navy-950: #00143d;
+      --navy-900: #01266f;
+      --navy-800: #09358c;
+      --navy-700: #154bb5;
       --navy-100: #e8effb;
       --navy-50: #f4f7fc;
       --white: #ffffff;
@@ -20,93 +20,138 @@
       --ok-bg: #ecfdf5;
       --ok-tx: #065f46;
       --ok-bd: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-tx: #92400e;
+      --warn-bd: #fde68a;
       --err-bg: #fef2f2;
       --err-tx: #b91c1c;
       --err-bd: #fecaca;
-      --warn-bg: #fffbeb;
-      --warn-tx: #92400e;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-800) 200px, var(--navy-50) 200px, var(--white) 100%);
+      background: linear-gradient(180deg, var(--navy-950) 0%, var(--navy-800) 215px, var(--navy-50) 215px, var(--white) 100%);
       min-height: 100vh;
       color: var(--text);
-      padding-bottom: 40px;
+      padding-bottom: 48px;
     }
     .topbar {
-      max-width: 760px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 16px 14px 12px;
       color: var(--white);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
-    .topbar h1 {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.2px;
+    .brand-row { display: flex; align-items: center; gap: 11px; }
+    .brand-logo-pill {
+      background: #ffffff;
+      padding: 5px 10px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 20, 61, 0.25);
+      flex-shrink: 0;
     }
-    .topbar .user-meta {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
+    .brand-logo-pill img { height: 30px; width: auto; display: block; object-fit: contain; }
+    .topbar h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .topbar .user-meta { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
     .role-badge {
       display: inline-block;
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.3);
       color: var(--white);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       margin-left: 6px;
-      vertical-align: middle;
     }
-    .btn-logout {
+    .top-btns { display: flex; gap: 6px; }
+    .btn-top {
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       color: var(--white);
       padding: 8px 12px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
     .container {
-      max-width: 760px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 14px;
     }
-    .stats {
+
+    /* NAVIGASI MENU SIMPEL (DROPDOWN + TOMBOL PILIH MENU) */
+    .menu-shell {
+      background: var(--white);
+      border: 1px solid rgba(15, 31, 64, 0.14);
+      border-radius: 15px;
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(7, 18, 38, 0.14);
+    }
+    .menu-picker-mobile {
+      display: none;
+    }
+    .menu-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
     }
-    .stat-card {
-      background: var(--white);
-      border: 1px solid rgba(15, 31, 64, 0.1);
-      border-radius: 14px;
-      padding: 12px 10px;
-      box-shadow: 0 8px 20px rgba(7, 18, 38, 0.08);
-    }
-    .stat-label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .stat-val {
-      font-size: 16px;
-      font-weight: 800;
+    .menu-btn {
+      border: 1.5px solid var(--border);
+      background: var(--navy-50);
       color: var(--navy-900);
-      margin-top: 4px;
-      word-break: break-word;
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
     }
+    .menu-btn.active {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: var(--white);
+      border-color: var(--navy-900);
+      box-shadow: 0 6px 14px rgba(21, 49, 102, 0.25);
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      display: inline-block;
+    }
+
+    /* KARTU METRIK STOK KERJA */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--white);
+      border: 1px solid #dbe4f3;
+      border-radius: 14px;
+      padding: 13px 12px;
+      box-shadow: 0 6px 18px rgba(7, 18, 38, 0.05);
+    }
+    .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.2px; }
+    .kpi .val { font-size: 19px; font-weight: 800; color: var(--navy-900); margin-top: 4px; }
+    .kpi .note { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    /* CARD UMUM */
     .card {
       background: var(--white);
       border: 1px solid var(--border);
@@ -115,53 +160,238 @@
       margin-bottom: 16px;
       box-shadow: 0 8px 24px rgba(15, 31, 64, 0.06);
     }
-    .card h2 {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--navy-900);
-      margin-bottom: 4px;
-    }
-    .card .sub {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
-    }
-    .field {
       margin-bottom: 12px;
     }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy-900);
-      margin-bottom: 5px;
+    .card h2 { font-size: 16px; font-weight: 800; color: var(--navy-900); }
+    .card .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+    /* LIVE ACTIVITY FEED */
+    .feed-box {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-900));
+      color: #f8fafc;
+      border-radius: 13px;
+      padding: 13px;
+      margin-top: 12px;
     }
-    input, select, textarea {
+    .feed-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #6ee7b7;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .feed-item {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .feed-item .ft-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .feed-item strong { color: #ffffff; }
+    .feed-item .ft-date { font-size: 10.5px; color: #cbd5e1; }
+    .feed-item .ft-hi { color: #6ee7b7; font-weight: 700; }
+    .feed-item .ft-cut { color: #fcd34d; font-weight: 700; }
+
+    /* FILTER PAPAN */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    /* KARTU BATCH ROLL TRANSPARAN */
+    .batch-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 22px rgba(15, 31, 64, 0.06);
+    }
+    .batch-head {
+      background: linear-gradient(90deg, var(--navy-100) 0%, #f8fafc 65%, var(--white) 100%);
+      border-bottom: 1px solid #dbe4f3;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .batch-head-left { display: flex; align-items: center; gap: 11px; }
+    .avatar-cut {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .cut-pill {
+      display: inline-block;
+      background: var(--navy-900);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .batch-title { font-size: 15px; font-weight: 800; color: var(--navy-900); margin-top: 3px; }
+    .batch-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .batch-id-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-800);
+      background: var(--navy-50);
+      border: 1px solid #dbe4f3;
+      padding: 5px 9px;
+      border-radius: 8px;
+    }
+    .models-grid {
+      padding: 14px;
+      background: #f8fafc;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .model-box {
+      background: var(--white);
+      border: 1px solid #dbe4f3;
+      border-radius: 13px;
+      padding: 13px;
+    }
+    .model-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #eef2f7;
+    }
+    .model-name { font-size: 15px; font-weight: 800; color: var(--navy-900); margin-top: 3px; }
+    .qty-pill {
+      background: var(--navy-900);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .stage-box {
+      background: var(--navy-50);
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .stage-box:last-child { margin-bottom: 0; }
+    .stage-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .stage-lbl { font-size: 12px; font-weight: 800; color: var(--navy-900); text-transform: uppercase; }
+    .stage-pct { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-left: 5px; }
+    .prog-track {
+      width: 100%;
+      height: 7px;
+      background: #dce5f4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .prog-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .fill-jahit { background: var(--navy-700); }
+    .fill-obras { background: #0f766e; }
+    .fill-overdeck { background: #4338ca; }
+    .claim-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+    .claim-lbl { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--white);
+      border: 1px solid #cbd5e1;
+      color: var(--navy-900);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-bulat { background: #dbeafe; color: #1e3a8a; }
+    .b-sisa { background: #ffedd5; color: #9a3412; }
+    .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-tx); }
+    .b-err { background: var(--err-bg); color: var(--err-tx); }
+    .b-navy { background: var(--navy-100); color: var(--navy-900); }
+    .btn-claim {
+      background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* FORM ELEMENTS */
+    .form-wrap { max-width: 680px; margin: 0 auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--navy-900); margin-bottom: 5px; }
+    input, select {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      font-size: 14.5px;
+      font-size: 14px;
       font-family: inherit;
       color: var(--text);
       background: #f8fafc;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--navy-700);
-      background: var(--white);
-    }
-    .seg-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    input:focus, select:focus { outline: none; border-color: var(--navy-700); background: var(--white); }
+    .seg-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .seg-btn {
       padding: 11px 8px;
       border-radius: 10px;
@@ -171,17 +401,15 @@
       font-weight: 800;
       font-size: 13.5px;
       cursor: pointer;
-      text-align: center;
     }
     .seg-btn.active {
       background: linear-gradient(135deg, var(--navy-900), var(--navy-700));
       color: var(--white);
       border-color: var(--navy-900);
-      box-shadow: 0 6px 14px rgba(21, 49, 102, 0.22);
     }
     .split-row {
       display: grid;
-      grid-template-columns: 1.6fr 1fr auto;
+      grid-template-columns: 1.5fr 1fr auto;
       gap: 8px;
       align-items: end;
       background: var(--navy-50);
@@ -198,7 +426,6 @@
       padding: 11px 12px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 13px;
     }
     .btn-add-row {
       width: 100%;
@@ -212,33 +439,33 @@
       cursor: pointer;
       margin-bottom: 12px;
     }
+    .info-box {
+      background: var(--navy-50);
+      border: 1px solid #bfdbfe;
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .preview-box {
-      background: linear-gradient(135deg, #eef4ff, #f8fafc);
+      background: linear-gradient(135deg, #e8effb, #f8fafc);
       border: 1px solid #bfdbfe;
       border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .preview-box .lbl {
-      font-size: 12px;
-      color: var(--navy-800);
-      font-weight: 700;
-    }
-    .preview-box .sub-lbl {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .preview-box .amt {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--navy-900);
-      white-space: nowrap;
-    }
+    .preview-box .lbl { font-size: 12px; font-weight: 700; color: var(--navy-900); }
+    .preview-box .sub-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .preview-box .amt { font-size: 19px; font-weight: 800; color: var(--navy-900); white-space: nowrap; }
     .btn-primary {
       width: 100%;
       border: none;
@@ -252,27 +479,16 @@
       box-shadow: 0 10px 20px rgba(21, 49, 102, 0.22);
     }
     .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
-    .toast {
-      display: none;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-    .toast.show { display: block; }
-    .toast.ok { background: var(--ok-bg); color: var(--ok-tx); border: 1px solid var(--ok-bd); }
-    .toast.err { background: var(--err-bg); color: var(--err-tx); border: 1px solid var(--err-bd); }
-    .filter-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .btn-preset {
+      background: var(--navy-50);
+      border: 1px solid var(--border);
+      color: var(--navy-900);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .hist-item {
       border: 1px solid #e2e8f0;
@@ -280,228 +496,321 @@
       border-radius: 11px;
       padding: 11px 12px;
       background: #fbfdff;
+      margin-bottom: 8px;
     }
-    .hist-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+    .hist-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .hist-title { font-size: 14px; font-weight: 800; color: var(--navy-900); }
+    .hist-amt { font-size: 14px; font-weight: 800; color: var(--navy-700); white-space: nowrap; }
+    .hist-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    /* TOAST FLOATING */
+    .toast-wrap {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin: 0 auto;
+      z-index: 999;
+      pointer-events: none;
     }
-    .hist-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--navy-900);
-    }
-    .hist-amt {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--navy-700);
-      white-space: nowrap;
-    }
-    .hist-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-      line-height: 1.45;
-    }
-    .chip {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--navy-100);
-      color: var(--navy-800);
-      margin-right: 4px;
-    }
-    .chip.rijek {
-      background: #fef3c7;
-      color: #92400e;
-    }
-    .empty {
-      text-align: center;
-      padding: 22px 12px;
-      color: var(--muted);
+    .toast-msg {
+      background: var(--navy-950);
+      color: var(--white);
+      padding: 12px 14px;
+      border-radius: 12px;
       font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(7, 18, 38, 0.35);
+      margin-top: 8px;
+      border-left: 4px solid #10b981;
     }
+    .toast-msg.err { border-left-color: #ef4444; background: #7f1d1d; }
+    .empty { text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13px; }
     .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .feed-grid { grid-template-columns: 1fr; }
+      .menu-tabs { display: none; }
+      .menu-picker-mobile { display: block; }
+    }
     @media (max-width: 520px) {
-      .stats { grid-template-columns: 1fr 1fr; }
-      .stats .stat-card:last-child { grid-column: span 2; }
-      .split-row { grid-template-columns: 1fr 90px auto; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .split-row { grid-template-columns: 1fr 84px auto; }
     }
   </style>
 </head>
 <body>
+  <div id="toastWrap" class="toast-wrap"></div>
+
   <div class="topbar">
-    <div>
-      <h1 id="appTitle">Sistem Manajemen Konveksi</h1>
-      <div class="user-meta">
-        <span id="userName">Memuat...</span>
-        <span id="userBadge" class="role-badge">-</span>
+    <div class="brand-row">
+      <div class="brand-logo-pill">
+        <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" onerror="this.parentElement.style.display='none'" />
+      </div>
+      <div>
+        <h1 id="appTitle">WiA'a Hijab</h1>
+        <div class="user-meta">
+          <span id="userName">Memuat akun...</span>
+          <span id="userBadge" class="role-badge">-</span>
+        </div>
       </div>
     </div>
-    <button id="btnLogout" class="btn-logout">Keluar</button>
+    <div class="top-btns">
+      <button id="btnRefresh" class="btn-top">Refresh</button>
+      <button id="btnLogout" class="btn-top">Keluar</button>
+    </div>
   </div>
 
   <div class="container">
     <div id="loadingCard" class="card">
-      <div class="empty">Memuat akun dan data produksi...</div>
+      <div class="empty">Memuat data papan produksi...</div>
     </div>
 
     <div id="mainContent" class="hidden">
-      <!-- Ringkasan Periode -->
-      <div class="stats">
-        <div class="stat-card">
-          <div class="stat-label" id="stat1Label">Total Pcs</div>
-          <div class="stat-val" id="stat1Val">0</div>
+      <!-- MENU NAVIGASI SIMPEL (TIDAK MENUMPUK ANGKA) -->
+      <div class="menu-shell">
+        <!-- Dropdown ramah HP untuk masyarakat awam -->
+        <div class="menu-picker-mobile">
+          <label for="mobileMenuSelect" style="margin-bottom:5px;">Pilih Menu Halaman:</label>
+          <select id="mobileMenuSelect" style="font-weight:800; color:var(--navy-900); background:var(--navy-50);">
+            <option value="viewBoard">1. Papan Utama Bersama (Stok & Klaim)</option>
+            <option value="viewInput" id="optMobileInput">2. Klaim / Setor Hasil Kerja</option>
+            <option value="viewGaji">3. Rekap Gaji Saya (Pribadi)</option>
+          </select>
         </div>
-        <div class="stat-card">
-          <div class="stat-label" id="stat2Label">Total Rijek</div>
-          <div class="stat-val" id="stat2Val">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Estimasi Upah Periode</div>
-          <div class="stat-val" id="stat3Val">Rp 0</div>
+        <!-- Tombol Tab untuk layar sedang/lebar -->
+        <div class="menu-tabs">
+          <button type="button" class="menu-btn active" data-view="viewBoard">
+            <span class="dot-live"></span> 1. Papan Utama Bersama
+          </button>
+          <button type="button" class="menu-btn" data-view="viewInput" id="btnTabInput">
+            2. Klaim / Setor Kerja
+          </button>
+          <button type="button" class="menu-btn" data-view="viewGaji">
+            3. Rekap Gaji Saya
+          </button>
         </div>
       </div>
 
-      <!-- FORM KHUSUS DIVISI POTONG -->
-      <div id="panelPotong" class="card hidden">
-        <h2>Input Hasil Potong Kain</h2>
-        <div class="sub">1 roll kain bisa dipecah menjadi beberapa model. Upah potong dihitung otomatis per roll.</div>
-        <div id="toastPotong" class="toast"></div>
+      <!-- RINGKASAN METRIK STOK KERJA (TANPA KEUANGAN BOS) -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="lbl">Total Kain Dipotong</div>
+          <div class="val" id="kpiRoll">0 Roll</div>
+          <div class="note" id="kpiPotongPcs">0 pcs total potongan</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Sisa Kuota Jahit</div>
+          <div class="val" id="kpiSisa">0 pcs</div>
+          <div class="note">Stok siap diambil</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Sudah Dijahit (OK)</div>
+          <div class="val" id="kpiOk">0 pcs</div>
+          <div class="note" id="kpiReject">Reject tercatat: 0 pcs</div>
+        </div>
+        <div class="kpi">
+          <div class="lbl">Pemotong Aktif</div>
+          <div class="val" id="kpiPemotong">0 Orang</div>
+          <div class="note">Transparan antar bagian</div>
+        </div>
+      </div>
 
-        <form id="formPotong">
-          <div class="grid-2">
-            <div class="field">
-              <label for="pTanggal">Tanggal Potong</label>
-              <input id="pTanggal" type="date" required />
-            </div>
-            <div class="field">
-              <label for="pWarna">Warna Kain</label>
-              <input id="pWarna" type="text" placeholder="Contoh: Sage, Hitam" required />
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="pBerat">Berat Kain (kg)</label>
-              <input id="pBerat" type="number" step="0.1" min="0" placeholder="Contoh: 25" required />
-            </div>
-            <div class="field">
-              <label for="pRoll">Jumlah Roll</label>
-              <input id="pRoll" type="number" step="0.5" min="0.5" value="1" required />
-            </div>
-          </div>
-
-          <label>Pembagian Model dari Roll Ini</label>
-          <div id="splitContainer"></div>
-          <button type="button" id="btnAddSplit" class="btn-add-row">+ Tambah Pecahan Model (dalam Roll yang Sama)</button>
-
-          <div class="preview-box">
+      <!-- ===================================================== -->
+      <!-- MENU 1: PAPAN UTAMA BERSAMA (LIVE BOARD TRANSPARAN)   -->
+      <!-- ===================================================== -->
+      <section id="viewBoard" class="view-pane">
+        <div class="card">
+          <div class="card-head">
             <div>
-              <div class="lbl">Estimasi Upah Potong</div>
-              <div class="sub-lbl" id="potongTarifInfo">Tarif terkunci Admin: Rp 0 / roll</div>
-            </div>
-            <div class="amt" id="potongUpahPreview">Rp 0</div>
-          </div>
-
-          <button type="submit" id="btnSubmitPotong" class="btn-primary">Simpan Hasil Potong</button>
-        </form>
-      </div>
-
-      <!-- FORM KHUSUS DIVISI PRODUKSI (JAHIT / OBRAS / OVERDECK) -->
-      <div id="panelProduksi" class="card hidden">
-        <h2>Input Setoran Kerja</h2>
-        <div class="sub">Pilih hasil potongan yang dikerjakan, pilih jasa Anda, lalu isi hasil bersih dan rijek (jika ada).</div>
-        <div id="toastProduksi" class="toast"></div>
-
-        <form id="formProduksi">
-          <div class="field">
-            <label for="jTanggal">Tanggal Setor</label>
-            <input id="jTanggal" type="date" required />
-          </div>
-
-          <div class="field">
-            <label for="searchBatch">Cari Cepat Warna / Model Potongan</label>
-            <input id="searchBatch" type="text" placeholder="Ketik warna (misal: Sage) atau nama model..." />
-          </div>
-
-          <div class="field">
-            <label for="jBatch">Pilih Batch Potongan</label>
-            <select id="jBatch" required>
-              <option value="">-- Memuat daftar potongan... --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Jenis Jasa yang Dikerjakan</label>
-            <div class="seg-group" id="jasaGroup">
-              <button type="button" class="seg-btn" data-jasa="jahit">Jahit</button>
-              <button type="button" class="seg-btn" data-jasa="obras">Obras</button>
-              <button type="button" class="seg-btn" data-jasa="overdeck">Overdeck</button>
+              <h2>Papan Utama Bersama (Stok Potongan &amp; Klaim)</h2>
+              <div class="sub">Pantau hasil potongan kain, siapa saja yang sudah mengambil fisiknya, dan sisa kuota secara langsung.</div>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="field">
-              <label for="jBagus">Jumlah Bersih / Bagus (pcs)</label>
-              <input id="jBagus" type="number" min="0" placeholder="Contoh: 100" required />
-            </div>
-            <div class="field">
-              <label for="jRijek">Jumlah Rijek / Kurang (pcs)</label>
-              <input id="jRijek" type="number" min="0" value="0" required />
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="jKet">Keterangan (wajib diisi jika ada rijek / selisih)</label>
-            <input id="jKet" type="text" placeholder="Contoh: 5 pcs kain sobek / kurang dari potongan" />
-          </div>
-
-          <div class="preview-box">
+          <div class="filter-grid">
             <div>
-              <div class="lbl">Estimasi Upah Setoran Ini</div>
-              <div class="sub-lbl" id="produksiTarifInfo">Pilih batch & jasa untuk melihat tarif</div>
+              <label for="boardFilterPemotong">Filter Tukang Potong</label>
+              <select id="boardFilterPemotong">
+                <option value="ALL">Semua Tukang Potong</option>
+              </select>
             </div>
-            <div class="amt" id="produksiUpahPreview">Rp 0</div>
+            <div>
+              <label for="boardFilterStatus">Filter Status Kuota</label>
+              <select id="boardFilterStatus">
+                <option value="ALL">Semua Status Kuota</option>
+                <option value="OPEN">Masih Ada Sisa Kuota</option>
+                <option value="DONE">Sudah Balance (Penuh)</option>
+              </select>
+            </div>
+            <div>
+              <label for="boardSearch">Cari Warna / Model</label>
+              <input id="boardSearch" type="text" placeholder="Contoh: Sage atau Amanda..." />
+            </div>
           </div>
 
-          <button type="submit" id="btnSubmitProduksi" class="btn-primary">Kirim Setoran</button>
-        </form>
-      </div>
-
-      <!-- RIWAYAT PRIBADI -->
-      <div class="card">
-        <h2 id="histHeading">Riwayat Setoran Pribadi</h2>
-        <div class="sub">Menampilkan catatan kerja milik akun Anda sesuai rentang tanggal.</div>
-
-        <div class="filter-row">
-          <div>
-            <label for="filterFrom">Dari Tanggal</label>
-            <input id="filterFrom" type="date" />
-          </div>
-          <div>
-            <label for="filterTo">Sampai Tanggal</label>
-            <input id="filterTo" type="date" />
+          <!-- Bar Aktivitas Klaim Terbaru -->
+          <div class="feed-box">
+            <div class="feed-title">
+              <span class="dot-live"></span> Aktivitas Pengambilan / Setoran Terbaru
+            </div>
+            <div id="liveActivityFeed" class="feed-grid">
+              <div class="feed-item">Belum ada aktivitas setoran terbaru.</div>
+            </div>
           </div>
         </div>
 
-        <div id="historyList" class="history-list">
-          <div class="empty">Belum ada data pada rentang tanggal ini.</div>
+        <div id="liveBoardCards"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- MENU 2: FORM INPUT (OTOMATIS SESUAI ROLE)             -->
+      <!-- ===================================================== -->
+      <section id="viewInput" class="view-pane hidden">
+        <!-- SUB-ROLE: TUKANG POTONG (TANPA KOLOM HARGA) -->
+        <div id="panelPotong" class="card form-wrap hidden">
+          <h2>Input Hasil Potong Kain</h2>
+          <div class="sub">1 roll kain bisa dipecah menjadi 2 model (Angka Bulat &amp; Sisa Kain). Tanpa kolom harga — upah dihitung otomatis oleh sistem dari tarif Admin.</div>
+
+          <form id="formPotong">
+            <div class="grid-2">
+              <div class="field">
+                <label for="pTanggal">Tanggal Potong</label>
+                <input id="pTanggal" type="date" required />
+              </div>
+              <div class="field">
+                <label for="pWarna">Warna Kain</label>
+                <input id="pWarna" type="text" placeholder="Contoh: Sage, Hitam, Milo" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="pBerat">Berat Kain (kg)</label>
+                <input id="pBerat" type="number" step="0.5" min="0.5" value="25" required />
+              </div>
+              <div class="field">
+                <label for="pRoll">Jumlah Roll</label>
+                <input id="pRoll" type="number" step="0.5" min="0.5" value="1" required />
+              </div>
+            </div>
+
+            <label>Pecahan Model dalam Roll Ini (Baris 1: Angka Bulat, Baris 2: Sisa Kain)</label>
+            <div id="splitContainer"></div>
+            <button type="button" id="btnAddSplit" class="btn-add-row">+ Tambah Pecahan Model Lagi</button>
+
+            <button type="submit" id="btnSubmitPotong" class="btn-primary">Simpan &amp; Tayangkan ke Papan Bersama</button>
+          </form>
         </div>
-      </div>
+
+        <!-- SUB-ROLE: PRODUKSI (JAHIT / OBRAS / OVERDECK) -->
+        <div id="panelProduksi" class="card form-wrap hidden">
+          <h2>Klaim &amp; Setor Hasil Kerja</h2>
+          <div class="sub">Bisa keroyokan! Sistem otomatis menjaga sisa kuota agar tidak melebihi jumlah potongan.</div>
+
+          <form id="formProduksi">
+            <div class="field">
+              <label>1. Pilih Jenis Jasa</label>
+              <div class="seg-group" id="jasaGroup">
+                <button type="button" class="seg-btn" data-jasa="jahit">Jahit</button>
+                <button type="button" class="seg-btn" data-jasa="obras">Obras</button>
+                <button type="button" class="seg-btn" data-jasa="overdeck">Overdeck</button>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="jTanggal">2. Tanggal Setor</label>
+                <input id="jTanggal" type="date" required />
+              </div>
+              <div class="field">
+                <label for="jBatch">3. Pilih Stok Potongan</label>
+                <select id="jBatch" required>
+                  <option value="">-- Pilih Stok Potongan --</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Info Sisa Kuota Real-Time -->
+            <div id="quotaInfoBox" class="info-box" style="margin-bottom:12px;">
+              <span>Pilih stok potongan untuk melihat sisa kuota real-time.</span>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="jBagus">4. Jumlah Bersih / OK (Dibayar)</label>
+                <input id="jBagus" type="number" min="0" placeholder="Contoh: 50" required />
+              </div>
+              <div class="field">
+                <label for="jRijek">5. Jumlah Reject / Kurang (0 Denda)</label>
+                <input id="jRijek" type="number" min="0" value="0" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="jKet">6. Keterangan Reject / Catatan</label>
+              <input id="jKet" type="text" placeholder="Wajib diisi jika ada reject (misal: 3 pcs kain bolong)" />
+            </div>
+
+            <div class="preview-box">
+              <div>
+                <div class="lbl">Estimasi Upah Setoran Ini</div>
+                <div class="sub-lbl" id="produksiTarifInfo">Rumus: Hasil Bersih × Tarif Jasa Terkunci</div>
+              </div>
+              <div class="amt" id="produksiUpahPreview">Rp 0</div>
+            </div>
+
+            <button type="submit" id="btnSubmitProduksi" class="btn-primary">Kirim Setoran ke Papan Bersama</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- MENU 3: REKAP GAJI SAYA (PRIBADI BERDASARKAN PERIODE) -->
+      <!-- ===================================================== -->
+      <section id="viewGaji" class="view-pane hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 id="gajiTitle">Rekap Gaji Pribadi Saya</h2>
+              <div class="sub">Hanya menampilkan catatan kerja dan estimasi upah milik akun Anda sendiri.</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; color:var(--muted); font-weight:700;">TOTAL UPAH PERIODE INI</div>
+              <div id="myTotalUpah" style="font-size:21px; font-weight:800; color:var(--navy-900);">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="btn-preset" data-preset="today">Hari Ini</button>
+            <button type="button" class="btn-preset" data-preset="7days">7 Hari Terakhir</button>
+            <button type="button" class="btn-preset" data-preset="month">Bulan Ini</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div>
+              <label for="filterFrom">Dari Tanggal</label>
+              <input id="filterFrom" type="date" />
+            </div>
+            <div>
+              <label for="filterTo">Sampai Tanggal</label>
+              <input id="filterTo" type="date" />
+            </div>
+          </div>
+
+          <div id="historyList">
+            <div class="empty">Belum ada catatan kerja pada periode ini.</div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -531,34 +840,302 @@
 
     let currentUser = null;
     let userProfile = null;
-    let appConfig = { namaKonveksi: "Sistem Manajemen Konveksi", status: "aktif", tarifPotongPerRoll: 0 };
+    let appConfig = {
+      namaKonveksi: "WiA'a Hijab",
+      status: "aktif",
+      tarifPotongPerRoll: 15000,
+      modeUpahPotong: "roll",
+      tarifPotongPerKg: 0
+    };
     let modelsMap = {};
     let modelsList = [];
     let batchesList = [];
+    let boardEntries = [];
     let myRecords = [];
     let selectedJasa = "jahit";
 
     const rupiah = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
     const todayStr = () => {
       const d = new Date();
-      const tzOffset = d.getTimezoneOffset() * 60000;
-      return new Date(d - tzOffset).toISOString().slice(0, 10);
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    const daysAgoStr = (days) => {
+      const d = new Date(Date.now() - days * 86400000);
+      return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     };
     const firstOfMonthStr = () => todayStr().slice(0, 8) + "01";
+    const fmtDateID = (iso) => {
+      if (!iso) return "-";
+      const bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      const p = iso.split("-");
+      return p.length === 3 ? `${parseInt(p[2], 10)} ${bln[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}` : iso;
+    };
 
-    function showToast(elId, msg, isErr = false) {
-      const el = document.getElementById(elId);
-      el.textContent = msg;
-      el.className = "toast show " + (isErr ? "err" : "ok");
-      setTimeout(() => { el.className = "toast"; }, 5000);
+    function showToast(msg, isErr = false) {
+      const wrap = document.getElementById("toastWrap");
+      const div = document.createElement("div");
+      div.className = "toast-msg" + (isErr ? " err" : "");
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(() => div.remove(), 3800);
     }
+
+    // === NAVIGASI MENU SIMPEL ===
+    function switchView(viewId) {
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.add("hidden"));
+      document.getElementById(viewId).classList.remove("hidden");
+      document.querySelectorAll(".menu-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+      document.getElementById("mobileMenuSelect").value = viewId;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll(".menu-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.getElementById("mobileMenuSelect").addEventListener("change", (e) => switchView(e.target.value));
 
     document.getElementById("btnLogout").addEventListener("click", async () => {
       await signOut(auth);
       window.location.href = "index.html";
     });
 
-    // === SPLIT MODEL ROWS (POTONG) ===
+    // === HELPER KUOTA ===
+    function getUsedQuota(batchId, jasa) {
+      return boardEntries
+        .filter(e => e.batchId === batchId && e.jasa === jasa)
+        .reduce((s, e) => s + (Number(e.jumlahBagus) || 0) + (Number(e.jumlahRijek) || 0), 0);
+    }
+
+    // Kelompokkan pecahan 1 roll berdasarkan rollGroupId
+    function groupBatchesByRoll(list) {
+      const map = new Map();
+      list.forEach(b => {
+        const gid = b.rollGroupId || b.id;
+        if (!map.has(gid)) {
+          map.set(gid, {
+            groupId: gid,
+            tanggal: b.tanggal,
+            warna: b.warna,
+            beratKg: Number(b.beratKg) || 0,
+            jumlahRoll: 0,
+            namaPotong: b.namaPotong || "Pemotong",
+            items: []
+          });
+        }
+        const g = map.get(gid);
+        g.jumlahRoll += Number(b.jumlahRoll) || 0;
+        g.items.push(b);
+      });
+      // Pastikan item diurutkan rollGroupIndex ASC (Angka Bulat dulu, lalu Sisa Kain)
+      const groups = Array.from(map.values());
+      groups.forEach(g => {
+        g.items.sort((a, b) => (a.rollGroupIndex || 0) - (b.rollGroupIndex || 0));
+        if (g.jumlahRoll === 0) g.jumlahRoll = 1;
+      });
+      return groups;
+    }
+
+    // === RENDER KPI STOK KERJA (MODE KARYAWAN) ===
+    function renderKpi() {
+      const totalRoll = batchesList.reduce((s, b) => s + (Number(b.jumlahRoll) || 0), 0);
+      const totalPotong = batchesList.reduce((s, b) => s + (Number(b.jumlahPotong) || 0), 0);
+      let sisaJahit = 0, okJahit = 0, rejectJahit = 0;
+
+      batchesList.forEach(b => {
+        sisaJahit += Math.max(0, (Number(b.jumlahPotong) || 0) - getUsedQuota(b.id, "jahit"));
+      });
+      boardEntries.forEach(e => {
+        if (e.jasa === "jahit") {
+          okJahit += Number(e.jumlahBagus) || 0;
+          rejectJahit += Number(e.jumlahRijek) || 0;
+        }
+      });
+      const pemotongCount = new Set(batchesList.map(b => b.namaPotong).filter(Boolean)).size;
+
+      document.getElementById("kpiRoll").textContent = `${totalRoll} Roll`;
+      document.getElementById("kpiPotongPcs").textContent = `${totalPotong.toLocaleString("id-ID")} pcs total potongan`;
+      document.getElementById("kpiSisa").textContent = `${sisaJahit.toLocaleString("id-ID")} pcs`;
+      document.getElementById("kpiOk").textContent = `${okJahit.toLocaleString("id-ID")} pcs`;
+      document.getElementById("kpiReject").textContent = `Reject tercatat: ${rejectJahit} pcs`;
+      document.getElementById("kpiPemotong").textContent = `${pemotongCount} Orang`;
+    }
+
+    // === RENDER LIVE BOARD TRANSPARAN ===
+    function updatePemotongFilter() {
+      const sel = document.getElementById("boardFilterPemotong");
+      const cur = sel.value;
+      const names = [...new Set(batchesList.map(b => b.namaPotong).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">Semua Tukang Potong</option>` +
+        names.map(n => `<option value="${n}">Potongan: ${n}</option>`).join("");
+      if (names.includes(cur)) sel.value = cur;
+    }
+
+    function renderLiveBoard() {
+      updatePemotongFilter();
+      const fPemotong = document.getElementById("boardFilterPemotong").value;
+      const fStatus = document.getElementById("boardFilterStatus").value;
+      const kwList = (document.getElementById("boardSearch").value || "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+      // 1. Live Activity Feed (3 klaim terbaru)
+      const feedEl = document.getElementById("liveActivityFeed");
+      const sortedEntries = [...boardEntries].sort((a, b) => {
+        const ta = a.createdAt?.seconds || 0;
+        const tb = b.createdAt?.seconds || 0;
+        return tb - ta || (b.tanggal || "").localeCompare(a.tanggal || "");
+      });
+      const latest3 = sortedEntries.slice(0, 3);
+      if (!latest3.length) {
+        feedEl.innerHTML = `<div class="feed-item">Belum ada aktivitas klaim/setoran terbaru.</div>`;
+      } else {
+        feedEl.innerHTML = latest3.map(e => {
+          const b = batchesList.find(x => x.id === e.batchId);
+          const pemotong = b?.namaPotong || "-";
+          return `
+            <div class="feed-item">
+              <div class="ft-top">
+                <strong>${e.namaKaryawan}</strong>
+                <span class="ft-date">${fmtDateID(e.tanggal)}</span>
+              </div>
+              <div>Ambil <span class="ft-hi">${(Number(e.jumlahBagus)||0) + (Number(e.jumlahRijek)||0)} pcs ${(e.jasa||"").toUpperCase()}</span> (${e.warna} - ${e.namaModel}) dari potongan <span class="ft-cut">${pemotong}</span>.</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // 2. Kartu Roll Transparan
+      const groups = groupBatchesByRoll(batchesList).filter(g => {
+        if (fPemotong !== "ALL" && g.namaPotong !== fPemotong) return false;
+        if (kwList.length) {
+          const hay = [g.warna, g.namaPotong, g.tanggal, ...g.items.map(i => i.namaModel)].join(" ").toLowerCase();
+          if (!kwList.every(k => hay.includes(k))) return false;
+        }
+        if (fStatus !== "ALL") {
+          const hasOpen = g.items.some(it => {
+            const target = Number(it.jumlahPotong) || 0;
+            return getUsedQuota(it.id, "jahit") < target ||
+                   getUsedQuota(it.id, "obras") < target ||
+                   getUsedQuota(it.id, "overdeck") < target;
+          });
+          if (fStatus === "OPEN" && !hasOpen) return false;
+          if (fStatus === "DONE" && hasOpen) return false;
+        }
+        return true;
+      });
+
+      const cardsEl = document.getElementById("liveBoardCards");
+      if (!groups.length) {
+        cardsEl.innerHTML = `<div class="card"><div class="empty">Belum ada batch potongan yang cocok dengan filter ini.</div></div>`;
+        return;
+      }
+
+      const isProduksi = userProfile.role !== "potong";
+      const stages = [
+        { key: "jahit", label: "Jahit", fill: "fill-jahit" },
+        { key: "obras", label: "Obras", fill: "fill-obras" },
+        { key: "overdeck", label: "Overdeck", fill: "fill-overdeck" }
+      ];
+
+      cardsEl.innerHTML = groups.map(g => {
+        const totalPcs = g.items.reduce((s, it) => s + (Number(it.jumlahPotong) || 0), 0);
+        const modelsHtml = g.items.map((it, idx) => {
+          const tipe = it.tipePecahan || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
+          const tipeClass = tipe === "Angka Bulat" ? "b-bulat" : "b-sisa";
+          const target = Number(it.jumlahPotong) || 0;
+
+          const stagesHtml = stages.map(st => {
+            const claims = boardEntries.filter(e => e.batchId === it.id && e.jasa === st.key);
+            const used = claims.reduce((s, e) => s + (Number(e.jumlahBagus) || 0) + (Number(e.jumlahRijek) || 0), 0);
+            const sisa = Math.max(0, target - used);
+            const pct = target > 0 ? Math.min(100, Math.round((used / target) * 100)) : 0;
+
+            const chips = claims.length
+              ? claims.map(c => `
+                  <span class="chip">
+                    ${c.namaKaryawan}: <strong>${c.jumlahBagus} OK</strong>${c.jumlahRijek > 0 ? `<span style="color:#b91c1c;">+${c.jumlahRijek} Rj</span>` : ""}
+                  </span>
+                `).join("")
+              : `<span style="color:#94a3b8; font-style:italic;">Belum ada yang mengambil</span>`;
+
+            return `
+              <div class="stage-box">
+                <div class="stage-top">
+                  <div>
+                    <span class="stage-lbl">${st.label}</span>
+                    <span class="stage-pct">${used}/${target} pcs (${pct}%)</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    ${sisa > 0
+                      ? `<span class="badge b-warn">Sisa ${sisa} pcs</span>` +
+                        (isProduksi ? `<button type="button" class="btn-claim" data-claim-id="${it.id}" data-claim-jasa="${st.key}">+ Ambil Kuota</button>` : "")
+                      : `<span class="badge b-ok">&#10003; Penuh / Balance</span>`
+                    }
+                  </div>
+                </div>
+                <div class="prog-track"><div class="prog-fill ${st.fill}" style="width:${pct}%"></div></div>
+                <div class="claim-row">
+                  <span class="claim-lbl">Diambil oleh:</span>
+                  ${chips}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="model-box">
+              <div class="model-top">
+                <div>
+                  <span class="badge ${tipeClass}">${tipe}</span>
+                  <div class="model-name">${it.namaModel}</div>
+                </div>
+                <div class="qty-pill">${target} pcs</div>
+              </div>
+              ${stagesHtml}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="batch-card">
+            <div class="batch-head">
+              <div class="batch-head-left">
+                <div class="avatar-cut">${(g.namaPotong || "P").charAt(0).toUpperCase()}</div>
+                <div>
+                  <span class="cut-pill">Dipotong oleh: ${g.namaPotong}</span>
+                  <span style="font-size:11.5px; color:var(--muted); margin-left:6px; font-weight:600;">${fmtDateID(g.tanggal)}</span>
+                  <div class="batch-title">Warna ${g.warna} <span class="batch-sub">(${g.jumlahRoll} Roll • ${g.beratKg} kg • Total ${totalPcs} pcs)</span></div>
+                </div>
+              </div>
+              <div class="batch-id-tag">ID: ${g.groupId.slice(-6)}</div>
+            </div>
+            <div class="models-grid">${modelsHtml}</div>
+          </article>
+        `;
+      }).join("");
+
+      if (isProduksi) {
+        document.querySelectorAll("[data-claim-id]").forEach(btn => {
+          btn.onclick = () => {
+            const bid = btn.dataset.claimId;
+            const jasa = btn.dataset.claimJasa;
+            switchView("viewInput");
+            renderBatchDropdown();
+            document.getElementById("jBatch").value = bid;
+            setSelectedJasa(jasa);
+            const batch = batchesList.find(x => x.id === bid);
+            if (batch) {
+              const sisa = Math.max(0, (Number(batch.jumlahPotong) || 0) - getUsedQuota(bid, jasa));
+              document.getElementById("jBagus").value = sisa;
+              document.getElementById("jRijek").value = 0;
+              updateQuotaAndTarif();
+              showToast(`Siap klaim ${jasa.toUpperCase()} — ${batch.warna} (${batch.namaModel}), sisa ${sisa} pcs.`);
+            }
+          };
+        });
+      }
+    }
+
+    document.getElementById("boardFilterPemotong").addEventListener("change", renderLiveBoard);
+    document.getElementById("boardFilterStatus").addEventListener("change", renderLiveBoard);
+    document.getElementById("boardSearch").addEventListener("input", renderLiveBoard);
+
+    // === FORM POTONG (TANPA KOLOM TARIF) ===
     const splitContainer = document.getElementById("splitContainer");
 
     function buildModelOptions() {
@@ -567,17 +1144,20 @@
         modelsList.map(m => `<option value="${m.id}">${m.nama}</option>`).join("");
     }
 
-    function addSplitRow() {
+    function addSplitRow(defaultLabel = null) {
+      const idx = splitContainer.children.length;
+      const tipe = defaultLabel || (idx === 0 ? "Angka Bulat" : "Sisa Kain");
       const row = document.createElement("div");
       row.className = "split-row";
+      row.dataset.tipe = tipe;
       row.innerHTML = `
         <div>
-          <label>Model</label>
+          <label>Model ${idx + 1} (${tipe})</label>
           <select class="split-model" required>${buildModelOptions()}</select>
         </div>
         <div>
           <label>Hasil (pcs)</label>
-          <input type="number" class="split-pcs" min="1" placeholder="100" required />
+          <input type="number" class="split-pcs" min="1" placeholder="${idx === 0 ? "100" : "120"}" required />
         </div>
         <button type="button" class="btn-del-row" title="Hapus baris">×</button>
       `;
@@ -587,79 +1167,8 @@
       splitContainer.appendChild(row);
     }
 
-    document.getElementById("btnAddSplit").addEventListener("click", addSplitRow);
+    document.getElementById("btnAddSplit").addEventListener("click", () => addSplitRow("Sisa Kain"));
 
-    function updatePotongPreview() {
-      const rolls = Math.max(0, Number(document.getElementById("pRoll").value) || 0);
-      const tarif = Number(appConfig.tarifPotongPerRoll) || 0;
-      document.getElementById("potongTarifInfo").textContent = `Tarif terkunci Admin: ${rupiah(tarif)} / roll`;
-      document.getElementById("potongUpahPreview").textContent = rupiah(rolls * tarif);
-    }
-    document.getElementById("pRoll").addEventListener("input", updatePotongPreview);
-
-    // === PRODUKSI (JAHIT / OBRAS / OVERDECK) ===
-    const jasaBtns = document.querySelectorAll("#jasaGroup .seg-btn");
-    function setSelectedJasa(jasa) {
-      selectedJasa = jasa;
-      jasaBtns.forEach(b => b.classList.toggle("active", b.dataset.jasa === jasa));
-      updateProduksiPreview();
-    }
-    jasaBtns.forEach(b => b.addEventListener("click", () => setSelectedJasa(b.dataset.jasa)));
-
-    function getTarifByModelAndJasa(modelId, jasa) {
-      const m = modelsMap[modelId];
-      if (!m) return 0;
-      if (jasa === "jahit") return Number(m.tarifJahit) || 0;
-      if (jasa === "obras") return Number(m.tarifObras) || 0;
-      if (jasa === "overdeck") return Number(m.tarifOverdeck) || 0;
-      return 0;
-    }
-
-    function renderBatchDropdown(filterText = "") {
-      const sel = document.getElementById("jBatch");
-      const kw = filterText.trim().toLowerCase();
-      const filtered = batchesList.filter(b => {
-        if (!kw) return true;
-        return (b.warna || "").toLowerCase().includes(kw) ||
-               (b.namaModel || "").toLowerCase().includes(kw) ||
-               (b.tanggal || "").includes(kw);
-      });
-      if (!filtered.length) {
-        sel.innerHTML = `<option value="">-- Tidak ada batch potongan yang cocok --</option>`;
-        updateProduksiPreview();
-        return;
-      }
-      sel.innerHTML = `<option value="">-- Pilih Warna & Model --</option>` +
-        filtered.map(b => {
-          const label = `[${b.tanggal}] ${b.warna} — ${b.namaModel} (${b.jumlahPotong} pcs / ${b.beratKg} kg)`;
-          return `<option value="${b.id}">${label}</option>`;
-        }).join("");
-      updateProduksiPreview();
-    }
-
-    document.getElementById("searchBatch").addEventListener("input", (e) => {
-      renderBatchDropdown(e.target.value);
-    });
-    document.getElementById("jBatch").addEventListener("change", updateProduksiPreview);
-    document.getElementById("jBagus").addEventListener("input", updateProduksiPreview);
-
-    function updateProduksiPreview() {
-      const batchId = document.getElementById("jBatch").value;
-      const bagus = Math.max(0, Number(document.getElementById("jBagus").value) || 0);
-      const batch = batchesList.find(b => b.id === batchId);
-      if (!batch) {
-        document.getElementById("produksiTarifInfo").textContent = "Pilih batch & jasa untuk melihat tarif";
-        document.getElementById("produksiUpahPreview").textContent = "Rp 0";
-        return;
-      }
-      const tarif = getTarifByModelAndJasa(batch.modelId, selectedJasa);
-      const jasaLabel = selectedJasa.charAt(0).toUpperCase() + selectedJasa.slice(1);
-      document.getElementById("produksiTarifInfo").textContent =
-        `Tarif ${jasaLabel} (${batch.namaModel}): ${rupiah(tarif)} / pcs • Rijek tanpa denda`;
-      document.getElementById("produksiUpahPreview").textContent = rupiah(bagus * tarif);
-    }
-
-    // === SUBMIT POTONG ===
     document.getElementById("formPotong").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitPotong");
@@ -669,44 +1178,52 @@
       const jumlahRoll = Number(document.getElementById("pRoll").value) || 0;
 
       if (!tanggal || !warna || beratKg <= 0 || jumlahRoll <= 0) {
-        showToast("toastPotong", "Lengkapi tanggal, warna, berat kg, dan jumlah roll.", true);
+        showToast("Lengkapi tanggal, warna kain, berat kg, dan jumlah roll.", true);
         return;
       }
 
       const rows = Array.from(splitContainer.querySelectorAll(".split-row"));
       const splits = [];
-      for (const r of rows) {
-        const modelId = r.querySelector(".split-model").value;
-        const pcs = Number(r.querySelector(".split-pcs").value) || 0;
+      for (let i = 0; i < rows.length; i++) {
+        const modelId = rows[i].querySelector(".split-model").value;
+        const pcs = Number(rows[i].querySelector(".split-pcs").value) || 0;
         if (!modelId || pcs <= 0) {
-          showToast("toastPotong", "Pastikan setiap baris model dipilih dan jumlah pcs > 0.", true);
+          showToast("Pastikan setiap baris model dipilih dan jumlah pcs > 0.", true);
           return;
         }
-        splits.push({ modelId, namaModel: modelsMap[modelId]?.nama || modelId, pcs });
+        splits.push({
+          modelId,
+          namaModel: modelsMap[modelId]?.nama || modelId,
+          pcs,
+          tipePecahan: i === 0 ? "Angka Bulat" : "Sisa Kain"
+        });
       }
 
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
-
       try {
+        const modePotong = appConfig.modeUpahPotong || "roll";
         const tarifRoll = Number(appConfig.tarifPotongPerRoll) || 0;
+        const tarifKg = Number(appConfig.tarifPotongPerKg) || 0;
+        const totalUpahRoll = modePotong === "kg"
+          ? Math.round(beratKg * tarifKg)
+          : Math.round(jumlahRoll * tarifRoll);
         const rollGroupId = `RG-${Date.now()}`;
 
         for (let i = 0; i < splits.length; i++) {
           const item = splits[i];
           const isPrimary = i === 0;
-          const rollCount = isPrimary ? jumlahRoll : 0;
-          const upahPotong = isPrimary ? Math.round(jumlahRoll * tarifRoll) : 0;
-
           await addDoc(collection(db, "batches"), {
             tanggal,
             warna,
             beratKg,
             rollGroupId,
             rollGroupIndex: i,
-            jumlahRoll: rollCount,
-            tarifPotongSnapshot: tarifRoll,
-            totalUpahPotong: upahPotong,
+            tipePecahan: item.tipePecahan,
+            jumlahRoll: isPrimary ? jumlahRoll : 0,
+            modeUpahPotong: modePotong,
+            tarifPotongSnapshot: modePotong === "kg" ? tarifKg : tarifRoll,
+            totalUpahPotong: isPrimary ? totalUpahRoll : 0,
             modelId: item.modelId,
             namaModel: item.namaModel,
             jumlahPotong: item.pcs,
@@ -717,52 +1234,123 @@
           });
         }
 
-        showToast("toastPotong", `Berhasil menyimpan ${splits.length} pecahan model untuk warna ${warna}!`);
+        showToast(`Potongan warna ${warna} (${splits.length} model) berhasil tayang di Papan Bersama!`);
         document.getElementById("pWarna").value = "";
-        document.getElementById("pBerat").value = "";
-        document.getElementById("pRoll").value = "1";
         splitContainer.innerHTML = "";
-        addSplitRow();
-        updatePotongPreview();
-        await loadMyHistory();
+        addSplitRow("Angka Bulat");
+        addSplitRow("Sisa Kain");
+        await loadAllData();
+        switchView("viewBoard");
       } catch (err) {
-        showToast("toastPotong", "Gagal menyimpan: " + err.message, true);
+        showToast("Gagal menyimpan potongan: " + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Simpan Hasil Potong";
+        btn.textContent = "Simpan & Tayangkan ke Papan Bersama";
       }
     });
 
-    // === SUBMIT PRODUKSI ===
+    // === FORM PRODUKSI (ANTI-OVERCLAIM) ===
+    const jasaBtns = document.querySelectorAll("#jasaGroup .seg-btn");
+    function setSelectedJasa(jasa) {
+      selectedJasa = jasa;
+      jasaBtns.forEach(b => b.classList.toggle("active", b.dataset.jasa === jasa));
+      updateQuotaAndTarif();
+    }
+    jasaBtns.forEach(b => b.addEventListener("click", () => setSelectedJasa(b.dataset.jasa)));
+
+    function getTarif(modelId, jasa) {
+      const m = modelsMap[modelId];
+      if (!m) return 0;
+      if (jasa === "jahit") return Number(m.tarifJahit) || 0;
+      if (jasa === "obras") return Number(m.tarifObras) || 0;
+      if (jasa === "overdeck") return Number(m.tarifOverdeck) || 0;
+      return 0;
+    }
+
+    function renderBatchDropdown() {
+      const sel = document.getElementById("jBatch");
+      const cur = sel.value;
+      if (!batchesList.length) {
+        sel.innerHTML = `<option value="">-- Belum ada stok potongan --</option>`;
+        updateQuotaAndTarif();
+        return;
+      }
+      sel.innerHTML = `<option value="">-- Pilih Stok Potongan --</option>` +
+        batchesList.map(b => `<option value="${b.id}">[${b.warna} | Potong: ${b.namaPotong}] ${b.namaModel} — Target: ${b.jumlahPotong} pcs</option>`).join("");
+      if (cur && batchesList.some(x => x.id === cur)) sel.value = cur;
+      updateQuotaAndTarif();
+    }
+
+    function updateQuotaAndTarif() {
+      const bid = document.getElementById("jBatch").value;
+      const bagus = Math.max(0, Number(document.getElementById("jBagus").value) || 0);
+      const box = document.getElementById("quotaInfoBox");
+      const batch = batchesList.find(x => x.id === bid);
+
+      if (!batch) {
+        box.innerHTML = `<span>Pilih stok potongan untuk melihat sisa kuota real-time.</span>`;
+        document.getElementById("produksiTarifInfo").textContent = "Rumus: Hasil Bersih × Tarif Jasa Terkunci";
+        document.getElementById("produksiUpahPreview").textContent = "Rp 0";
+        return;
+      }
+
+      const target = Number(batch.jumlahPotong) || 0;
+      const used = getUsedQuota(bid, selectedJasa);
+      const sisa = Math.max(0, target - used);
+      const tarif = getTarif(batch.modelId, selectedJasa);
+
+      box.innerHTML = `
+        <div>
+          Pemotong: <strong>${batch.namaPotong}</strong> •
+          Sudah diklaim (${selectedJasa.toUpperCase()}): <strong>${used}/${target} pcs</strong>
+        </div>
+        <span class="badge ${sisa > 0 ? "b-ok" : "b-err"}">Sisa Kuota: ${sisa} pcs</span>
+      `;
+      document.getElementById("produksiTarifInfo").textContent =
+        `Tarif ${selectedJasa.toUpperCase()} (${batch.namaModel}): ${rupiah(tarif)}/pcs • Reject 0 denda`;
+      document.getElementById("produksiUpahPreview").textContent = rupiah(bagus * tarif);
+    }
+
+    document.getElementById("jBatch").addEventListener("change", updateQuotaAndTarif);
+    document.getElementById("jBagus").addEventListener("input", updateQuotaAndTarif);
+
     document.getElementById("formProduksi").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("btnSubmitProduksi");
       const tanggal = document.getElementById("jTanggal").value;
       const batchId = document.getElementById("jBatch").value;
-      const jumlahBagus = Number(document.getElementById("jBagus").value);
+      const jumlahBagus = Number(document.getElementById("jBagus").value) || 0;
       const jumlahRijek = Number(document.getElementById("jRijek").value) || 0;
       const keterangan = document.getElementById("jKet").value.trim();
 
-      const batch = batchesList.find(b => b.id === batchId);
+      const batch = batchesList.find(x => x.id === batchId);
       if (!tanggal || !batch) {
-        showToast("toastProduksi", "Pilih tanggal dan batch potongan terlebih dahulu.", true);
+        showToast("Pilih tanggal dan stok potongan terlebih dahulu.", true);
         return;
       }
-      if (isNaN(jumlahBagus) || jumlahBagus < 0 || jumlahRijek < 0 || (jumlahBagus === 0 && jumlahRijek === 0)) {
-        showToast("toastProduksi", "Jumlah bersih atau rijek tidak boleh negatif dan tidak boleh keduanya 0.", true);
+      if (jumlahBagus < 0 || jumlahRijek < 0 || jumlahBagus + jumlahRijek <= 0) {
+        showToast("Isi jumlah Bersih atau Reject minimal lebih dari 0.", true);
         return;
       }
       if (jumlahRijek > 0 && !keterangan) {
-        showToast("toastProduksi", "Isi keterangan singkat karena terdapat barang rijek / kurang.", true);
+        showToast("Isi keterangan singkat karena ada barang reject.", true);
         return;
       }
 
-      const tarifSatuan = getTarifByModelAndJasa(batch.modelId, selectedJasa);
+      // Validasi Anti-Overclaim
+      const target = Number(batch.jumlahPotong) || 0;
+      const used = getUsedQuota(batchId, selectedJasa);
+      const sisa = Math.max(0, target - used);
+      if (jumlahBagus + jumlahRijek > sisa) {
+        showToast(`Melebihi sisa kuota! Sisa kuota ${selectedJasa.toUpperCase()} tinggal ${sisa} pcs.`, true);
+        return;
+      }
+
+      const tarifSatuan = getTarif(batch.modelId, selectedJasa);
       const totalUpah = Math.round(jumlahBagus * tarifSatuan);
 
       btn.disabled = true;
-      btn.textContent = "Mengirim setoran...";
-
+      btn.textContent = "Mengirim...";
       try {
         await addDoc(collection(db, "entries"), {
           uid: currentUser.uid,
@@ -782,45 +1370,50 @@
           createdAt: serverTimestamp()
         });
 
-        showToast("toastProduksi", `Setoran ${selectedJasa.toUpperCase()} (${jumlahBagus} bagus) berhasil disimpan!`);
+        showToast(`Klaim ${selectedJasa.toUpperCase()} (${jumlahBagus} OK) berhasil masuk Papan Bersama!`);
         document.getElementById("jBagus").value = "";
         document.getElementById("jRijek").value = "0";
         document.getElementById("jKet").value = "";
-        updateProduksiPreview();
-        await loadMyHistory();
+        await loadAllData();
+        switchView("viewBoard");
       } catch (err) {
-        showToast("toastProduksi", "Gagal menyimpan setoran: " + err.message, true);
+        showToast("Gagal mengirim setoran: " + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Kirim Setoran";
+        btn.textContent = "Kirim Setoran ke Papan Bersama";
       }
     });
 
-    // === RENDER RIWAYAT & STATISTIK ===
-    function renderHistory() {
+    // === REKAP GAJI PRIBADI ===
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        const t = todayStr();
+        if (p === "today") {
+          document.getElementById("filterFrom").value = t;
+          document.getElementById("filterTo").value = t;
+        } else if (p === "7days") {
+          document.getElementById("filterFrom").value = daysAgoStr(6);
+          document.getElementById("filterTo").value = t;
+        } else {
+          document.getElementById("filterFrom").value = firstOfMonthStr();
+          document.getElementById("filterTo").value = t;
+        }
+        renderMyGaji();
+      });
+    });
+
+    function renderMyGaji() {
       const from = document.getElementById("filterFrom").value;
       const to = document.getElementById("filterTo").value;
       const listEl = document.getElementById("historyList");
-
-      const filtered = myRecords.filter(r => {
-        if (from && r.tanggal < from) return false;
-        if (to && r.tanggal > to) return false;
-        return true;
-      });
+      const filtered = myRecords.filter(r => (!from || r.tanggal >= from) && (!to || r.tanggal <= to));
 
       if (userProfile.role === "potong") {
-        let totalRoll = 0, totalPcs = 0, totalUpah = 0;
-        filtered.forEach(r => {
-          totalRoll += Number(r.jumlahRoll) || 0;
-          totalPcs += Number(r.jumlahPotong) || 0;
-          totalUpah += Number(r.totalUpahPotong) || 0;
-        });
-        document.getElementById("stat1Val").textContent = `${totalRoll} Roll`;
-        document.getElementById("stat2Val").textContent = `${totalPcs} pcs`;
-        document.getElementById("stat3Val").textContent = rupiah(totalUpah);
-
+        const total = filtered.reduce((s, r) => s + (Number(r.totalUpahPotong) || 0), 0);
+        document.getElementById("myTotalUpah").textContent = rupiah(total);
         if (!filtered.length) {
-          listEl.innerHTML = `<div class="empty">Belum ada catatan potong pada rentang tanggal ini.</div>`;
+          listEl.innerHTML = `<div class="empty">Belum ada catatan potong pada periode ini.</div>`;
           return;
         }
         listEl.innerHTML = filtered.map(r => `
@@ -830,25 +1423,17 @@
               <div class="hist-amt">${r.totalUpahPotong > 0 ? rupiah(r.totalUpahPotong) : "Pecahan Roll"}</div>
             </div>
             <div class="hist-meta">
-              <span class="chip">${r.tanggal}</span>
-              <span class="chip">${r.jumlahPotong} pcs</span>
-              <span>Berat ${r.beratKg} kg${r.jumlahRoll > 0 ? ` • ${r.jumlahRoll} roll` : " • Bagian dari roll yang sama"}</span>
+              <span class="badge b-navy">${fmtDateID(r.tanggal)}</span>
+              <span class="badge b-bulat">${r.jumlahPotong} pcs</span>
+              <span>Berat ${r.beratKg} kg${r.jumlahRoll > 0 ? ` • ${r.jumlahRoll} roll` : " • Bagian roll yang sama"}</span>
             </div>
           </div>
         `).join("");
       } else {
-        let totalBagus = 0, totalRijek = 0, totalUpah = 0;
-        filtered.forEach(r => {
-          totalBagus += Number(r.jumlahBagus) || 0;
-          totalRijek += Number(r.jumlahRijek) || 0;
-          totalUpah += Number(r.totalUpah) || 0;
-        });
-        document.getElementById("stat1Val").textContent = `${totalBagus} pcs`;
-        document.getElementById("stat2Val").textContent = `${totalRijek} pcs`;
-        document.getElementById("stat3Val").textContent = rupiah(totalUpah);
-
+        const total = filtered.reduce((s, r) => s + (Number(r.totalUpah) || 0), 0);
+        document.getElementById("myTotalUpah").textContent = rupiah(total);
         if (!filtered.length) {
-          listEl.innerHTML = `<div class="empty">Belum ada setoran kerja pada rentang tanggal ini.</div>`;
+          listEl.innerHTML = `<div class="empty">Belum ada setoran kerja pada periode ini.</div>`;
           return;
         }
         listEl.innerHTML = filtered.map(r => `
@@ -858,10 +1443,10 @@
               <div class="hist-amt">${rupiah(r.totalUpah)}</div>
             </div>
             <div class="hist-meta">
-              <span class="chip">${r.tanggal}</span>
-              <span class="chip">${(r.jasa || "").toUpperCase()}</span>
-              <span class="chip">Bagus: ${r.jumlahBagus} pcs</span>
-              ${r.jumlahRijek > 0 ? `<span class="chip rijek">Rijek: ${r.jumlahRijek} pcs</span>` : ""}
+              <span class="badge b-navy">${fmtDateID(r.tanggal)}</span>
+              <span class="badge b-navy">${(r.jasa || "").toUpperCase()}</span>
+              <span class="badge b-ok">${r.jumlahBagus} OK</span>
+              ${r.jumlahRijek > 0 ? `<span class="badge b-warn">${r.jumlahRijek} Reject</span>` : ""}
               <div>Tarif: ${rupiah(r.tarifSatuan)}/pcs${r.keterangan ? ` • Ket: ${r.keterangan}` : ""}</div>
             </div>
           </div>
@@ -869,48 +1454,62 @@
       }
     }
 
-    document.getElementById("filterFrom").addEventListener("change", renderHistory);
-    document.getElementById("filterTo").addEventListener("change", renderHistory);
+    document.getElementById("filterFrom").addEventListener("change", renderMyGaji);
+    document.getElementById("filterTo").addEventListener("change", renderMyGaji);
 
-    async function loadMyHistory() {
+    // === LOAD SEMUA DATA ===
+    async function loadAllData() {
+      const since = daysAgoStr(45);
+      const [bSnap, eSnap] = await Promise.all([
+        getDocs(query(collection(db, "batches"), orderBy("createdAt", "desc"), limit(150))),
+        getDocs(query(collection(db, "entries"), where("tanggal", ">=", since)))
+      ]);
+
+      batchesList = bSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      boardEntries = eSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
       if (userProfile.role === "potong") {
-        const snap = await getDocs(query(collection(db, "batches"), where("uidPotong", "==", currentUser.uid)));
-        myRecords = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        const mySnap = await getDocs(query(collection(db, "batches"), where("uidPotong", "==", currentUser.uid)));
+        myRecords = mySnap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
       } else {
-        const snap = await getDocs(query(collection(db, "entries"), where("uid", "==", currentUser.uid)));
-        myRecords = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        const mySnap = await getDocs(query(collection(db, "entries"), where("uid", "==", currentUser.uid)));
+        myRecords = mySnap.docs.map(d => ({ id: d.id, ...d.data() }))
           .sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
       }
-      renderHistory();
+
+      renderKpi();
+      renderLiveBoard();
+      if (userProfile.role !== "potong") renderBatchDropdown();
+      renderMyGaji();
     }
 
-    async function initData() {
+    document.getElementById("btnRefresh").addEventListener("click", async () => {
+      await loadAllData();
+      showToast("Data papan produksi diperbarui.");
+    });
+
+    async function initApp() {
       const cfgSnap = await getDoc(doc(db, "config", "app"));
-      if (cfgSnap.exists()) {
-        appConfig = { ...appConfig, ...cfgSnap.data() };
-      }
+      if (cfgSnap.exists()) appConfig = { ...appConfig, ...cfgSnap.data() };
       if (appConfig.status === "ditangguhkan" && userProfile.role !== "admin") {
         await signOut(auth);
         window.location.href = "index.html";
         return;
       }
 
-      document.getElementById("appTitle").textContent = appConfig.namaKonveksi || "Sistem Manajemen Konveksi";
+      document.getElementById("appTitle").textContent = appConfig.namaKonveksi || "WiA'a Hijab";
       document.title = `Karyawan — ${appConfig.namaKonveksi || "Sistem Konveksi"}`;
       document.getElementById("userName").textContent = userProfile.nama || userProfile.username;
-      document.getElementById("userBadge").textContent = userProfile.jobdesk || userProfile.role;
+      document.getElementById("userBadge").textContent = userProfile.role === "potong" ? "Tukang Potong" : "Tim Produksi";
 
-      // Load master models
       const mSnap = await getDocs(collection(db, "models"));
-      modelsList = mSnap.docs
-        .map(d => ({ id: d.id, ...d.data() }))
+      modelsList = mSnap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(m => m.active !== false)
         .sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
       modelsMap = {};
       modelsList.forEach(m => { modelsMap[m.id] = m; });
 
-      // Default tanggal
       const today = todayStr();
       document.getElementById("pTanggal").value = today;
       document.getElementById("jTanggal").value = today;
@@ -918,32 +1517,26 @@
       document.getElementById("filterTo").value = today;
 
       if (userProfile.role === "potong") {
-        document.getElementById("stat1Label").textContent = "Total Roll";
-        document.getElementById("stat2Label").textContent = "Total Potong";
-        document.getElementById("histHeading").textContent = "Riwayat Potong Pribadi";
+        document.getElementById("btnTabInput").textContent = "2. Input Potong Kain";
+        document.getElementById("optMobileInput").textContent = "2. Input Potong Kain";
+        document.getElementById("gajiTitle").textContent = "Rekap Gaji Potong Saya";
         document.getElementById("panelPotong").classList.remove("hidden");
         splitContainer.innerHTML = "";
-        addSplitRow();
-        updatePotongPreview();
+        addSplitRow("Angka Bulat");
+        addSplitRow("Sisa Kain");
       } else {
         document.getElementById("panelProduksi").classList.remove("hidden");
-        const bSnap = await getDocs(query(collection(db, "batches"), orderBy("createdAt", "desc"), limit(150)));
-        batchesList = bSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderBatchDropdown();
         const defJob = (userProfile.jobdesk || "jahit").toLowerCase();
         setSelectedJasa(["jahit", "obras", "overdeck"].includes(defJob) ? defJob : "jahit");
       }
 
-      await loadMyHistory();
+      await loadAllData();
       document.getElementById("loadingCard").classList.add("hidden");
       document.getElementById("mainContent").classList.remove("hidden");
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        window.location.href = "index.html";
-        return;
-      }
+      if (!user) { window.location.href = "index.html"; return; }
       currentUser = user;
       const uSnap = await getDoc(doc(db, "users", user.uid));
       if (!uSnap.exists() || uSnap.data().active === false) {
@@ -957,10 +1550,9 @@
         return;
       }
       try {
-        await initData();
+        await initApp();
       } catch (err) {
-        document.getElementById("loadingCard").innerHTML =
-          `<div class="empty">Gagal memuat data: ${err.message}</div>`;
+        document.getElementById("loadingCard").innerHTML = `<div class="empty">Gagal memuat data: ${err.message}</div>`;
       }
     });
   </script>
