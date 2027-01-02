@@ -4,25 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Dashboard Bos &amp; Admin WiA'a Hijab — Pantauan Produksi Estafet, Bagan Sejajar, Ranking Gaji, dan Slip PDF." />
   <title>Dashboard Bos / Admin — WiA'a Hijab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      /* Palet Wondr-Style Nuansa Biru (Identik dengan karyawan.html) */
-      --blue: #2563EB;
-      --blue-deep: #1D4ED8;
+      /* Lingora-Inspired Soft-Blue SaaS Palette */
+      --blue: #1E6CEB;
+      --blue-deep: #1554C7;
       --blue-bright: #3B82F6;
       --sky: #38BDF8;
-      --ice: #E0F2FE;
-      --ice-tint: #EFF6FF;
-      --canvas: #F4F7FB;
+      --ice: #E3F0FF;
+      --ice-tint: #F0F7FF;
+      --canvas: #F3F7FD;
+      --surface: #F8FBFF;
       --white: #FFFFFF;
       --ink: #0F172A;
-      --muted: #64748B;
-      --border: #E2E8F0;
+      --muted: #607089;
+      --border: #E4EDF7;
+      --border-strong: #D3E1F0;
+
+      /* Pastel Skill/KPI Tints (ref_ui.jpg) */
+      --p-blue-bg: #EEF6FF;
+      --p-blue-ico: #2563EB;
+      --p-mint-bg: #ECFDF5;
+      --p-mint-ico: #059669;
+      --p-amber-bg: #FFF7ED;
+      --p-amber-ico: #EA580C;
+      --p-purple-bg: #F5F3FF;
+      --p-purple-ico: #7C3AED;
+      --p-rose-bg: #FFF1F2;
+      --p-rose-ico: #E11D48;
 
       /* Status Semantik */
       --ok-bg: #DCFCE7;
@@ -32,44 +48,55 @@
       --err-bg: #FFE4E6;
       --err-tx: #BE123C;
 
-      --shadow-soft: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
-      --shadow-blue: 0 10px 25px -6px rgba(37, 99, 235, 0.36);
-      --shadow-float: 0 10px 25px -5px rgba(15, 23, 42, 0.32);
+      --shadow-xs: 0 2px 8px rgba(15, 38, 84, 0.04);
+      --shadow-soft: 0 8px 24px -6px rgba(15, 38, 84, 0.06);
+      --shadow-blue: 0 12px 26px -6px rgba(30, 108, 235, 0.34);
+      --shadow-float: 0 12px 28px -6px rgba(15, 23, 42, 0.32);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #E2E8F0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14.5px;
+      background: #EAF1FA;
       color: var(--ink);
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
       -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .sec-title, .kpi-val, .nav-pill-btn, .btn, .brand-name, .greeting-name, .chart-title {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .hidden { display: none !important; }
 
-    /* SHELL RESPONSIF (MOBILE-FIRST WONDR, LUAS RAPI DI DESKTOP UNTUK TABEL BOS) */
+    /* ======================================================= */
+    /* APP SHELL: MODERN SAAS SIDEBAR + MAIN + RIGHT RAIL      */
+    /* ======================================================= */
     .app-shell {
       width: 100%;
-      max-width: 980px;
       min-height: 100vh;
       background: var(--canvas);
       display: flex;
       flex-direction: column;
       position: relative;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
-    @media (min-width: 640px) {
-      body { padding: 20px 16px; }
+
+    @media (min-width: 1024px) {
+      body { padding: 18px; }
       .app-shell {
-        min-height: calc(100vh - 40px);
-        border-radius: 32px;
-        box-shadow: 0 24px 54px rgba(15, 23, 42, 0.14);
-        border: 1px solid rgba(203, 213, 225, 0.9);
+        max-width: 1400px;
+        margin: 0 auto;
+        min-height: calc(100vh - 36px);
+        flex-direction: row;
+        border-radius: 30px;
+        background: var(--canvas);
+        box-shadow: 0 24px 64px -12px rgba(15, 38, 84, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        overflow: hidden;
       }
     }
 
@@ -79,7 +106,7 @@
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 150;
+      z-index: 160;
       width: 92%;
       max-width: 420px;
       display: flex;
@@ -92,7 +119,7 @@
       pointer-events: auto;
       background: var(--ink);
       color: var(--white);
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 700;
@@ -102,20 +129,199 @@
     }
     .toast-item.err { background: #E11D48; }
 
-    /* HEADER ATAS (LOGO PRESISI ANTI-OVERLAP + SAPAAN BOS + NAVIGASI PILL) */
-    .app-header {
-      background: var(--canvas);
-      padding: 18px 18px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+    /* ======================================================= */
+    /* LEFT SIDEBAR (DESKTOP >= 1024px) — INSPIRED BY REF_UI   */
+    /* ======================================================= */
+    .sidebar {
+      display: none;
     }
-    .header-top {
+    @media (min-width: 1024px) {
+      .sidebar {
+        width: 252px;
+        flex-shrink: 0;
+        background: var(--white);
+        border-right: 1px solid var(--border);
+        padding: 22px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 18px;
+      }
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .sidebar-brand img {
+      height: 36px;
+      width: auto;
+      max-width: 112px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .sidebar-brand-text {
+      min-width: 0;
+    }
+    .sidebar-brand-name {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-brand-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .sidebar-nav .nav-pill-btn {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .sidebar-nav .nav-pill-btn svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .sidebar-nav .nav-pill-btn:hover {
+      background: var(--ice-tint);
+      color: var(--blue-deep);
+    }
+    .sidebar-nav .nav-pill-btn.active {
+      background: var(--ice);
+      color: var(--blue);
+      font-weight: 800;
+      box-shadow: none;
+    }
+    .sidebar-nav .nav-pill-btn.active svg {
+      opacity: 1;
+      color: var(--blue);
+    }
+
+    /* Sidebar Promo CTA Card (like "Lingora Plus" in ref_ui.jpg) */
+    .sidebar-cta-card {
+      background: linear-gradient(155deg, #EAF4FF 0%, #DCEEFF 100%);
+      border: 1px solid #D3E6FC;
+      border-radius: 20px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sidebar-cta-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sidebar-cta-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #FFF4E5;
+      color: #EA580C;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .sidebar-cta-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .sidebar-cta-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Sidebar Profile Footer (like "Alex · Level 12 · ⚙️" in ref_ui.jpg) */
+    .sidebar-profile {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 10px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: border-color 0.16s ease, background 0.16s ease;
     }
+    .sidebar-profile:hover {
+      border-color: #BDD8F8;
+      background: var(--ice-tint);
+    }
+
+    /* ======================================================= */
+    /* MAIN WORKSPACE COLUMN                                   */
+    /* ======================================================= */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR (Mobile Header + Desktop Utility Bar) */
+    .app-header {
+      background: rgba(243, 247, 253, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 1024px) {
+      .app-header {
+        padding: 16px 26px 14px;
+        border-bottom: 1px solid rgba(228, 237, 247, 0.8);
+      }
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
     .brand-pill {
       display: inline-flex;
       align-items: center;
@@ -123,24 +329,55 @@
       background: transparent;
       border: none;
       padding: 2px 0;
-      border-radius: 0;
-      box-shadow: none;
       flex-shrink: 0;
-      max-width: 60%;
+      max-width: 58%;
       cursor: pointer;
     }
+    @media (min-width: 1024px) {
+      .mobile-only-brand { display: none; }
+    }
+
+    .desktop-bar-left {
+      display: none;
+    }
+    @media (min-width: 1024px) {
+      .desktop-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+    }
+
+    .topbar-status-pill {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-xs);
+    }
+    .topbar-status-pill strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
     .brand-logo {
-      height: 36px;
+      height: 32px;
       width: auto;
-      max-width: 122px;
+      max-width: 112px;
       object-fit: contain;
       display: block;
       flex-shrink: 0;
     }
     .brand-divider {
       width: 1.5px;
-      height: 22px;
-      background: rgba(37, 99, 235, 0.25);
+      height: 20px;
+      background: rgba(30, 108, 235, 0.22);
       flex-shrink: 0;
     }
     .brand-name {
@@ -152,25 +389,60 @@
       text-overflow: ellipsis;
     }
 
-    .header-right-pills { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .header-right-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     .role-pill {
-      background: linear-gradient(var(--white), var(--white)) padding-box,
-        linear-gradient(90deg, var(--sky) 0%, var(--blue) 100%) border-box;
-      border: 1.5px solid transparent;
-      padding: 5px 11px;
+      background: var(--white);
+      border: 1px solid #CFE3FA;
+      padding: 6px 12px;
       border-radius: 999px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 12.5px;
       font-weight: 800;
-      color: var(--ink);
+      color: var(--blue-deep);
       white-space: nowrap;
+      box-shadow: var(--shadow-xs);
     }
     .role-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--blue); flex-shrink: 0; }
+
+    .topbar-chip-btn {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      position: relative;
+      box-shadow: var(--shadow-xs);
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar-chip-btn:hover {
+      background: var(--ice-tint);
+      border-color: #BDD8F8;
+      color: var(--blue-deep);
+    }
+    .topbar-chip-btn .btn-lbl { display: none; }
+    @media (min-width: 640px) {
+      .topbar-chip-btn .btn-lbl { display: inline; }
+    }
+
     .icon-circle-btn {
-      width: 32px;
-      height: 32px;
+      width: 36px;
+      height: 36px;
       border-radius: 999px;
       background: var(--white);
       border: 1px solid var(--border);
@@ -180,18 +452,66 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      box-shadow: var(--shadow-xs);
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .icon-circle-btn:hover { background: var(--ice-tint); }
+    .icon-circle-btn:hover { background: var(--ice-tint); border-color: #BDD8F8; }
 
-    /* BARIS 2: SAPAAN PROFIL BOS + AKSI CEPAT */
-    .greeting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #EF4444;
+      border: 2px solid var(--white);
+      position: absolute;
+      top: 5px;
+      right: 7px;
     }
-    .greeting-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+
+    /* Mobile Profile & Pill Nav (< 1024px) */
+    .mobile-nav-wrap {
+      margin-top: 12px;
+      background: var(--white);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: var(--shadow-xs);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    @media (min-width: 1024px) {
+      .mobile-nav-wrap { display: none; }
+    }
+    .mobile-nav-wrap .nav-pill-btn {
+      flex: 1 0 auto;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .mobile-nav-wrap .nav-pill-btn.active {
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(30, 108, 235, 0.25);
+    }
+
+    /* AVATAR STYLES */
+    .avatar-btn {
+      position: relative;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      border-radius: 999px;
+    }
     .user-avatar {
       width: 42px;
       height: 42px;
@@ -204,115 +524,300 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .greeting-name {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      color: var(--ink);
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .greeting-sub {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .quick-actions { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-    .qa-btn {
-      border: none;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      color: var(--ink);
-      cursor: pointer;
-      position: relative;
-      padding: 2px;
-    }
-    .qa-btn:hover { color: var(--blue); }
-    .qa-btn span { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .notif-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--blue);
-      border: 2px solid var(--canvas);
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar-cam-badge {
       position: absolute;
-      top: 0;
-      right: 6px;
-    }
-
-    /* BARIS 3: NAVIGASI PILL 5 TAB BOS (SCROLLABLE DI HP, GRID RAPI DI DESKTOP) */
-    .main-nav {
-      margin-top: 14px;
-      background: var(--white);
+      right: -2px;
+      bottom: -2px;
+      width: 18px;
+      height: 18px;
       border-radius: 999px;
-      padding: 5px;
-      box-shadow: var(--shadow-soft);
-      border: 1px solid #F1F5F9;
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-    }
-    .nav-pill-btn {
-      flex: 1 0 auto;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 9px 12px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.16s ease;
-    }
-    .nav-pill-btn.active {
       background: var(--blue);
-      color: var(--white);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* KONTEN UTAMA PUTIH MELENGKUNG */
+    /* ======================================================= */
+    /* WORKSPACE BODY & 2-COLUMN DESKTOP GRID                  */
+    /* ======================================================= */
     .main-sheet {
       flex: 1;
-      background: var(--white);
-      border-radius: 28px 28px 0 0;
-      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.03);
-      padding: 20px 18px 104px;
+      padding: 18px 16px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .main-sheet {
+        padding: 22px 26px 36px;
+        gap: 22px;
+      }
+    }
+
+    .board-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1220px) {
+      .board-layout {
+        grid-template-columns: minmax(0, 1fr) 292px;
+        gap: 22px;
+      }
+    }
+
+    .board-main {
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    /* KPI RINGKAS 4 KARTU */
+    /* HERO GREETING BANNER (ref_ui.jpg Sky-Blue Hero) */
+    .hero-banner {
+      border-radius: 26px;
+      padding: 22px 24px;
+      background:
+        radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.56) 0%, transparent 40%),
+        radial-gradient(circle at 12% 100%, rgba(56, 189, 248, 0.24) 0%, transparent 45%),
+        linear-gradient(125deg, #DCF0FF 0%, #BBE1FF 54%, #93CEFF 100%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px -10px rgba(30, 108, 235, 0.18);
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -36px;
+      bottom: -48px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      pointer-events: none;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .greeting-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.18;
+    }
+    .greeting-sub {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #2B4870;
+      margin-top: 4px;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* RIGHT WIDGET RAIL (ref_ui.jpg "Your Daily Goal" & "Leaderboard") */
+    .right-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .rail-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rail-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* SVG Ring Progress */
+    .goal-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .ring-box {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+    .ring-box svg {
+      transform: rotate(-90deg);
+      width: 84px;
+      height: 84px;
+    }
+    .ring-track {
+      fill: none;
+      stroke: #E8F1FC;
+      stroke-width: 8;
+    }
+    .ring-fill {
+      fill: none;
+      stroke: var(--blue);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s ease;
+    }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .ring-pct {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .ring-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Mini Leaderboard rows */
+    .mini-lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .mini-lb-row:hover {
+      background: var(--ice-tint);
+      border-color: #CFE3FA;
+    }
+    .lb-medal {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .lb-1 { background: #FEF3C7; color: #B45309; }
+    .lb-2 { background: #E2E8F0; color: #334155; }
+    .lb-3 { background: #FFEDD5; color: #C2410C; }
+    .lb-n { background: #F1F5F9; color: #64748B; }
+
+    /* ======================================================= */
+    /* 4 PASTEL KPI CARDS (Inspired by ref_ui.jpg)             */
+    /* ======================================================= */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
-    @media (min-width: 720px) {
+    @media (min-width: 760px) {
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .kpi-card {
-      background: var(--canvas);
-      border: 1px solid #EEF2F7;
-      border-radius: 18px;
-      padding: 13px 14px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-    .kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
-    .kpi-val { font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 4px; }
-    .kpi-note { font-size: 12.5px; font-weight: 600; color: var(--blue-deep); margin-top: 3px; }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-card.k-blue { background: linear-gradient(180deg, #FFFFFF 0%, #F5FAFF 100%); }
+    .kpi-card.k-blue .kpi-ico { background: var(--p-blue-bg); color: var(--p-blue-ico); }
+    .kpi-card.k-mint { background: linear-gradient(180deg, #FFFFFF 0%, #F4FDF8 100%); }
+    .kpi-card.k-mint .kpi-ico { background: var(--p-mint-bg); color: var(--p-mint-ico); }
+    .kpi-card.k-amber { background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF5 100%); }
+    .kpi-card.k-amber .kpi-ico { background: var(--p-amber-bg); color: var(--p-amber-ico); }
+    .kpi-card.k-purple { background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FF 100%); }
+    .kpi-card.k-purple .kpi-ico { background: var(--p-purple-bg); color: var(--p-purple-ico); }
+
+    .kpi-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; line-height: 1.2; }
+    .kpi-note { font-size: 12px; font-weight: 600; color: var(--blue-deep); }
+
+    /* SECTION CONTAINERS */
+    .surface-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
     .sec-head {
       display: flex;
@@ -320,31 +825,33 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
-    .sec-title { font-size: 16px; font-weight: 800; letter-spacing: -0.25px; color: var(--ink); }
-    .sec-sub { font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .sec-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+    .sec-sub { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 2px; line-height: 1.45; }
     .link-btn {
       border: none;
-      background: transparent;
+      background: var(--ice-tint);
       color: var(--blue);
-      font-family: inherit;
-      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
       font-weight: 800;
-      text-decoration: underline;
-      text-underline-offset: 4px;
       cursor: pointer;
+      transition: background 0.14s ease;
     }
+    .link-btn:hover { background: var(--ice); }
 
     /* CAROUSEL KARTU POTONGAN UTAMA */
-    .carousel-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+    .carousel-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
     .mini-ice-card {
       flex-shrink: 0;
-      width: 92px;
-      border-radius: 20px;
+      width: 96px;
+      border-radius: 22px;
       padding: 14px 12px;
-      background: linear-gradient(160deg, #BAE6FD 0%, #E0F2FE 100%);
-      border: none;
+      background: linear-gradient(160deg, #D9EEFF 0%, #EDF6FF 100%);
+      border: 1px solid #CEE4FA;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -354,52 +861,40 @@
       position: relative;
       overflow: hidden;
     }
-    .mini-ice-card::after {
-      content: "";
-      position: absolute;
-      right: -26px;
-      top: -14px;
-      width: 84px;
-      height: 140px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.35);
-      pointer-events: none;
-    }
     .mini-icon {
       width: 36px;
       height: 36px;
-      border-radius: 999px;
+      border-radius: 12px;
       background: var(--white);
       color: var(--blue);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      z-index: 1;
+      box-shadow: var(--shadow-xs);
     }
 
     .hero-blue-card {
       flex-shrink: 0;
-      width: 278px;
+      width: 282px;
       border-radius: 22px;
-      padding: 16px;
-      background: linear-gradient(135deg, #3B82F6 0%, #2563EB 55%, #1D4ED8 100%);
+      padding: 17px;
+      background: linear-gradient(135deg, #2B7BF6 0%, #1E6CEB 58%, #1652C0 100%);
       color: var(--white);
       scroll-snap-align: start;
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: opacity 0.14s ease;
+      transition: opacity 0.14s ease, transform 0.14s ease;
     }
     .hero-blue-card::before {
       content: "";
       position: absolute;
       right: -36px;
       top: -42px;
-      width: 190px;
-      height: 240px;
+      width: 180px;
+      height: 220px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.13);
       pointer-events: none;
     }
     .hero-blue-card::after {
@@ -413,39 +908,39 @@
       background: rgba(147, 197, 253, 0.16);
       pointer-events: none;
     }
-    .hero-blue-card.selected { box-shadow: var(--shadow-blue), 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
+    .hero-blue-card.selected { box-shadow: var(--shadow-blue), 0 0 0 2px var(--white), 0 0 0 4px var(--blue); }
     .hero-blue-card.dim { opacity: 0.86; }
     .hero-blue-card.dim:hover { opacity: 1; }
 
     .swatch-thumb {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
       object-fit: cover;
-      border: 2px solid rgba(255, 255, 255, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.9);
       flex-shrink: 0;
       cursor: zoom-in;
     }
     .swatch-mini {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
       object-fit: cover;
       border: 1.5px solid var(--border);
       flex-shrink: 0;
       cursor: zoom-in;
     }
 
-    .dots-row { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+    .dots-row { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
     .dot-btn { height: 6px; width: 6px; border-radius: 999px; border: none; background: #CBD5E1; cursor: pointer; transition: all 0.2s ease; }
-    .dot-btn.active { width: 18px; background: var(--blue); }
+    .dot-btn.active { width: 20px; background: var(--blue); }
 
     /* GELEMBUNG PENARIKAN KARYAWAN */
     .worker-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px 10px;
-      margin-top: 12px;
+      margin-top: 6px;
     }
     @media (min-width: 720px) {
       .worker-grid { grid-template-columns: repeat(6, 1fr); }
@@ -460,36 +955,38 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: transform 0.14s ease;
     }
-    .tile-0 { background: #38BDF8; color: #082F49; }
+    .worker-tile-btn:hover .worker-bubble { transform: translateY(-2px); }
+    .tile-0 { background: #E0F2FE; color: #0369A1; }
     .tile-1 { background: #2563EB; color: #FFFFFF; }
-    .tile-2 { background: #A5B4FC; color: #1E1B4B; }
-    .tile-3 { background: #6EE7B7; color: #064E3B; }
-    .tile-4 { background: #C4B5FD; color: #2E1065; }
-    .rj-badge { position: absolute; top: -4px; right: -4px; background: #F43F5E; color: var(--white); font-size: 12px; font-weight: 800; padding: 2px 5px; border-radius: 999px; }
-    .worker-name { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 6px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .worker-role { font-size: 12px; font-weight: 600; color: #94A3B8; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-2 { background: #EDE9FE; color: #5B21B6; }
+    .tile-3 { background: #D1FAE5; color: #065F46; }
+    .tile-4 { background: #FFEDD5; color: #C2410C; }
+    .rj-badge { position: absolute; top: -4px; right: -4px; background: #F43F5E; color: var(--white); font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+    .worker-name { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-top: 7px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .worker-role { font-size: 11.5px; font-weight: 600; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* MODEL CARDS & PROGRESS */
+    /* MODEL CARDS & PROGRESS (Inspired by ref_ui.jpg "Continue Learning") */
     .models-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .model-card {
-      background: var(--canvas);
-      border: 1px solid #EEF2F7;
+      background: var(--ice-tint);
+      border: 1px solid #DCEBFC;
       border-radius: 20px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
-    .prog-track { width: 100%; height: 6px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .prog-track { width: 100%; height: 7px; background: #D8E8FC; border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .prog-fill { height: 100%; border-radius: 999px; }
     .pf-jahit { background: var(--blue); }
-    .pf-obras { background: var(--sky); }
-    .pf-overdeck { background: #6366F1; }
+    .pf-obras { background: #0EA5E9; }
+    .pf-overdeck { background: #7C3AED; }
 
     /* BADGES & BUTTONS */
-    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
     .b-ice { background: var(--ice); color: var(--blue-deep); }
     .b-ink { background: var(--ink); color: var(--white); }
     .b-ok { background: var(--ok-bg); color: var(--ok-tx); }
@@ -499,9 +996,8 @@
     .btn {
       border: none;
       border-radius: 999px;
-      padding: 9px 14px;
-      font-family: inherit;
-      font-size: 13.5px;
+      padding: 9px 15px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -509,113 +1005,176 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn-blue { background: var(--blue); color: var(--white); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24); }
-    .btn-blue:hover { background: var(--blue-deep); }
-    .btn-soft { background: var(--white); color: var(--blue-deep); border: 1px solid var(--border); }
+    .btn:active { transform: scale(0.97); }
+    .btn-blue, .btn-primary { background: var(--blue); color: var(--white); box-shadow: 0 5px 14px rgba(30, 108, 235, 0.26); }
+    .btn-blue:hover, .btn-primary:hover { background: var(--blue-deep); }
+    .btn-soft { background: var(--white); color: var(--blue-deep); border: 1px solid var(--border-strong); }
+    .btn-soft:hover { background: var(--ice-tint); border-color: #93C5FD; }
     .btn-soft.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
     .btn-ok { background: var(--ok-bg); color: var(--ok-tx); }
     .btn-err { background: var(--err-bg); color: var(--err-tx); }
-    .btn-sm { padding: 5px 10px; font-size: 12.5px; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
 
     /* FORMS & SURFACE PANEL */
     .panel {
-      background: var(--canvas);
-      border: 1px solid #EEF2F7;
+      background: var(--white);
+      border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 16px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
+      box-shadow: var(--shadow-xs);
     }
     .fl { display: block; font-size: 12.5px; font-weight: 700; color: #475569; margin-bottom: 5px; }
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1px solid #CBD5E1;
-      background: var(--white);
+      padding: 10px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 14.5px !important;
+      font-weight: 600;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(30, 108, 235, 0.12);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 11px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 11px; }
 
-    /* TABEL BAGAN SEJAJAR (KOLOM TOTAL DI PALING KANAN) */
+    /* INSIGHT FILTER BAR (Properly styled) */
+    .filter-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-xs);
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-btn.active {
+      background: var(--blue);
+      color: var(--white);
+      border-color: var(--blue);
+      box-shadow: 0 4px 10px rgba(30, 108, 235, 0.24);
+    }
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .date-row input {
+      width: auto;
+      padding: 7px 11px;
+    }
+
+    /* TABEL BAGAN SEJAJAR */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 20px;
       background: var(--white);
+      box-shadow: var(--shadow-xs);
     }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
     th {
-      background: var(--ink);
+      background: #13223D;
       color: var(--white);
-      padding: 10px 9px;
+      padding: 11px 10px;
       text-align: left;
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-weight: 800;
+      font-size: 12.5px;
       white-space: nowrap;
     }
     th.col-jahit { background: #1E3A8A; text-align: right; }
-    th.col-obras { background: #115E59; text-align: right; }
-    th.col-overdeck { background: #3730A3; text-align: right; }
+    th.col-obras { background: #0F766E; text-align: right; }
+    th.col-overdeck { background: #4338CA; text-align: right; }
     th.col-total { background: var(--blue); text-align: right; }
     td {
-      padding: 9px;
-      border-bottom: 1px solid #F1F5F9;
-      border-right: 1px solid #F8FAFC;
+      padding: 10px;
+      border-bottom: 1px solid #EEF3F9;
+      border-right: 1px solid #F6F9FD;
       vertical-align: top;
-      line-height: 1.45;
+      line-height: 1.48;
     }
     td:last-child { border-right: none; }
-    .td-group { background: var(--canvas); }
+    .td-group { background: var(--surface); }
     .td-total { background: var(--ice-tint); color: var(--blue-deep); font-weight: 800; text-align: right; white-space: nowrap; }
     tfoot td {
-      background: var(--ink);
+      background: #13223D;
       color: var(--white);
       font-weight: 800;
-      padding: 10px 9px;
+      padding: 11px 10px;
       border: none;
     }
     tfoot td.ft-total { background: var(--blue); color: var(--white); text-align: right; font-size: 14px; }
 
     /* PODIUM & RANKING */
-    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 560px) { .podium-grid { grid-template-columns: 1fr; } }
+    .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 600px) { .podium-grid { grid-template-columns: 1fr; } }
     .podium-card {
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 16px;
       border: 1.5px solid var(--border);
       background: var(--white);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 11px;
       cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .podium-1 { background: var(--ice-tint); border-color: var(--blue); }
+    .podium-card:hover { transform: translateY(-2px); border-color: #93C5FD; }
+    .podium-1 { background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 100%); border-color: var(--blue); }
     .rank-row {
-      padding: 12px 14px;
+      padding: 13px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid #EEF3F9;
     }
     .rank-row:last-child { border-bottom: none; }
     .rank-num {
       width: 32px;
       height: 32px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--ice);
       color: var(--blue-deep);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
@@ -626,10 +1185,10 @@
 
     /* LIST CARD & LOAD MORE */
     .hist-card {
-      background: var(--white);
-      border: 1px solid #EEF2F7;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 13px;
+      padding: 12px 14px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -642,16 +1201,19 @@
       border: 1px solid #BFDBFE;
       background: var(--ice-tint);
       color: var(--blue-deep);
-      font-family: inherit;
-      font-size: 13.5px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
     .preset-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-    .restore-box { background: var(--white); border: 1.5px dashed #93C5FD; border-radius: 16px; padding: 13px; }
+    .restore-box { background: var(--surface); border: 1.5px dashed #93C5FD; border-radius: 16px; padding: 14px; }
 
-    /* FLOATING PILL */
+    /* FLOATING PILL (MOBILE ONLY; DESKTOP HAS SIDEBAR CTA) */
     .float-wrap { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 40; }
+    @media (min-width: 1024px) {
+      .float-wrap { display: none; }
+    }
     .float-pill {
       border: none;
       background: var(--ink);
@@ -662,7 +1224,7 @@
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      font-family: inherit;
+      font-family: "Plus Jakarta Sans", sans-serif;
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
@@ -680,12 +1242,41 @@
       font-weight: 900;
     }
 
+    /* INSIGHT CHARTS */
+    .insight-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 720px) { .insight-kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .insight-kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .insight-kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .insight-kpi-val { font-family: "Plus Jakarta Sans", sans-serif; font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .insight-kpi-sub { font-size: 12px; color: var(--blue-deep); font-weight: 600; margin-top: 4px; }
+    .chart-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .chart-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .chart-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .chart-box { position: relative; width: 100%; height: 255px; }
+    .insight-split-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 760px) { .insight-split-grid { grid-template-columns: 1.4fr 1fr; } }
+
     /* MODAL */
     .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(2px);
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(4px);
       z-index: 90;
       display: flex;
       align-items: flex-end;
@@ -697,19 +1288,19 @@
       width: 100%;
       max-width: 480px;
       border-radius: 26px 26px 0 0;
-      padding: 18px;
+      padding: 20px;
       max-height: 88vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      box-shadow: 0 24px 50px rgba(15, 23, 42, 0.34);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.3);
     }
     @media (min-width: 640px) { .modal-sheet { border-radius: 26px; } }
-    .modal-wide { max-width: 1040px; }
+    .modal-wide { max-width: 1080px; }
     .modal-close {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 999px;
       border: none;
       background: #F1F5F9;
@@ -720,11 +1311,54 @@
       flex-shrink: 0;
     }
 
+    .prof-preview-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 999px;
+      border: 3px solid var(--blue);
+      background: linear-gradient(135deg, var(--ice), #FFFFFF);
+      color: var(--blue-deep);
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .prof-preview-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .google-link-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-google-link {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-google-link:hover { border-color: var(--blue); background: var(--ice-tint); }
+
     /* SLIP GAJI PDF A4 */
     .slip-bar {
-      background: var(--ink);
+      background: #13223D;
       color: var(--white);
-      padding: 14px 16px;
+      padding: 14px 18px;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -735,17 +1369,19 @@
       color: var(--white);
       border: 1px solid rgba(255, 255, 255, 0.25);
       padding: 6px 10px;
-      font-size: 13.5px;
+      font-size: 13.5px !important;
     }
     .slip-bar select option { color: var(--ink); background: var(--white); }
     .slip-body { padding: 22px; }
     .slip-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid var(--blue); padding-bottom: 12px; margin-bottom: 14px; gap: 10px; }
     .slip-total-bar { background: var(--blue); color: var(--white); border-radius: 14px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
     .slip-sign { display: grid; grid-template-columns: 1fr 1fr; text-align: center; margin-top: 30px; font-size: 13.5px; }
+    .slip-page-break { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 2px dashed #CBD5E1; }
+    .slip-page-break:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
-      body { background: #FFFFFF !important; }
+      body { background: #FFFFFF !important; padding: 0 !important; }
       .no-print, .app-shell, .toast-wrap, .modal-bg:not(#slipModal) { display: none !important; }
       #slipModal {
         position: static !important;
@@ -766,626 +1402,611 @@
         border: none !important;
       }
       .slip-body { padding: 0 !important; overflow: visible !important; max-height: none !important; }
-      .slip-page-break { page-break-after: always; break-after: page; padding-bottom: 10px; }
+      .slip-page-break { page-break-after: always; break-after: page; padding-bottom: 10px; border-bottom: none; }
       .slip-page-break:last-child { page-break-after: auto; break-after: auto; }
-      .slip-total-bar, #slipModalBox th { background: #2563EB !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .slip-total-bar, #slipModalBox th { background: #1E6CEB !important; color: #FFFFFF !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
-  
-    .avatar-btn {
-      position: relative;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      flex-shrink: 0;
-      border-radius: 999px;
-    }
-    .user-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      border: 2.5px solid var(--blue);
-      background: linear-gradient(135deg, var(--ice) 0%, var(--white) 100%);
-      color: var(--blue-deep);
-      font-size: 16px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .avatar-cam-badge {
-      position: absolute;
-      right: -2px;
-      bottom: -2px;
-      width: 20px;
-      height: 20px;
-      border-radius: 999px;
-      background: var(--blue);
-      color: #FFFFFF;
-      border: 2px solid #FFFFFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
-    }
-    .prof-preview-circle {
-      width: 88px;
-      height: 88px;
-      border-radius: 999px;
-      border: 3px solid var(--blue);
-      background: linear-gradient(135deg, var(--ice), #FFFFFF);
-      color: var(--blue-deep);
-      font-size: 28px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin: 0 auto;
-    }
-    .prof-preview-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .google-link-card {
-      background: #F8FAFC;
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn-google-link {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: 13px;
-      border: 1.5px solid var(--border);
-      background: #FFFFFF;
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-google-link:hover { border-color: var(--blue); background: var(--ice-tint); }
-    .slip-page-break {
-      padding-bottom: 24px;
-      margin-bottom: 24px;
-      border-bottom: 2px dashed #CBD5E1;
-    }
-    .slip-page-break:last-child {
-      border-bottom: none;
-      margin-bottom: 0;
-      padding-bottom: 0;
-    }
-    /* Insight Charts */
-    .insight-kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 720px) {
-      .insight-kpi-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .insight-kpi-card {
-      background: var(--canvas);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-    }
-    .insight-kpi-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .insight-kpi-val {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.2;
-    }
-    .insight-kpi-sub {
-      font-size: 12.5px;
-      color: var(--blue-deep);
-      font-weight: 600;
-      margin-top: 4px;
-    }
-    .chart-card {
-      background: #FFFFFF;
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .chart-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-    .chart-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .chart-box {
-      position: relative;
-      width: 100%;
-      height: 255px;
-    }
-    .insight-split-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-    @media (min-width: 760px) {
-      .insight-split-grid { grid-template-columns: 1.4fr 1fr; }
-    }
-    body { font-size: 14.5px; }
-    input, select, textarea { font-size: 15px !important; }
-</style>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </style>
 </head>
 <body>
   <div id="toastWrap" class="toast-wrap"></div>
 
   <div class="app-shell">
     <!-- ===================================== -->
-    <!-- HEADER ATAS (LOGO PRESISI + MODE BOS) -->
+    <!-- SIDEBAR KIRI (DESKTOP >= 1024px)      -->
     <!-- ===================================== -->
-    <header class="app-header no-print">
-      <div class="header-top">
-        <button type="button" id="btnBrandHome" class="brand-pill" title="Kembali ke Papan Utama">
-          <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='none';" />
-          <span class="brand-divider"></span>
-          <span id="brandTitle" class="brand-name">WiA'a Hijab</span>
+    <aside class="sidebar no-print" aria-label="Menu Navigasi Admin">
+      <div style="display:flex; flex-direction:column; gap:14px; flex:1;">
+        <button type="button" id="btnSidebarHome" class="sidebar-brand" title="Kembali ke Papan Utama">
+          <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" onerror="this.style.display='none'" />
+          <div class="sidebar-brand-text">
+            <div id="sidebarBrandTitle" class="sidebar-brand-name">WiA'a Hijab</div>
+            <div class="sidebar-brand-sub">Panel Bos &amp; Admin</div>
+          </div>
         </button>
 
-        <div class="header-right-pills">
-          <span class="role-pill">
-            <span class="role-dot"></span>
-            <span>Mode Bos</span>
-          </span>
-          <button type="button" id="btnRefresh" class="icon-circle-btn" title="Muat Ulang Data">
-            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+        <nav class="sidebar-nav" role="tablist">
+          <button type="button" class="nav-pill-btn active" data-tab="tabBoard">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Papan Utama</span>
           </button>
-          <button type="button" id="btnLogout" class="icon-circle-btn" title="Keluar Akun" style="color:#E11D48;">
-            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
+          <button type="button" class="nav-pill-btn" data-tab="tabBagan">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span>Bagan Sejajar</span>
           </button>
-        </div>
+          <button type="button" class="nav-pill-btn" data-tab="tabRanking">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            <span>Ranking Gaji</span>
+          </button>
+          <button type="button" class="nav-pill-btn" data-tab="tabInsight">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span>Insight Grafik</span>
+          </button>
+          <button type="button" class="nav-pill-btn" data-tab="tabModels">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            <span>Model &amp; Tarif</span>
+          </button>
+          <button type="button" class="nav-pill-btn" data-tab="tabSettings">
+            <svg fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Pengaturan</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="greeting-row">
-        <div class="greeting-left">
-          <button type="button" id="btnOpenProfile" class="avatar-btn" title="Ubah Foto Profil & Akun Google">
-            <div id="adminAvatar" class="user-avatar">B</div>
-            <span class="avatar-cam-badge" aria-hidden="true">
-              <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                <circle cx="12" cy="13" r="3"/>
-              </svg>
-            </span>
-          </button>
-          <div style="min-width:0;">
-            <h1 id="greetingName" class="greeting-name">Hi, Bos!</h1>
-            <p id="adminSub" class="greeting-sub">Memuat data konveksi...</p>
-          </div>
-        </div>
-
-        <div class="quick-actions">
-          <button type="button" id="btnOpenAktivitas" class="qa-btn" title="Aktivitas Estafet Terbaru">
-            <span class="notif-dot"></span>
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span>Aktivitas</span>
-          </button>
-          <button type="button" id="btnOpenSlipHeader" class="qa-btn" title="Cetak Slip Gaji PDF A4">
-            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span>Slip PDF</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- NAVIGASI PILL 5 MENU BOS -->
-      <nav class="main-nav no-scrollbar" role="tablist">
-        <button type="button" class="nav-pill-btn active" data-tab="tabBoard">Papan Utama</button>
-        <button type="button" class="nav-pill-btn" data-tab="tabBagan">Bagan Sejajar</button>
-        <button type="button" class="nav-pill-btn" data-tab="tabRanking">Ranking Gaji</button>
-        <button type="button" class="nav-pill-btn" data-tab="tabInsight">Insight Grafik</button>
-        <button type="button" class="nav-pill-btn" data-tab="tabModels">Model &amp; Tarif</button>
-        <button type="button" class="nav-pill-btn" data-tab="tabSettings">Pengaturan</button>
-      </nav>
-    </header>
-
-    <!-- ===================================== -->
-    <!-- KONTEN UTAMA PUTIH MELENGKUNG         -->
-    <!-- ===================================== -->
-    <main class="main-sheet no-print">
-      <!-- KPI RINGKAS -->
-      <section class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-lbl">Total Kain Dipotong</div>
-          <div class="kpi-val" id="kpiRoll">0 Roll</div>
-          <div class="kpi-note" id="kpiPotongPcs">0 pcs hasil potongan</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">Progres Jahit (OK)</div>
-          <div class="kpi-val" id="kpiJahitOk">0 pcs</div>
-          <div class="kpi-note" id="kpiJahitMeta">Sisa: 0 • Reject: 0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">Upah Tukang Potong</div>
-          <div class="kpi-val" id="kpiUpahPotong">Rp 0</div>
-          <div class="kpi-note" id="kpiPotongRateNote">Tarif kunci otomatis</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-lbl">Upah Produksi (3 Jasa)</div>
-          <div class="kpi-val" id="kpiUpahProd">Rp 0</div>
-          <div class="kpi-note">Jahit + Obras + Overdeck</div>
-        </div>
-      </section>
-
-      <!-- =========================================================== -->
-      <!-- TAB 1: PAPAN UTAMA BERSAMA (GAYA WONDR BIRU + FOTO SAMPEL)  -->
-      <!-- =========================================================== -->
-      <section id="tabBoard" class="tab-pane" style="display:flex; flex-direction:column; gap:20px;">
-        <div>
-          <div class="sec-head">
-            <div>
-              <h2 class="sec-title">Jumlah potongan utama</h2>
-              <p class="sec-sub">Geser kartu biru untuk pindah roll &bull; ketuk foto sampel kain untuk memperbesar</p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="sidebar-cta-card">
+          <div class="sidebar-cta-head">
+            <div class="sidebar-cta-ico">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
-            <button type="button" id="btnGoBaganTop" class="link-btn">Lihat Bagan</button>
+            <div class="sidebar-cta-title">Slip Gaji PDF A4</div>
           </div>
-          <div id="potonganCarousel" class="carousel-row no-scrollbar"></div>
-          <div id="carouselDots" class="dots-row"></div>
+          <div class="sidebar-cta-desc">Cetak slip upah borongan per karyawan atau semua karyawan sekaligus.</div>
+          <button type="button" id="btnSidebarSlip" class="btn btn-blue" style="width:100%;">Buka Slip PDF</button>
         </div>
 
-        <div>
-          <div class="sec-head">
+        <button type="button" id="btnSidebarProfile" class="sidebar-profile" title="Ubah Foto Profil &amp; Akun Google">
+          <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+            <div id="sidebarAdminAvatar" class="user-avatar" style="width:38px; height:38px; font-size:14px;">B</div>
             <div style="min-width:0;">
-              <h2 class="sec-title">Penarikan karyawan</h2>
-              <p id="activeBatchHint" class="sec-sub">Memilih roll aktif...</p>
-            </div>
-            <button type="button" id="btnToggleScope" class="link-btn">Semua Batch</button>
-          </div>
-          <div id="workerPullGrid" class="worker-grid"></div>
-        </div>
-
-        <div>
-          <div class="sec-head">
-            <div>
-              <h2 class="sec-title">Pecahan model &amp; sisa kuota</h2>
-              <p class="sec-sub">Pantauan 3 tahap paralel (Jahit, Obras, Overdeck) pada roll terpilih</p>
+              <div id="sidebarAdminName" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:13.5px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Bos</div>
+              <div style="font-size:11.5px; font-weight:600; color:var(--muted);">Admin Konveksi</div>
             </div>
           </div>
-          <div id="modelBreakdownCards" class="models-grid"></div>
-        </div>
-      </section>
+          <svg width="17" height="17" fill="none" stroke="var(--muted)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </aside>
 
-      <!-- =========================================================== -->
-      <!-- TAB 2: TABEL BAGAN SEJAJAR (+ KOLOM TOTAL DI PALING KANAN)  -->
-      <!-- =========================================================== -->
-      <section id="tabBagan" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="sec-head" style="margin-bottom:0;">
-          <div>
-            <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
-            <h2 class="sec-title" style="margin-top:5px;">Tabel Bagan Sejajar</h2>
-            <p class="sec-sub">Jejak 1 roll kain, estafet pekerja, rincian 3 jasa, dan <strong>kolom TOTAL gabungan</strong> di ujung kanan.</p>
+    <!-- ===================================== -->
+    <!-- KOLOM UTAMA                           -->
+    <!-- ===================================== -->
+    <div class="main-col">
+      <!-- TOP BAR -->
+      <header class="app-header no-print">
+        <div class="header-top">
+          <!-- Mobile Brand -->
+          <button type="button" id="btnBrandHome" class="brand-pill mobile-only-brand" title="Kembali ke Papan Utama">
+            <img src="logo-wiaa.png" alt="Logo WiA'a Hijab" class="brand-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='none';" />
+            <span class="brand-divider"></span>
+            <span id="brandTitle" class="brand-name">WiA'a Hijab</span>
+          </button>
+
+          <!-- Desktop Topbar Context -->
+          <div class="desktop-bar-left">
+            <span class="topbar-status-pill">
+              <span class="role-dot"></span>
+              <span>Kendali Produksi &amp; Upah</span>
+              <strong id="activeTabLabel">Papan Utama</strong>
+            </span>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="btnOpenBaganFull" class="btn btn-blue btn-sm">Layar Penuh</button>
-            <button type="button" id="btnExportExcel1" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
+
+          <!-- Utility Buttons -->
+          <div class="header-right-pills">
+            <span class="role-pill">
+              <span class="role-dot"></span>
+              <span>Mode Bos</span>
+            </span>
+            <button type="button" id="btnOpenAktivitas" class="topbar-chip-btn" title="Aktivitas Estafet Terbaru">
+              <span class="notif-dot"></span>
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              <span class="btn-lbl">Aktivitas</span>
+            </button>
+            <button type="button" id="btnOpenSlipHeader" class="topbar-chip-btn" title="Cetak Slip Gaji PDF A4">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span class="btn-lbl">Slip PDF</span>
+            </button>
+            <button type="button" id="btnRefresh" class="icon-circle-btn" title="Muat Ulang Data">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+            <button type="button" id="btnLogout" class="icon-circle-btn" title="Keluar Akun" style="color:#E11D48;">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="panel">
-          <div class="grid-4" style="align-items:end;">
-            <div><label class="fl" for="baganFrom">Dari Tanggal</label><input id="baganFrom" type="date" /></div>
-            <div><label class="fl" for="baganTo">Sampai Tanggal</label><input id="baganTo" type="date" /></div>
-            <div><label class="fl" for="baganWarna">Filter Warna Kain</label><select id="baganWarna"><option value="ALL">Semua Warna</option></select></div>
-            <div><button type="button" id="btnLoadBagan" class="btn btn-blue" style="width:100%;">Terapkan Filter</button></div>
+        <!-- Mobile Pill Navigation (< 1024px) -->
+        <nav class="mobile-nav-wrap no-scrollbar" role="tablist">
+          <button type="button" class="nav-pill-btn active" data-tab="tabBoard">Papan Utama</button>
+          <button type="button" class="nav-pill-btn" data-tab="tabBagan">Bagan Sejajar</button>
+          <button type="button" class="nav-pill-btn" data-tab="tabRanking">Ranking Gaji</button>
+          <button type="button" class="nav-pill-btn" data-tab="tabInsight">Insight Grafik</button>
+          <button type="button" class="nav-pill-btn" data-tab="tabModels">Model &amp; Tarif</button>
+          <button type="button" class="nav-pill-btn" data-tab="tabSettings">Pengaturan</button>
+        </nav>
+      </header>
+
+      <!-- KONTEN UTAMA -->
+      <main class="main-sheet no-print">
+        <!-- HERO BANNER SAPAAN BOS (ref_ui.jpg Sky-Blue Banner) -->
+        <section class="hero-banner">
+          <div class="hero-left">
+            <button type="button" id="btnOpenProfile" class="avatar-btn" title="Ubah Foto Profil &amp; Akun Google">
+              <div id="adminAvatar" class="user-avatar" style="width:54px; height:54px; font-size:18px; border-color:#FFFFFF; box-shadow:0 6px 16px rgba(15,38,84,0.12);">B</div>
+              <span class="avatar-cam-badge" aria-hidden="true">
+                <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <circle cx="12" cy="13" r="3"/>
+                </svg>
+              </span>
+            </button>
+            <div style="min-width:0;">
+              <h1 id="greetingName" class="greeting-name">Hi, Bos!</h1>
+              <p id="adminSub" class="greeting-sub">Memuat data konveksi...</p>
+            </div>
           </div>
-        </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Roll &amp; Pemotong</th>
-                <th>Model &amp; Potong</th>
-                <th>Pekerja, Jasa &amp; Estafet</th>
-                <th style="text-align:center;">OK</th>
-                <th style="text-align:center;">Reject</th>
-                <th style="text-align:center;">Balance</th>
-                <th class="col-jahit">Jahit</th>
-                <th class="col-obras">Obras</th>
-                <th class="col-overdeck">Overdeck</th>
-                <th class="col-total">TOTAL</th>
-              </tr>
-            </thead>
-            <tbody id="tbBagan"></tbody>
-            <tfoot id="tfBagan"></tfoot>
-          </table>
-        </div>
+          <div class="hero-actions">
+            <button type="button" id="btnGoBaganHero" class="btn btn-blue">
+              <span>Lihat Bagan Sejajar</span>
+              <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </section>
 
-        <!-- REKAP KHUSUS TUKANG POTONG (BATAS 5 + LIHAT SELENGKAPNYA) -->
-        <div class="panel" style="background:var(--ice-tint); border-color:#BFDBFE;">
+        <!-- 4 KARTU KPI PASTEL (ref_ui.jpg Skill Card Style) -->
+        <section class="kpi-grid">
+          <div class="kpi-card k-blue">
+            <div class="kpi-top">
+              <div class="kpi-lbl">Total Kain Dipotong</div>
+              <div class="kpi-ico">
+                <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12"/></svg>
+              </div>
+            </div>
+            <div class="kpi-val" id="kpiRoll">0 Roll</div>
+            <div class="kpi-note" id="kpiPotongPcs">0 pcs hasil potongan</div>
+          </div>
+
+          <div class="kpi-card k-mint">
+            <div class="kpi-top">
+              <div class="kpi-lbl">Progres Jahit (OK)</div>
+              <div class="kpi-ico">
+                <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-val" id="kpiJahitOk">0 pcs</div>
+            <div class="kpi-note" id="kpiJahitMeta" style="color:var(--p-mint-ico);">Sisa: 0 • Reject: 0</div>
+          </div>
+
+          <div class="kpi-card k-amber">
+            <div class="kpi-top">
+              <div class="kpi-lbl">Upah Tukang Potong</div>
+              <div class="kpi-ico">
+                <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-val" id="kpiUpahPotong">Rp 0</div>
+            <div class="kpi-note" id="kpiPotongRateNote" style="color:var(--p-amber-ico);">Tarif kunci otomatis</div>
+          </div>
+
+          <div class="kpi-card k-purple">
+            <div class="kpi-top">
+              <div class="kpi-lbl">Upah Produksi (3 Jasa)</div>
+              <div class="kpi-ico">
+                <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-val" id="kpiUpahProd">Rp 0</div>
+            <div class="kpi-note" style="color:var(--p-purple-ico);">Jahit + Obras + Overdeck</div>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- TAB 1: PAPAN UTAMA BERSAMA (+ RIGHT WIDGET RAIL DESKTOP)    -->
+        <!-- =========================================================== -->
+        <section id="tabBoard" class="tab-pane">
+          <div class="board-layout">
+            <div class="board-main">
+              <div class="surface-card">
+                <div class="sec-head">
+                  <div>
+                    <h2 class="sec-title">Jumlah potongan utama</h2>
+                    <p class="sec-sub">Geser kartu biru untuk pindah roll &bull; ketuk foto sampel kain untuk memperbesar</p>
+                  </div>
+                  <button type="button" id="btnGoBaganTop" class="link-btn">Lihat Bagan</button>
+                </div>
+                <div id="potonganCarousel" class="carousel-row no-scrollbar"></div>
+                <div id="carouselDots" class="dots-row"></div>
+              </div>
+
+              <div class="surface-card">
+                <div class="sec-head">
+                  <div style="min-width:0;">
+                    <h2 class="sec-title">Penarikan karyawan</h2>
+                    <p id="activeBatchHint" class="sec-sub">Memilih roll aktif...</p>
+                  </div>
+                  <button type="button" id="btnToggleScope" class="link-btn">Semua Batch</button>
+                </div>
+                <div id="workerPullGrid" class="worker-grid"></div>
+              </div>
+
+              <div class="surface-card">
+                <div class="sec-head">
+                  <div>
+                    <h2 class="sec-title">Pecahan model &amp; sisa kuota</h2>
+                    <p class="sec-sub">Pantauan 3 tahap paralel (Jahit, Obras, Overdeck) pada roll terpilih</p>
+                  </div>
+                </div>
+                <div id="modelBreakdownCards" class="models-grid"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT WIDGET RAIL (ref_ui.jpg "Your Daily Goal" + "Leaderboard") -->
+            <aside class="right-rail" aria-label="Ringkasan Cepat">
+              <div class="rail-card">
+                <div class="rail-head">
+                  <span class="rail-title">Progres Jahit Global</span>
+                  <span class="badge b-ice">Aktif</span>
+                </div>
+                <div class="goal-wrap">
+                  <div class="ring-box">
+                    <svg viewBox="0 0 96 96">
+                      <circle class="ring-track" cx="48" cy="48" r="38" />
+                      <circle id="railGoalCircle" class="ring-fill" cx="48" cy="48" r="38" stroke-dasharray="238.76" stroke-dashoffset="238.76" />
+                    </svg>
+                    <div class="ring-center">
+                      <span id="railGoalPct" class="ring-pct">0%</span>
+                      <span class="ring-lbl">Selesai</span>
+                    </div>
+                  </div>
+                  <div style="min-width:0;">
+                    <div id="railGoalHeadline" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:14px; font-weight:800; color:var(--ink);">0 / 0 pcs</div>
+                    <div id="railGoalSub" style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.4;">Pantauan real-time penyelesaian jahit dari total potongan aktif.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rail-card">
+                <div class="rail-head">
+                  <span class="rail-title">Top Gaji Minggu Ini</span>
+                  <button type="button" id="btnRailToRank" class="link-btn" style="padding:4px 10px; font-size:11.5px;">Semua</button>
+                </div>
+                <div id="railLeaderboard" style="display:flex; flex-direction:column; gap:7px;">
+                  <div style="font-size:12.5px; color:var(--muted); text-align:center; padding:12px 0;">Memuat peringkat...</div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- TAB 2: TABEL BAGAN SEJAJAR (+ KOLOM TOTAL DI PALING KANAN)  -->
+        <!-- =========================================================== -->
+        <section id="tabBagan" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
           <div class="sec-head" style="margin-bottom:0;">
             <div>
-              <h3 class="sec-title" style="font-size:14.5px;">Rekap Khusus Tukang Potong</h3>
-              <p class="sec-sub">Otomatis dari tarif kunci Admin (snapshot saat transaksi dibuat)</p>
-            </div>
-            <span id="totalUpahPotongBadge" class="badge b-ink" style="font-size:11.5px; padding:5px 11px;">Rp 0</span>
-          </div>
-          <div id="rekapPotongList" style="display:flex; flex-direction:column; gap:8px;"></div>
-          <button type="button" id="btnMorePotong" class="load-more-btn hidden">Lihat Selengkapnya</button>
-        </div>
-      </section>
-
-      <!-- =========================================================== -->
-      <!-- TAB 3: RANKING GAJI TERTINGGI & PERIODE                     -->
-      <!-- =========================================================== -->
-      <section id="tabRanking" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="sec-head" style="margin-bottom:0;">
-          <div>
-            <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
-            <h2 class="sec-title" style="margin-top:5px;">Ranking Gaji Tertinggi</h2>
-            <p id="rankPeriodBanner" class="sec-sub" style="color:var(--blue-deep); font-weight:700;">Kurun Waktu: -</p>
-          </div>
-          <button type="button" id="btnExportExcel2" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
-        </div>
-
-        <div class="panel">
-          <div class="grid-3">
-            <div><label class="fl" for="rankStart">Dari Tanggal</label><input id="rankStart" type="date" /></div>
-            <div><label class="fl" for="rankEnd">Sampai Tanggal</label><input id="rankEnd" type="date" /></div>
-            <div>
-              <label class="fl" for="rankRole">Filter Bagian</label>
-              <select id="rankRole">
-                <option value="ALL">Semua Karyawan</option>
-                <option value="PRODUKSI">Produksi (Jahit/Obras/Overdeck)</option>
-                <option value="POTONG">Khusus Tukang Potong</option>
-              </select>
-            </div>
-          </div>
-          <div class="preset-chips no-scrollbar">
-            <button type="button" class="btn btn-soft btn-sm" data-rpreset="today">Hari Ini</button>
-            <button type="button" class="btn btn-soft btn-sm" data-rpreset="3days">3 Hari</button>
-            <button type="button" class="btn btn-soft btn-sm active" data-rpreset="week">Minggu Ini</button>
-            <button type="button" class="btn btn-soft btn-sm" data-rpreset="month">Bulan Ini</button>
-            <button type="button" class="btn btn-soft btn-sm" data-rpreset="all">Semua</button>
-          </div>
-        </div>
-
-        <div class="hero-blue-card" style="width:100%; cursor:default; box-shadow:var(--shadow-blue); display:flex; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="position:relative; z-index:1;">
-            <div style="font-size:11px; color:#DBEAFE; font-weight:600;">Total Gaji Periode Terpilih</div>
-            <div id="rankGrandTotal" style="font-size:22px; font-weight:800; margin-top:2px;">Rp 0</div>
-          </div>
-          <span id="rankWorkerCount" style="position:relative; z-index:1; padding:5px 12px; border-radius:999px; background:rgba(255,255,255,0.2); font-size:11px; font-weight:800;">0 Orang</span>
-        </div>
-
-        <div id="rankingPodium" class="podium-grid"></div>
-
-        <div style="border:1px solid var(--border); border-radius:20px; overflow:hidden; background:var(--white);" id="rankListWrap"></div>
-      </section>
-
-      <!-- =========================================================== -->
-      <!-- TAB 4: MASTER MODEL & KUNCI TARIF                           -->
-      <!-- =========================================================== -->
-      
-      <!-- TAB INSIGHT GRAFIK NAIK-TURUN BARANG & GAJI -->
-      <section id="tabInsight" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="sec-head">
-          <div>
-            <h2 class="sec-title">Insight Produksi &amp; Gaji</h2>
-            <p class="sec-sub">Grafik naik-turun barang potong, produksi selesai, dan pengeluaran upah harian.</p>
-          </div>
-        </div>
-
-        <div class="filter-bar">
-          <div class="preset-row" id="insPresets">
-            <button type="button" class="preset-btn active" data-ins-preset="7d">7 Hari</button>
-            <button type="button" class="preset-btn" data-ins-preset="14d">14 Hari</button>
-            <button type="button" class="preset-btn" data-ins-preset="30d">30 Hari</button>
-            <button type="button" class="preset-btn" data-ins-preset="month">Bulan Ini</button>
-            <button type="button" class="preset-btn" data-ins-preset="all">Semua</button>
-          </div>
-          <div class="date-row">
-            <input type="date" id="insStart" />
-            <span style="font-size:13px; font-weight:700; color:var(--muted);">s/d</span>
-            <input type="date" id="insEnd" />
-          </div>
-        </div>
-
-        <div class="insight-kpi-grid">
-          <div class="insight-kpi-card">
-            <div class="insight-kpi-label">Produksi Selesai</div>
-            <div id="insKpiPcs" class="insight-kpi-val">0 pcs</div>
-            <div id="insKpiPotong" class="insight-kpi-sub">Potong: 0 pcs</div>
-          </div>
-          <div class="insight-kpi-card">
-            <div class="insight-kpi-label">Total Gaji Periode</div>
-            <div id="insKpiGaji" class="insight-kpi-val">Rp 0</div>
-            <div id="insKpiAvgGaji" class="insight-kpi-sub">Rata-rata: Rp 0/hr</div>
-          </div>
-          <div class="insight-kpi-card">
-            <div class="insight-kpi-label">Hari Puncak Produksi</div>
-            <div id="insKpiPeakDay" class="insight-kpi-val">-</div>
-            <div id="insKpiPeakVal" class="insight-kpi-sub">0 pcs selesai</div>
-          </div>
-          <div class="insight-kpi-card">
-            <div class="insight-kpi-label">Model Paling Banyak</div>
-            <div id="insKpiTopModel" class="insight-kpi-val" style="font-size:16px;">-</div>
-            <div id="insKpiTopModelVal" class="insight-kpi-sub">0 pcs</div>
-          </div>
-        </div>
-
-        <div class="chart-card">
-          <div>
-            <div class="chart-title">Grafik Naik-Turun Barang Harian (Pcs)</div>
-            <div class="chart-sub">Perbandingan jumlah potongan masuk vs hasil produksi selesai (Jahit/Obras/Overdeck) per hari.</div>
-          </div>
-          <div class="chart-box"><canvas id="chartProdTrend"></canvas></div>
-        </div>
-
-        <div class="chart-card">
-          <div>
-            <div class="chart-title">Grafik Naik-Turun Pengeluaran Gaji Harian (Rp)</div>
-            <div class="chart-sub">Akumulasi upah Tukang Potong dan upah Tim Produksi setiap hari pada periode terpilih.</div>
-          </div>
-          <div class="chart-box"><canvas id="chartWageTrend"></canvas></div>
-        </div>
-
-        <div class="insight-split-grid">
-          <div class="chart-card">
-            <div>
-              <div class="chart-title">Top Model Dikerjakan (Pcs)</div>
-              <div class="chart-sub">Model baju dengan volume produksi terbanyak.</div>
-            </div>
-            <div class="chart-box" style="height:230px;"><canvas id="chartTopModels"></canvas></div>
-          </div>
-
-          <div class="chart-card">
-            <div>
-              <div class="chart-title">Porsi Tahapan Jasa (Pcs)</div>
-              <div class="chart-sub">Sebaran volume Jahit, Obras, dan Overdeck.</div>
-            </div>
-            <div class="chart-box" style="height:230px;"><canvas id="chartJasaShare"></canvas></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="tabModels" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="panel">
-          <div>
-            <h2 id="modelFormTitle" class="sec-title">Tambah / Edit Model &amp; Kunci Tarif</h2>
-            <p class="sec-sub">Perubahan tarif hanya berlaku untuk setoran baru. Transaksi lama tetap aman menyimpan tarif snapshot.</p>
-          </div>
-          <form id="formModel" style="display:flex; flex-direction:column; gap:12px;">
-            <input type="hidden" id="mId" />
-            <div class="grid-4">
-              <div><label class="fl" for="mNama">Nama Model Baju</label><input id="mNama" type="text" placeholder="Contoh: Amanda Renda" required /></div>
-              <div><label class="fl" for="mJahit">Tarif Jahit (Rp/pcs)</label><input id="mJahit" type="number" min="0" value="1800" required /></div>
-              <div><label class="fl" for="mObras">Tarif Obras (Rp/pcs)</label><input id="mObras" type="number" min="0" value="200" required /></div>
-              <div><label class="fl" for="mOverdeck">Tarif Overdeck (Rp/pcs)</label><input id="mOverdeck" type="number" min="0" value="500" required /></div>
+              <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
+              <h2 class="sec-title" style="margin-top:5px;">Tabel Bagan Sejajar</h2>
+              <p class="sec-sub">Jejak 1 roll kain, estafet pekerja, rincian 3 jasa, dan <strong>kolom TOTAL gabungan</strong> di ujung kanan.</p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="submit" class="btn btn-blue">Simpan Model &amp; Tarif</button>
-              <button type="button" id="btnResetModel" class="btn btn-soft">Batal Edit</button>
+              <button type="button" id="btnOpenBaganFull" class="btn btn-blue btn-sm">Layar Penuh</button>
+              <button type="button" id="btnExportExcel1" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
             </div>
-          </form>
-        </div>
-
-        <div class="table-wrap">
-          <table style="min-width:600px;">
-            <thead>
-              <tr>
-                <th>Nama Model</th>
-                <th>Tarif Jahit</th>
-                <th>Tarif Obras</th>
-                <th>Tarif Overdeck</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tbModels"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- =========================================================== -->
-      <!-- TAB 5: PENGATURAN, AKUN & BACKUP / RESTORE                  -->
-      <!-- =========================================================== -->
-      <section id="tabSettings" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
-        <div class="panel">
-          <div>
-            <h2 class="sec-title">Pengaturan Konveksi, Tarif Potong &amp; Suspend Mode</h2>
-            <p class="sec-sub">Atur identitas kop slip PDF, mode upah potong (per Roll atau per Kg), dan status aktif aplikasi.</p>
           </div>
-          <form id="formConfig" style="display:flex; flex-direction:column; gap:12px;">
-            <div class="grid-2">
-              <div><label class="fl" for="cNama">Nama Konveksi</label><input id="cNama" type="text" required /></div>
-              <div>
-                <label class="fl" for="cModePotong">Mode Upah Tukang Potong</label>
-                <select id="cModePotong">
-                  <option value="roll">Per Roll (Jumlah Roll × Tarif/Roll)</option>
-                  <option value="kg">Per Kg (Berat Kg × Tarif/Kg)</option>
-                </select>
-              </div>
-              <div><label class="fl" for="cTarifRoll">Tarif Potong per Roll (Rp)</label><input id="cTarifRoll" type="number" min="0" required /></div>
-              <div><label class="fl" for="cTarifKg">Tarif Potong per Kg (Rp)</label><input id="cTarifKg" type="number" min="0" value="0" required /></div>
-              <div><label class="fl" for="cAlamat">Alamat Konveksi (Kop Slip PDF)</label><input id="cAlamat" type="text" /></div>
-              <div><label class="fl" for="cKontak">No. HP / WhatsApp (Kop Slip PDF)</label><input id="cKontak" type="text" /></div>
-              <div>
-                <label class="fl" for="cStatus">Status Aplikasi (Suspend Mode)</label>
-                <select id="cStatus">
-                  <option value="aktif">Aktif (Normal)</option>
-                  <option value="ditangguhkan">Ditangguhkan (Karyawan tidak bisa masuk)</option>
-                </select>
-              </div>
-              <div><label class="fl" for="cPesanSuspend">Pesan Resmi Saat Ditangguhkan</label><input id="cPesanSuspend" type="text" /></div>
+
+          <div class="panel">
+            <div class="grid-4" style="align-items:end;">
+              <div><label class="fl" for="baganFrom">Dari Tanggal</label><input id="baganFrom" type="date" /></div>
+              <div><label class="fl" for="baganTo">Sampai Tanggal</label><input id="baganTo" type="date" /></div>
+              <div><label class="fl" for="baganWarna">Filter Warna Kain</label><select id="baganWarna"><option value="ALL">Semua Warna</option></select></div>
+              <div><button type="button" id="btnLoadBagan" class="btn btn-blue" style="width:100%;">Terapkan Filter</button></div>
             </div>
-            <div><button type="submit" class="btn btn-blue">Simpan Pengaturan</button></div>
-          </form>
-        </div>
+          </div>
 
-        <div class="panel">
-          <div>
-            <h2 class="sec-title">Backup &amp; Restore Data (Paket Gratis)</h2>
-            <p class="sec-sub">Unduh backup JSON &amp; Excel minimal seminggu sekali (setiap selesai gajian) dan simpan ke Google Drive.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" id="btnBackupExcel" class="btn btn-soft">Download Backup Excel (.xlsx)</button>
-            <button type="button" id="btnBackupJson" class="btn btn-blue">Download Backup Lengkap (.json)</button>
-          </div>
-          <div class="restore-box">
-            <label class="fl" for="restoreFile">Restore Data dari File Backup (.json)</label>
-            <input id="restoreFile" type="file" accept=".json" style="margin-bottom:8px;" />
-            <div id="restorePreview" style="font-size:12px; color:var(--muted); margin-bottom:8px;">Pilih file .json untuk melihat pratinjau jumlah data sebelum dipulihkan.</div>
-            <button type="button" id="btnRunRestore" class="btn btn-err hidden">Konfirmasi &amp; Pulihkan Data JSON</button>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div>
-            <h2 class="sec-title">Daftar Akun Karyawan &amp; Ubah Divisi</h2>
-            <p class="sec-sub">Pindahkan karyawan antara divisi <strong>Potong</strong> dan <strong>Produksi</strong> atau nonaktifkan akun langsung dari sini.</p>
-          </div>
           <div class="table-wrap">
-            <table style="min-width:620px;">
+            <table>
               <thead>
                 <tr>
-                  <th>Nama</th>
-                  <th>Username</th>
-                  <th>Divisi / Role</th>
+                  <th>Roll &amp; Pemotong</th>
+                  <th>Model &amp; Potong</th>
+                  <th>Pekerja, Jasa &amp; Estafet</th>
+                  <th style="text-align:center;">OK</th>
+                  <th style="text-align:center;">Reject</th>
+                  <th style="text-align:center;">Balance</th>
+                  <th class="col-jahit">Jahit</th>
+                  <th class="col-obras">Obras</th>
+                  <th class="col-overdeck">Overdeck</th>
+                  <th class="col-total">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="tbBagan"></tbody>
+              <tfoot id="tfBagan"></tfoot>
+            </table>
+          </div>
+
+          <div class="panel" style="background:var(--ice-tint); border-color:#CFE3FA;">
+            <div class="sec-head" style="margin-bottom:0;">
+              <div>
+                <h3 class="sec-title" style="font-size:15px;">Rekap Khusus Tukang Potong</h3>
+                <p class="sec-sub">Otomatis dari tarif kunci Admin (snapshot saat transaksi dibuat)</p>
+              </div>
+              <span id="totalUpahPotongBadge" class="badge b-ink" style="font-size:12px; padding:5px 12px;">Rp 0</span>
+            </div>
+            <div id="rekapPotongList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <button type="button" id="btnMorePotong" class="load-more-btn hidden">Lihat Selengkapnya</button>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- TAB 3: RANKING GAJI TERTINGGI & PERIODE                     -->
+        <!-- =========================================================== -->
+        <section id="tabRanking" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="sec-head" style="margin-bottom:0;">
+            <div>
+              <span class="badge b-ice">KHUSUS BOS / ADMIN</span>
+              <h2 class="sec-title" style="margin-top:5px;">Ranking Gaji Tertinggi</h2>
+              <p id="rankPeriodBanner" class="sec-sub" style="color:var(--blue-deep); font-weight:700;">Kurun Waktu: -</p>
+            </div>
+            <button type="button" id="btnExportExcel2" class="btn btn-soft btn-sm">Export Excel (.xlsx)</button>
+          </div>
+
+          <div class="panel">
+            <div class="grid-3">
+              <div><label class="fl" for="rankStart">Dari Tanggal</label><input id="rankStart" type="date" /></div>
+              <div><label class="fl" for="rankEnd">Sampai Tanggal</label><input id="rankEnd" type="date" /></div>
+              <div>
+                <label class="fl" for="rankRole">Filter Bagian</label>
+                <select id="rankRole">
+                  <option value="ALL">Semua Karyawan</option>
+                  <option value="PRODUKSI">Produksi (Jahit/Obras/Overdeck)</option>
+                  <option value="POTONG">Khusus Tukang Potong</option>
+                </select>
+              </div>
+            </div>
+            <div class="preset-chips no-scrollbar">
+              <button type="button" class="btn btn-soft btn-sm" data-rpreset="today">Hari Ini</button>
+              <button type="button" class="btn btn-soft btn-sm" data-rpreset="3days">3 Hari</button>
+              <button type="button" class="btn btn-soft btn-sm active" data-rpreset="week">Minggu Ini</button>
+              <button type="button" class="btn btn-soft btn-sm" data-rpreset="month">Bulan Ini</button>
+              <button type="button" class="btn btn-soft btn-sm" data-rpreset="all">Semua</button>
+            </div>
+          </div>
+
+          <div class="hero-blue-card" style="width:100%; cursor:default; box-shadow:var(--shadow-blue); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+            <div style="position:relative; z-index:1;">
+              <div style="font-size:12px; color:#DBEAFE; font-weight:600;">Total Gaji Periode Terpilih</div>
+              <div id="rankGrandTotal" style="font-size:24px; font-weight:800; margin-top:2px;">Rp 0</div>
+            </div>
+            <span id="rankWorkerCount" style="position:relative; z-index:1; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,0.2); font-size:12px; font-weight:800;">0 Orang</span>
+          </div>
+
+          <div id="rankingPodium" class="podium-grid"></div>
+
+          <div style="border:1px solid var(--border); border-radius:22px; overflow:hidden; background:var(--white); box-shadow:var(--shadow-xs);" id="rankListWrap"></div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- TAB 4: INSIGHT GRAFIK NAIK-TURUN BARANG & GAJI              -->
+        <!-- =========================================================== -->
+        <section id="tabInsight" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="sec-head" style="margin-bottom:0;">
+            <div>
+              <h2 class="sec-title">Insight Produksi &amp; Gaji</h2>
+              <p class="sec-sub">Grafik naik-turun barang potong, produksi selesai, dan pengeluaran upah harian.</p>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="preset-row" id="insPresets">
+              <button type="button" class="preset-btn active" data-ins-preset="7d">7 Hari</button>
+              <button type="button" class="preset-btn" data-ins-preset="14d">14 Hari</button>
+              <button type="button" class="preset-btn" data-ins-preset="30d">30 Hari</button>
+              <button type="button" class="preset-btn" data-ins-preset="month">Bulan Ini</button>
+              <button type="button" class="preset-btn" data-ins-preset="all">Semua</button>
+            </div>
+            <div class="date-row">
+              <input type="date" id="insStart" />
+              <span style="font-size:13px; font-weight:700; color:var(--muted);">s/d</span>
+              <input type="date" id="insEnd" />
+            </div>
+          </div>
+
+          <div class="insight-kpi-grid">
+            <div class="insight-kpi-card">
+              <div class="insight-kpi-label">Produksi Selesai</div>
+              <div id="insKpiPcs" class="insight-kpi-val">0 pcs</div>
+              <div id="insKpiPotong" class="insight-kpi-sub">Potong: 0 pcs</div>
+            </div>
+            <div class="insight-kpi-card">
+              <div class="insight-kpi-label">Total Gaji Periode</div>
+              <div id="insKpiGaji" class="insight-kpi-val">Rp 0</div>
+              <div id="insKpiAvgGaji" class="insight-kpi-sub">Rata-rata: Rp 0/hr</div>
+            </div>
+            <div class="insight-kpi-card">
+              <div class="insight-kpi-label">Hari Puncak Produksi</div>
+              <div id="insKpiPeakDay" class="insight-kpi-val">-</div>
+              <div id="insKpiPeakVal" class="insight-kpi-sub">0 pcs selesai</div>
+            </div>
+            <div class="insight-kpi-card">
+              <div class="insight-kpi-label">Model Paling Banyak</div>
+              <div id="insKpiTopModel" class="insight-kpi-val" style="font-size:16px;">-</div>
+              <div id="insKpiTopModelVal" class="insight-kpi-sub">0 pcs</div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div>
+              <div class="chart-title">Grafik Naik-Turun Barang Harian (Pcs)</div>
+              <div class="chart-sub">Perbandingan jumlah potongan masuk vs hasil produksi selesai (Jahit/Obras/Overdeck) per hari.</div>
+            </div>
+            <div class="chart-box"><canvas id="chartProdTrend"></canvas></div>
+          </div>
+
+          <div class="chart-card">
+            <div>
+              <div class="chart-title">Grafik Naik-Turun Pengeluaran Gaji Harian (Rp)</div>
+              <div class="chart-sub">Akumulasi upah Tukang Potong dan upah Tim Produksi setiap hari pada periode terpilih.</div>
+            </div>
+            <div class="chart-box"><canvas id="chartWageTrend"></canvas></div>
+          </div>
+
+          <div class="insight-split-grid">
+            <div class="chart-card">
+              <div>
+                <div class="chart-title">Top Model Dikerjakan (Pcs)</div>
+                <div class="chart-sub">Model baju dengan volume produksi terbanyak.</div>
+              </div>
+              <div class="chart-box" style="height:230px;"><canvas id="chartTopModels"></canvas></div>
+            </div>
+
+            <div class="chart-card">
+              <div>
+                <div class="chart-title">Porsi Tahapan Jasa (Pcs)</div>
+                <div class="chart-sub">Sebaran volume Jahit, Obras, dan Overdeck.</div>
+              </div>
+              <div class="chart-box" style="height:230px;"><canvas id="chartJasaShare"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================== -->
+        <!-- TAB 5: MASTER MODEL & KUNCI TARIF                           -->
+        <!-- =========================================================== -->
+        <section id="tabModels" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="panel">
+            <div>
+              <h2 id="modelFormTitle" class="sec-title">Tambah / Edit Model &amp; Kunci Tarif</h2>
+              <p class="sec-sub">Perubahan tarif hanya berlaku untuk setoran baru. Transaksi lama tetap aman menyimpan tarif snapshot.</p>
+            </div>
+            <form id="formModel" style="display:flex; flex-direction:column; gap:12px;">
+              <input type="hidden" id="mId" />
+              <div class="grid-4">
+                <div><label class="fl" for="mNama">Nama Model Baju</label><input id="mNama" type="text" placeholder="Contoh: Amanda Renda" required /></div>
+                <div><label class="fl" for="mJahit">Tarif Jahit (Rp/pcs)</label><input id="mJahit" type="number" min="0" value="1800" required /></div>
+                <div><label class="fl" for="mObras">Tarif Obras (Rp/pcs)</label><input id="mObras" type="number" min="0" value="200" required /></div>
+                <div><label class="fl" for="mOverdeck">Tarif Overdeck (Rp/pcs)</label><input id="mOverdeck" type="number" min="0" value="500" required /></div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-blue">Simpan Model &amp; Tarif</button>
+                <button type="button" id="btnResetModel" class="btn btn-soft">Batal Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="table-wrap">
+            <table style="min-width:600px;">
+              <thead>
+                <tr>
+                  <th>Nama Model</th>
+                  <th>Tarif Jahit</th>
+                  <th>Tarif Obras</th>
+                  <th>Tarif Overdeck</th>
                   <th>Status</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
-              <tbody id="tbUsers"></tbody>
+              <tbody id="tbModels"></tbody>
             </table>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
 
-    <!-- FLOATING BOTTOM PILL -->
+        <!-- =========================================================== -->
+        <!-- TAB 6: PENGATURAN, AKUN & BACKUP / RESTORE                  -->
+        <!-- =========================================================== -->
+        <section id="tabSettings" class="tab-pane hidden" style="display:flex; flex-direction:column; gap:16px;">
+          <div class="panel">
+            <div>
+              <h2 class="sec-title">Pengaturan Konveksi, Tarif Potong &amp; Suspend Mode</h2>
+              <p class="sec-sub">Atur identitas kop slip PDF, mode upah potong (per Roll atau per Kg), dan status aktif aplikasi.</p>
+            </div>
+            <form id="formConfig" style="display:flex; flex-direction:column; gap:12px;">
+              <div class="grid-2">
+                <div><label class="fl" for="cNama">Nama Konveksi</label><input id="cNama" type="text" required /></div>
+                <div>
+                  <label class="fl" for="cModePotong">Mode Upah Tukang Potong</label>
+                  <select id="cModePotong">
+                    <option value="roll">Per Roll (Jumlah Roll × Tarif/Roll)</option>
+                    <option value="kg">Per Kg (Berat Kg × Tarif/Kg)</option>
+                  </select>
+                </div>
+                <div><label class="fl" for="cTarifRoll">Tarif Potong per Roll (Rp)</label><input id="cTarifRoll" type="number" min="0" required /></div>
+                <div><label class="fl" for="cTarifKg">Tarif Potong per Kg (Rp)</label><input id="cTarifKg" type="number" min="0" value="0" required /></div>
+                <div><label class="fl" for="cAlamat">Alamat Konveksi (Kop Slip PDF)</label><input id="cAlamat" type="text" /></div>
+                <div><label class="fl" for="cKontak">No. HP / WhatsApp (Kop Slip PDF)</label><input id="cKontak" type="text" /></div>
+                <div>
+                  <label class="fl" for="cStatus">Status Aplikasi (Suspend Mode)</label>
+                  <select id="cStatus">
+                    <option value="aktif">Aktif (Normal)</option>
+                    <option value="ditangguhkan">Ditangguhkan (Karyawan tidak bisa masuk)</option>
+                  </select>
+                </div>
+                <div><label class="fl" for="cPesanSuspend">Pesan Resmi Saat Ditangguhkan</label><input id="cPesanSuspend" type="text" /></div>
+              </div>
+              <div><button type="submit" class="btn btn-blue">Simpan Pengaturan</button></div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div>
+              <h2 class="sec-title">Backup &amp; Restore Data (Paket Gratis)</h2>
+              <p class="sec-sub">Unduh backup JSON &amp; Excel minimal seminggu sekali (setiap selesai gajian) dan simpan ke Google Drive.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" id="btnBackupExcel" class="btn btn-soft">Download Backup Excel (.xlsx)</button>
+              <button type="button" id="btnBackupJson" class="btn btn-blue">Download Backup Lengkap (.json)</button>
+            </div>
+            <div class="restore-box">
+              <label class="fl" for="restoreFile">Restore Data dari File Backup (.json)</label>
+              <input id="restoreFile" type="file" accept=".json" style="margin-bottom:8px;" />
+              <div id="restorePreview" style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">Pilih file .json untuk melihat pratinjau jumlah data sebelum dipulihkan.</div>
+              <button type="button" id="btnRunRestore" class="btn btn-err hidden">Konfirmasi &amp; Pulihkan Data JSON</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div>
+              <h2 class="sec-title">Daftar Akun Karyawan &amp; Ubah Divisi</h2>
+              <p class="sec-sub">Pindahkan karyawan antara divisi <strong>Potong</strong> dan <strong>Produksi</strong> atau nonaktifkan akun langsung dari sini.</p>
+            </div>
+            <div class="table-wrap">
+              <table style="min-width:620px;">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Username</th>
+                    <th>Divisi / Role</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbUsers"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- FLOATING BOTTOM PILL (MOBILE ONLY) -->
     <div class="float-wrap no-print">
       <button type="button" id="btnFloatingSlip" class="float-pill">
         <span class="float-plus">+</span>
@@ -1394,7 +2015,7 @@
     </div>
   </div>
 
-  <!-- MODAL 1: DETAIL PENARIKAN KARYAWAN (JEJAK ESTAFET + FILTER WAKTU + LIHAT SELENGKAPNYA) -->
+  <!-- MODAL 1: DETAIL PENARIKAN KARYAWAN -->
   <div id="workerModal" class="modal-bg hidden no-print">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -1423,17 +2044,17 @@
     </div>
   </div>
 
-  <!-- MODAL 2: TABEL BAGAN SEJAJAR LAYAR PENUH (+ KOLOM TOTAL PALING KANAN) -->
+  <!-- MODAL 2: TABEL BAGAN SEJAJAR LAYAR PENUH -->
   <div id="baganFullModal" class="modal-bg hidden no-print">
     <div class="modal-sheet modal-wide" style="padding:0; overflow:hidden;">
-      <div style="padding:14px 18px; background:var(--canvas); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+      <div style="padding:16px 20px; background:var(--surface); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <div>
           <span class="badge b-ice">LAYAR PENUH ADMIN</span>
           <h3 class="sec-title" style="margin-top:4px;">Tabel Bagan Sejajar Lengkap (+ Kolom TOTAL)</h3>
         </div>
         <button type="button" class="modal-close" data-close="baganFullModal">&times;</button>
       </div>
-      <div style="padding:14px; overflow:auto; flex:1;">
+      <div style="padding:16px; overflow:auto; flex:1;">
         <div class="table-wrap">
           <table>
             <thead>
@@ -1458,7 +2079,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: AKTIVITAS KLAIM & ESTAFET (FILTER WAKTU + BATAS 5 + LIHAT SELENGKAPNYA) -->
+  <!-- MODAL 3: AKTIVITAS KLAIM & ESTAFET -->
   <div id="aktivitasModal" class="modal-bg hidden no-print">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
@@ -1520,8 +2141,7 @@
     </div>
   </div>
 
-  
-  <!-- MODAL 6: PROFIL BOS (FOTO PROFIL + TAUTKAN AKUN GOOGLE) -->
+  <!-- MODAL 6: PROFIL BOS -->
   <div id="profileModal" class="modal-bg hidden no-print">
     <div class="modal-sheet" style="max-width:420px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
@@ -1540,8 +2160,8 @@
         </div>
         <input type="file" id="profPhotoInput" accept="image/*" style="display:none;" />
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
-          <button type="button" id="btnPickProfPhoto" class="btn btn-primary btn-sm" style="padding:10px 16px; font-size:14px;">Pilih / Ambil Foto</button>
-          <button type="button" id="btnRemoveProfPhoto" class="btn btn-soft btn-sm hidden" style="padding:10px 14px; font-size:13.5px; color:#BE123C;">Hapus Foto</button>
+          <button type="button" id="btnPickProfPhoto" class="btn btn-primary btn-sm" style="padding:10px 16px; font-size:13.5px;">Pilih / Ambil Foto</button>
+          <button type="button" id="btnRemoveProfPhoto" class="btn btn-soft btn-sm hidden" style="padding:10px 14px; font-size:13px; color:#BE123C;">Hapus Foto</button>
         </div>
         <div style="font-size:12.5px; color:var(--muted);">Foto otomatis dikompres ringan (&lt; 22 KB) — 100% gratis.</div>
       </div>
@@ -1598,11 +2218,20 @@
     let showAllWorkersScope = false;
     let isCensored = false;
 
-    // Pagination limits (Revisi #4: default 5 data)
+    // Pagination limits
     let potongLimit = 5;
     let wmLimit = 5;
     let amLimit = 5;
     let activeWorkerModalName = "";
+
+    const TAB_LABELS = {
+      tabBoard: "Papan Utama",
+      tabBagan: "Bagan Sejajar",
+      tabRanking: "Ranking Gaji",
+      tabInsight: "Insight Grafik",
+      tabModels: "Model & Tarif",
+      tabSettings: "Pengaturan"
+    };
 
     const rupiah = (n) => "Rp " + (Number(n) || 0).toLocaleString("id-ID");
     const todayStr = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
@@ -1652,21 +2281,25 @@
       else { document.getElementById(fromId).value = ""; document.getElementById(toId).value = ""; }
     }
 
-    // === NAVIGASI PILL ===
+    // === NAVIGASI PILL & SIDEBAR ===
     function switchTab(tabId) {
       document.querySelectorAll(".tab-pane").forEach(p => p.classList.add("hidden"));
       document.getElementById(tabId).classList.remove("hidden");
       document.querySelectorAll(".nav-pill-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      const lblEl = document.getElementById("activeTabLabel");
+      if (lblEl) lblEl.textContent = TAB_LABELS[tabId] || "Papan Utama";
       if (tabId === "tabBoard") renderLiveBoard();
       if (tabId === "tabInsight") renderInsight();
       if (tabId === "tabBagan") renderBagan();
       if (tabId === "tabRanking") renderRanking();
-      renderInsight();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.querySelectorAll(".nav-pill-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.getElementById("btnBrandHome").addEventListener("click", () => switchTab("tabBoard"));
+    document.getElementById("btnSidebarHome").addEventListener("click", () => switchTab("tabBoard"));
     document.getElementById("btnGoBaganTop").addEventListener("click", () => switchTab("tabBagan"));
+    document.getElementById("btnGoBaganHero").addEventListener("click", () => switchTab("tabBagan"));
+    document.getElementById("btnRailToRank").addEventListener("click", () => switchTab("tabRanking"));
     document.getElementById("btnLogout").addEventListener("click", async () => { await signOut(auth); window.location.href = "index.html"; });
 
     // === HELPER ROLL, FOTO, QUOTA, ESTAFET ===
@@ -1726,7 +2359,7 @@
       return "";
     }
 
-    // === KPI ===
+    // === KPI + RIGHT RAIL WIDGETS ===
     function renderKpi() {
       const totalRoll = batchesList.reduce((s, b) => s + (Number(b.jumlahRoll) || 0), 0);
       const totalPotongPcs = batchesList.reduce((s, b) => s + (Number(b.jumlahPotong) || 0), 0);
@@ -1747,13 +2380,55 @@
       document.getElementById("kpiPotongRateNote").textContent = appConfig.modeUpahPotong === "kg"
         ? `Per Kg (${rupiah(appConfig.tarifPotongPerKg)}/kg)` : `Per Roll (${rupiah(appConfig.tarifPotongPerRoll)}/roll)`;
       document.getElementById("kpiUpahProd").textContent = rupiah(totalUpahProd);
+
+      // Update Right Rail Ring Progress
+      const pct = totalPotongPcs > 0 ? Math.min(100, Math.round((okJahit / totalPotongPcs) * 100)) : 0;
+      const circumference = 2 * Math.PI * 38;
+      const circle = document.getElementById("railGoalCircle");
+      if (circle) circle.style.strokeDashoffset = String(circumference * (1 - pct / 100));
+      const pctEl = document.getElementById("railGoalPct");
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      const hlEl = document.getElementById("railGoalHeadline");
+      if (hlEl) hlEl.textContent = `${okJahit.toLocaleString("id-ID")} / ${totalPotongPcs.toLocaleString("id-ID")} pcs`;
+      const subEl = document.getElementById("railGoalSub");
+      if (subEl) subEl.textContent = `Sisa ${sisaJahit.toLocaleString("id-ID")} pcs belum dijahit • ${rejJahit} reject.`;
+    }
+
+    function renderRailLeaderboard() {
+      const wrap = document.getElementById("railLeaderboard");
+      if (!wrap) return;
+      const wkStart = daysAgoStr(6);
+      const wkEnd = todayStr();
+      const top = buildPayrollByRange(wkStart, wkEnd).sort((a, b) => b.totalGaji - a.totalGaji).slice(0, 5);
+      if (!top.length) {
+        wrap.innerHTML = `<div style="font-size:12.5px; color:var(--muted); text-align:center; padding:12px 0;">Belum ada data gaji minggu ini.</div>`;
+        return;
+      }
+      wrap.innerHTML = top.map((p, idx) => {
+        const cls = idx === 0 ? "lb-1" : idx === 1 ? "lb-2" : idx === 2 ? "lb-3" : "lb-n";
+        return `
+          <div class="mini-lb-row" data-rail-slip="${p.nama}">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <span class="lb-medal ${cls}">${idx + 1}</span>
+              <div style="min-width:0;">
+                <div style="font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.nama}</div>
+                <div style="font-size:11px; color:var(--muted);">${p.kategori}</div>
+              </div>
+            </div>
+            <strong style="font-size:12.5px; color:var(--blue-deep); white-space:nowrap;">${rupiah(p.totalGaji)}</strong>
+          </div>`;
+      }).join("");
+      wrap.querySelectorAll("[data-rail-slip]").forEach(el => {
+        el.onclick = () => openSlipModal(el.dataset.railSlip, wkStart, wkEnd);
+      });
     }
 
     // === TAB 1: PAPAN UTAMA BERSAMA ===
     function renderLiveBoard() {
+      renderRailLeaderboard();
       const groups = groupBatchesByRoll(batchesList);
       if (!groups.length) {
-        document.getElementById("potonganCarousel").innerHTML = `<div style="padding:20px; color:var(--muted); font-size:12.5px;">Belum ada batch potongan kain.</div>`;
+        document.getElementById("potonganCarousel").innerHTML = `<div style="padding:20px; color:var(--muted); font-size:13px;">Belum ada batch potongan kain.</div>`;
         document.getElementById("carouselDots").innerHTML = "";
         document.getElementById("workerPullGrid").innerHTML = "";
         document.getElementById("modelBreakdownCards").innerHTML = "";
@@ -1768,8 +2443,8 @@
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
           </div>
           <div style="position:relative; z-index:1; margin-top:22px;">
-            <div style="font-size:10px; font-weight:700; color:var(--blue-deep);">${groups.length} Roll</div>
-            <div style="font-size:12px; font-weight:800; color:var(--ink); line-height:1.2; margin-top:2px;">Lihat<br>Bagan</div>
+            <div style="font-size:11px; font-weight:700; color:var(--blue-deep);">${groups.length} Roll</div>
+            <div style="font-size:12.5px; font-weight:800; color:var(--ink); line-height:1.2; margin-top:2px;">Lihat<br>Bagan</div>
           </div>
         </button>`;
 
@@ -1797,7 +2472,7 @@
               <div style="font-size:10.5px; font-weight:600; color:#DBEAFE;">Jumlah potongan utama</div>
               <div style="display:flex; align-items:center; gap:8px; margin-top:2px;">
                 <span style="font-size:22px; font-weight:800;">${mainNum}</span>
-                <button type="button" class="btn-censor" style="border:none; background:rgba(255,255,255,0.16); color:#FFF; width:28px; height:28px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Sensor / Buka Angka">
+                <button type="button" class="btn-censor" style="border:none; background:rgba(255,255,255,0.18); color:#FFF; width:28px; height:28px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;" title="Sensor / Buka Angka">
                   <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                 </button>
               </div>
@@ -1847,11 +2522,10 @@
             <span class="worker-name">${w.nama}</span>
             <span class="worker-role">${jasaLbl || "-"}</span>
           </button>`;
-      }).join("") : `<div style="grid-column:1/-1; font-size:12px; color:var(--muted);">Belum ada penarikan pada roll ini.</div>`;
+      }).join("") : `<div style="grid-column:1/-1; font-size:12.5px; color:var(--muted);">Belum ada penarikan pada roll ini.</div>`;
 
       grid.querySelectorAll("[data-worker]").forEach(btn => { btn.onclick = () => openWorkerModal(btn.dataset.worker); });
 
-      // Pecahan Model & Sisa Kuota
       const stages = [
         { key: "jahit", label: "Jahit", cls: "pf-jahit" },
         { key: "obras", label: "Obras", cls: "pf-obras" },
@@ -1866,7 +2540,7 @@
           const pct = target > 0 ? Math.min(100, Math.round((used / target) * 100)) : 0;
           return `
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                 <span style="font-weight:800; color:#334155;">${st.label} <span style="color:var(--muted); font-weight:600;">(${used}/${target})</span></span>
                 ${sisa > 0 ? `<span class="badge b-warn">Sisa ${sisa} pcs</span>` : `<span class="badge b-ok">&#10003; Balance</span>`}
               </div>
@@ -1878,7 +2552,7 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
               <div>
                 <span class="badge ${tipe === "Angka Bulat" ? "b-ice" : "b-warn"}">${tipe}</span>
-                <div style="font-size:14.5px; font-weight:800; color:var(--ink); margin-top:4px;">${it.namaModel}</div>
+                <div style="font-size:15px; font-weight:800; color:var(--ink); margin-top:4px;">${it.namaModel}</div>
               </div>
               <span class="badge b-ink" style="font-size:11.5px; padding:4px 10px;">${target} pcs</span>
             </div>
@@ -1888,8 +2562,7 @@
     }
     document.getElementById("btnToggleScope").addEventListener("click", () => { showAllWorkersScope = !showAllWorkersScope; renderLiveBoard(); });
 
-    // === TAB 2: TABEL BAGAN SEJAJAR + KOLOM TOTAL PALING KANAN (REVISI #5) ===
-    // Menggabungkan jasa milik karyawan yang sama pada model/batch yang sama sehingga jika merangkap Jahit + Obras, kolom TOTAL otomatis menjumlahkan keduanya!
+    // === TAB 2: TABEL BAGAN SEJAJAR ===
     function buildBaganTableData(groups) {
       let bodyHtml = "";
       let sumJahit = 0, sumObras = 0, sumOverdeck = 0;
@@ -1902,7 +2575,6 @@
       }
 
       groups.forEach(g => {
-        // Kelompokkan entry per model -> per nama karyawan (untuk mendukung rangkap jasa dalam 1 baris + total gabungan)
         const itemWorkerGroups = g.items.map(it => {
           const rel = entriesList.filter(e => e.batchId === it.id);
           const byWorker = new Map();
@@ -1971,7 +2643,7 @@
                   <span class="badge b-ice">${(en.jasa || "").toUpperCase()}</span>
                   <small>${en.jumlahBagus} OK${en.jumlahRijek > 0 ? ` • ${en.jumlahRijek} Rj` : ""}</small>
                   <button type="button" class="btn btn-err btn-sm" style="padding:1px 6px; font-size:9.5px; margin-left:4px;" data-del-entry="${en.id}" title="Hapus setoran">&times;</button>
-                  <div style="font-size:10px; color:var(--blue-deep);">${est}</div>
+                  <div style="font-size:10.5px; color:var(--blue-deep);">${est}</div>
                 </div>`;
               }).join("");
 
@@ -1986,7 +2658,7 @@
                   ${jasaBadges}
                 </td>
                 <td style="text-align:center;"><strong>${w.ok}</strong></td>
-                <td style="text-align:center;">${w.rj > 0 ? `<span class="badge b-err">${w.rj}</span>${ketAll ? `<div style="font-size:9.5px; color:var(--muted); margin-top:2px;">${ketAll}</div>` : ""}` : `<span style="color:#94A3B8;">0</span>`}</td>
+                <td style="text-align:center;">${w.rj > 0 ? `<span class="badge b-err">${w.rj}</span>${ketAll ? `<div style="font-size:10px; color:var(--muted); margin-top:2px;">${ketAll}</div>` : ""}` : `<span style="color:#94A3B8;">0</span>`}</td>
                 <td style="text-align:center;">${bal}</td>
                 <td style="text-align:right; white-space:nowrap;">${w.uJ ? rupiah(w.uJ) : "-"}</td>
                 <td style="text-align:right; white-space:nowrap;">${w.uO ? rupiah(w.uO) : "-"}</td>
@@ -2028,7 +2700,6 @@
       document.getElementById("tbBagan").innerHTML = bodyHtml;
       document.getElementById("tfBagan").innerHTML = footHtml;
 
-      // Rekap Khusus Tukang Potong (Batas 5 + Lihat Selengkapnya)
       const totalPot = lastFilteredGroups.reduce((s, g) => s + g.totalUpahPotong, 0);
       document.getElementById("totalUpahPotongBadge").textContent = rupiah(totalPot);
 
@@ -2037,20 +2708,20 @@
       listEl.innerHTML = shown.length ? shown.map(g => {
         const ringkasan = g.items.map(i => `${i.namaModel} (${i.jumlahPotong} pcs)`).join(" + ");
         return `
-          <div class="hist-card">
+          <div class="hist-card" style="background:var(--white);">
             <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
               ${g.fotoWarna ? `<img src="${g.fotoWarna}" class="swatch-mini" data-zoom-src="${g.fotoWarna}" data-zoom-title="Warna ${g.warna}" />` : ""}
               <div style="min-width:0;">
-                <div style="font-size:12.5px; font-weight:800; color:var(--ink);">${g.namaPotong} <span style="color:var(--muted); font-weight:600;">• ${fmtDateID(g.tanggal)}</span></div>
-                <div style="font-size:11px; color:#334155; margin-top:2px;"><strong>${g.warna}</strong> (${g.jumlahRoll} Roll • ${g.beratKg} kg) — ${ringkasan}</div>
+                <div style="font-size:13px; font-weight:800; color:var(--ink);">${g.namaPotong} <span style="color:var(--muted); font-weight:600;">• ${fmtDateID(g.tanggal)}</span></div>
+                <div style="font-size:12px; color:#334155; margin-top:2px;"><strong>${g.warna}</strong> (${g.jumlahRoll} Roll • ${g.beratKg} kg) — ${ringkasan}</div>
               </div>
             </div>
             <div style="text-align:right; flex-shrink:0;">
-              <div style="font-size:12.5px; font-weight:800; color:var(--blue-deep);">${rupiah(g.totalUpahPotong)}</div>
+              <div style="font-size:13px; font-weight:800; color:var(--blue-deep);">${rupiah(g.totalUpahPotong)}</div>
               <button type="button" class="btn btn-err btn-sm" style="margin-top:4px;" data-del-roll="${g.groupId}">Hapus Roll</button>
             </div>
           </div>`;
-      }).join("") : `<div style="text-align:center; padding:14px; font-size:12px; color:var(--muted);">Belum ada data potong pada filter ini.</div>`;
+      }).join("") : `<div style="text-align:center; padding:14px; font-size:12.5px; color:var(--muted);">Belum ada data potong pada filter ini.</div>`;
 
       const rem = lastFilteredGroups.length - shown.length;
       const moreBtn = document.getElementById("btnMorePotong");
@@ -2165,14 +2836,14 @@
             <span class="badge ${p.kategori === "POTONG" ? "b-warn" : "b-ice"}">${p.kategori}</span>
           </div>
           <div>
-            <div style="font-size:14.5px; font-weight:800; color:var(--ink);">${p.nama}</div>
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">${rincianText(p)}</div>
+            <div style="font-size:15px; font-weight:800; color:var(--ink);">${p.nama}</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">${rincianText(p)}</div>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid #E2E8F0;">
-            <strong style="font-size:15px; color:var(--blue-deep);">${rupiah(p.totalGaji)}</strong>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border);">
+            <strong style="font-size:15.5px; color:var(--blue-deep);">${rupiah(p.totalGaji)}</strong>
             <span class="badge b-ice">Slip PDF</span>
           </div>
-        </div>`).join("") : `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--muted); font-size:12.5px;">Belum ada data gaji pada periode ini.</div>`;
+        </div>`).join("") : `<div style="grid-column:1/-1; text-align:center; padding:18px; color:var(--muted); font-size:13px;">Belum ada data gaji pada periode ini.</div>`;
 
       const wrap = document.getElementById("rankListWrap");
       wrap.innerHTML = list.length ? list.map((p, idx) => {
@@ -2183,19 +2854,19 @@
               <span class="rank-num ${idx === 0 ? "top1" : ""}">#${idx + 1}</span>
               <div style="min-width:0; flex:1;">
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                  <strong style="font-size:13px;">${p.nama}</strong>
+                  <strong style="font-size:13.5px;">${p.nama}</strong>
                   <span class="badge ${p.kategori === "POTONG" ? "b-warn" : "b-ice"}">${p.kategori}</span>
                 </div>
-                <div style="font-size:11px; color:var(--muted); margin-top:2px;">${rincianText(p)}${p.totalRijek > 0 ? ` • <span style="color:var(--err-tx);">${p.totalRijek} Rj</span>` : ""}</div>
+                <div style="font-size:11.5px; color:var(--muted); margin-top:2px;">${rincianText(p)}${p.totalRijek > 0 ? ` • <span style="color:var(--err-tx);">${p.totalRijek} Rj</span>` : ""}</div>
                 <div class="prog-track" style="margin-top:6px;"><div class="prog-fill pf-jahit" style="width:${pct}%"></div></div>
               </div>
             </div>
             <div style="text-align:right; flex-shrink:0;">
-              <div style="font-size:13px; font-weight:800; color:var(--ink);">${rupiah(p.totalGaji)}</div>
+              <div style="font-size:13.5px; font-weight:800; color:var(--ink);">${rupiah(p.totalGaji)}</div>
               <button type="button" class="btn btn-ok btn-sm" style="margin-top:4px;" data-open-slip="${p.nama}">Slip PDF</button>
             </div>
           </div>`;
-      }).join("") : `<div style="text-align:center; padding:20px; font-size:12.5px; color:var(--muted);">Tidak ada data gaji.</div>`;
+      }).join("") : `<div style="text-align:center; padding:20px; font-size:13px; color:var(--muted);">Tidak ada data gaji.</div>`;
 
       document.querySelectorAll("[data-open-slip]").forEach(el => {
         el.onclick = () => openSlipModal(el.dataset.openSlip, start, end);
@@ -2214,7 +2885,7 @@
     document.getElementById("rankEnd").addEventListener("change", renderRanking);
     document.getElementById("rankRole").addEventListener("change", renderRanking);
 
-    // === MODAL DETAIL PENARIKAN KARYAWAN (REVISI #3 & #4) ===
+    // === MODAL DETAIL PENARIKAN KARYAWAN ===
     function openWorkerModal(nama) {
       activeWorkerModalName = nama;
       wmLimit = 5;
@@ -2235,9 +2906,9 @@
       const totUpah = recs.reduce((s, r) => s + (Number(r.totalUpah) || 0), 0);
 
       document.getElementById("wmStats").innerHTML = `
-        <div style="background:var(--ice-tint); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--blue-deep);">Bersih OK</div><div style="font-size:15px; font-weight:800;">${totOk} pcs</div></div>
-        <div style="background:var(--err-bg); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--err-tx);">Reject</div><div style="font-size:15px; font-weight:800; color:var(--err-tx);">${totRj} pcs</div></div>
-        <div style="background:var(--canvas); padding:10px; border-radius:14px;"><div style="font-size:10px; font-weight:700; color:var(--muted);">Upah</div><div style="font-size:12.5px; font-weight:800; margin-top:2px;">${rupiah(totUpah)}</div></div>`;
+        <div style="background:var(--ice-tint); padding:10px; border-radius:14px;"><div style="font-size:10.5px; font-weight:700; color:var(--blue-deep);">Bersih OK</div><div style="font-size:15px; font-weight:800;">${totOk} pcs</div></div>
+        <div style="background:var(--err-bg); padding:10px; border-radius:14px;"><div style="font-size:10.5px; font-weight:700; color:var(--err-tx);">Reject</div><div style="font-size:15px; font-weight:800; color:var(--err-tx);">${totRj} pcs</div></div>
+        <div style="background:var(--surface); padding:10px; border-radius:14px; border:1px solid var(--border);"><div style="font-size:10.5px; font-weight:700; color:var(--muted);">Upah</div><div style="font-size:13px; font-weight:800; margin-top:2px;">${rupiah(totUpah)}</div></div>`;
 
       const shown = recs.slice(0, wmLimit);
       const listEl = document.getElementById("wmList");
@@ -2249,17 +2920,17 @@
             <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
               ${photo ? `<img src="${photo}" class="swatch-mini" data-zoom-src="${photo}" data-zoom-title="Warna ${r.warna}" />` : ""}
               <div style="min-width:0;">
-                <div style="font-size:12px; font-weight:800;">${r.warna} • ${r.namaModel}</div>
-                <div style="font-size:10.5px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(r, b)}</div>
-                <div style="font-size:10.5px; color:var(--muted); margin-top:2px;"><span class="badge b-ice">${(r.jasa || "").toUpperCase()}</span> ${fmtDateID(r.tanggal)}${r.jumlahRijek > 0 ? ` • <strong style="color:var(--err-tx);">${r.jumlahRijek} Rj</strong>` : ""}</div>
+                <div style="font-size:12.5px; font-weight:800;">${r.warna} • ${r.namaModel}</div>
+                <div style="font-size:11px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(r, b)}</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;"><span class="badge b-ice">${(r.jasa || "").toUpperCase()}</span> ${fmtDateID(r.tanggal)}${r.jumlahRijek > 0 ? ` • <strong style="color:var(--err-tx);">${r.jumlahRijek} Rj</strong>` : ""}</div>
               </div>
             </div>
             <div style="text-align:right; flex-shrink:0;">
-              <div style="font-size:12px; font-weight:800;">${r.jumlahBagus} OK</div>
-              <div style="font-size:10.5px; font-weight:800; color:var(--blue-deep);">${rupiah(r.totalUpah)}</div>
+              <div style="font-size:12.5px; font-weight:800;">${r.jumlahBagus} OK</div>
+              <div style="font-size:11px; font-weight:800; color:var(--blue-deep);">${rupiah(r.totalUpah)}</div>
             </div>
           </div>`;
-      }).join("") : `<div style="text-align:center; padding:18px; font-size:12px; color:var(--muted);">Tidak ada penarikan pada rentang tanggal ini.</div>`;
+      }).join("") : `<div style="text-align:center; padding:18px; font-size:12.5px; color:var(--muted);">Tidak ada penarikan pada rentang tanggal ini.</div>`;
 
       listEl.querySelectorAll("[data-zoom-src]").forEach(img => { img.onclick = () => openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle); });
       const rem = recs.length - shown.length;
@@ -2285,7 +2956,7 @@
       openSlipModal(activeWorkerModalName, document.getElementById("wmFrom").value, document.getElementById("wmTo").value);
     });
 
-    // === MODAL AKTIVITAS KLAIM & ESTAFET (REVISI #3 & #4) ===
+    // === MODAL AKTIVITAS KLAIM & ESTAFET ===
     document.getElementById("btnOpenAktivitas").addEventListener("click", () => {
       amLimit = 5;
       applyPresetDates("week", "amFrom", "amTo");
@@ -2307,15 +2978,15 @@
         return `
           <div class="hist-card">
             <div style="display:flex; gap:9px; align-items:flex-start; min-width:0;">
-              ${photo ? `<img src="${photo}" class="swatch-mini" data-zoom-src="${photo}" data-zoom-title="Warna ${e.warna}" />` : `<div style="width:30px; height:30px; border-radius:9px; background:var(--blue); color:#FFF; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.namaKaryawan)}</div>`}
+              ${photo ? `<img src="${photo}" class="swatch-mini" data-zoom-src="${photo}" data-zoom-title="Warna ${e.warna}" />` : `<div style="width:32px; height:32px; border-radius:10px; background:var(--blue); color:#FFF; font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials(e.namaKaryawan)}</div>`}
               <div style="min-width:0;">
-                <div style="font-size:12px;"><strong>${e.namaKaryawan}</strong> menarik <strong style="color:var(--blue-deep);">${(Number(e.jumlahBagus)||0)+(Number(e.jumlahRijek)||0)} pcs ${(e.jasa||"").toUpperCase()}</strong></div>
-                <div style="font-size:10.5px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(e, b)}</div>
-                <div style="font-size:10.5px; color:var(--muted); margin-top:2px;">${e.warna} • ${e.namaModel} &bull; ${fmtDateID(e.tanggal)}</div>
+                <div style="font-size:12.5px;"><strong>${e.namaKaryawan}</strong> menarik <strong style="color:var(--blue-deep);">${(Number(e.jumlahBagus)||0)+(Number(e.jumlahRijek)||0)} pcs ${(e.jasa||"").toUpperCase()}</strong></div>
+                <div style="font-size:11px; color:var(--blue-deep); margin-top:2px;">${formatEstafetBadge(e, b)}</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:2px;">${e.warna} • ${e.namaModel} &bull; ${fmtDateID(e.tanggal)}</div>
               </div>
             </div>
           </div>`;
-      }).join("") : `<div style="text-align:center; padding:18px; font-size:12px; color:var(--muted);">Belum ada aktivitas pada rentang ini.</div>`;
+      }).join("") : `<div style="text-align:center; padding:18px; font-size:12.5px; color:var(--muted);">Belum ada aktivitas pada rentang ini.</div>`;
 
       wrap.querySelectorAll("[data-zoom-src]").forEach(img => { img.onclick = () => openPhotoZoom(img.dataset.zoomSrc, img.dataset.zoomTitle); });
       const rem = list.length - shown.length;
@@ -2337,7 +3008,7 @@
     document.getElementById("amTo").addEventListener("change", () => { amLimit = 5; renderAktivitasModal(); });
     document.getElementById("btnMoreAktivitas").addEventListener("click", () => { amLimit += 10; renderAktivitasModal(); });
 
-    // === MODAL SLIP GAJI PDF A4 (TERMASUK OPSI SEMUA KARYAWAN / ALL) ===
+    // === MODAL SLIP GAJI PDF A4 ===
     function openSlipModal(selectedNama = null, start = null, end = null) {
       const sel = document.getElementById("slipKaryawanSelect");
       const names = new Set();
@@ -2470,6 +3141,7 @@
 
     document.getElementById("btnOpenSlipHeader").addEventListener("click", () => openSlipModal());
     document.getElementById("btnFloatingSlip").addEventListener("click", () => openSlipModal());
+    document.getElementById("btnSidebarSlip").addEventListener("click", () => openSlipModal());
     document.getElementById("btnPrintSlipNow").addEventListener("click", () => window.print());
     document.getElementById("slipKaryawanSelect").addEventListener("change", renderSlipBody);
     document.getElementById("slipStart").addEventListener("change", renderSlipBody);
@@ -2692,6 +3364,7 @@
       if (cfgSnap.exists()) appConfig = { ...appConfig, ...cfgSnap.data() };
       const brand = appConfig.namaKonveksi || "WiA'a Hijab";
       document.getElementById("brandTitle").textContent = brand;
+      document.getElementById("sidebarBrandTitle").textContent = brand;
       document.title = `Dashboard Bos — ${brand}`;
       document.getElementById("cNama").value = brand;
       document.getElementById("cModePotong").value = appConfig.modeUpahPotong || "roll";
@@ -2721,14 +3394,14 @@
       renderLiveBoard();
       renderBagan();
       renderRanking();
+      if (!document.getElementById("tabInsight").classList.contains("hidden")) renderInsight();
     }
 
     document.getElementById("btnRefresh").addEventListener("click", async () => {
       await loadMasterData(); await loadOperationalData(); showToast("Seluruh data diperbarui.");
     });
 
-    
-    // === INSIGHT & GRAFIK NAIK-TURUN BARANG & GAJI (CHART.JS) ===
+    // === INSIGHT & GRAFIK (CHART.JS) ===
     let chartProd = null, chartWage = null, chartModels = null, chartJasa = null;
 
     function applyInsPreset(preset) {
@@ -2773,14 +3446,12 @@
       const fBatches = batchesList.filter(b => inRange(b.tanggal, start, end));
       const fEntries = entriesList.filter(e => inRange(e.tanggal, start, end));
 
-      // Kumpulkan daftar tanggal unik terurut naik
       const dayMap = {};
       const ensureDay = (d) => {
         if (!d) return;
         if (!dayMap[d]) dayMap[d] = { potongPcs: 0, prodPcs: 0, wagePotong: 0, wageProd: 0 };
       };
 
-      // Isi rentang tanggal jika <= 35 hari agar grafik naik-turun kontinyu
       if (start && end) {
         const sd = new Date(start + "T00:00:00");
         const ed = new Date(end + "T00:00:00");
@@ -2838,7 +3509,6 @@
       const wagePotongSeries = sortedDays.map(d => dayMap[d].wagePotong);
       const wageProdSeries = sortedDays.map(d => dayMap[d].wageProd);
 
-      // KPI Sorotan
       const activeDayCount = sortedDays.filter(d => (dayMap[d].wagePotong + dayMap[d].wageProd) > 0).length || 1;
       let peakDay = "-", peakVal = 0;
       sortedDays.forEach(d => {
@@ -2860,7 +3530,6 @@
 
       const commonFont = { family: "'Plus Jakarta Sans', 'Inter', sans-serif", size: 12 };
 
-      // Chart 1: Naik-Turun Barang (Pcs)
       if (chartProd) chartProd.destroy();
       chartProd = new Chart(document.getElementById("chartProdTrend"), {
         type: "line",
@@ -2870,13 +3539,13 @@
             {
               label: "Produksi Selesai (pcs)",
               data: prodSeries.length ? prodSeries : [0],
-              borderColor: "#2563EB",
-              backgroundColor: "rgba(37, 99, 235, 0.14)",
+              borderColor: "#1E6CEB",
+              backgroundColor: "rgba(30, 108, 235, 0.14)",
               borderWidth: 2.8,
               tension: 0.35,
               fill: true,
               pointRadius: 3.5,
-              pointBackgroundColor: "#2563EB"
+              pointBackgroundColor: "#1E6CEB"
             },
             {
               label: "Potongan Masuk (pcs)",
@@ -2906,7 +3575,6 @@
         }
       });
 
-      // Chart 2: Naik-Turun Pengeluaran Gaji (Rp)
       if (chartWage) chartWage.destroy();
       chartWage = new Chart(document.getElementById("chartWageTrend"), {
         type: "bar",
@@ -2916,7 +3584,7 @@
             {
               label: "Upah Produksi (Rp)",
               data: wageProdSeries.length ? wageProdSeries : [0],
-              backgroundColor: "#2563EB",
+              backgroundColor: "#1E6CEB",
               borderRadius: 6
             },
             {
@@ -2953,7 +3621,6 @@
         }
       });
 
-      // Chart 3: Top 6 Model
       const top6 = topModels.slice(0, 6);
       if (chartModels) chartModels.destroy();
       chartModels = new Chart(document.getElementById("chartTopModels"), {
@@ -2963,7 +3630,7 @@
           datasets: [{
             label: "Total Pcs",
             data: top6.length ? top6.map(x => x[1]) : [0],
-            backgroundColor: ["#1D4ED8", "#2563EB", "#3B82F6", "#0EA5E9", "#38BDF8", "#7DD3FC"],
+            backgroundColor: ["#1554C7", "#1E6CEB", "#3B82F6", "#0EA5E9", "#38BDF8", "#7DD3FC"],
             borderRadius: 8
           }]
         },
@@ -2979,7 +3646,6 @@
         }
       });
 
-      // Chart 4: Porsi Jasa
       if (chartJasa) chartJasa.destroy();
       chartJasa = new Chart(document.getElementById("chartJasaShare"), {
         type: "doughnut",
@@ -2987,7 +3653,7 @@
           labels: ["Jahit", "Obras", "Overdeck"],
           datasets: [{
             data: [jasaMap.jahit, jasaMap.obras, jasaMap.overdeck],
-            backgroundColor: ["#2563EB", "#38BDF8", "#818CF8"],
+            backgroundColor: ["#1E6CEB", "#38BDF8", "#8B5CF6"],
             borderWidth: 2,
             borderColor: "#FFFFFF"
           }]
@@ -2995,7 +3661,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "58%",
+          cutout: "60%",
           plugins: {
             legend: { position: "bottom", labels: { font: commonFont, boxWidth: 12, padding: 14 } }
           }
@@ -3003,7 +3669,7 @@
       });
     }
 
-    // === PROFIL BOS: FOTO PROFIL PRIBADI (<22KB Base64) & TAUTKAN GOOGLE ===
+    // === PROFIL BOS ===
     let adminUser = null;
     let adminProfile = null;
 
@@ -3011,16 +3677,19 @@
       const nama = adminProfile?.nama || "Bos";
       const foto = adminProfile?.fotoProfil || "";
       const avEl = document.getElementById("adminAvatar");
+      const sbAvEl = document.getElementById("sidebarAdminAvatar");
       const pvEl = document.getElementById("profPreviewCircle");
       const rmBtn = document.getElementById("btnRemoveProfPhoto");
       if (foto) {
         const imgHtml = `<img src="${foto}" alt="${nama}" />`;
         if (avEl) avEl.innerHTML = imgHtml;
+        if (sbAvEl) sbAvEl.innerHTML = imgHtml;
         if (pvEl) pvEl.innerHTML = imgHtml;
         if (rmBtn) rmBtn.classList.remove("hidden");
       } else {
         const ini = initials(nama);
         if (avEl) avEl.textContent = ini;
+        if (sbAvEl) sbAvEl.textContent = ini;
         if (pvEl) pvEl.textContent = ini;
         if (rmBtn) rmBtn.classList.add("hidden");
       }
@@ -3076,14 +3745,17 @@
       });
     }
 
-    document.getElementById("btnOpenProfile").addEventListener("click", () => {
+    function openAdminProfileModal() {
       if (!adminProfile) return;
       document.getElementById("profModalName").textContent = adminProfile.nama || "Bos";
       document.getElementById("profModalRole").textContent = `Admin Konveksi (@${adminProfile.username || "admin"})`;
       renderAdminAvatar();
       updateAdminGoogleUI();
       document.getElementById("profileModal").classList.remove("hidden");
-    });
+    }
+
+    document.getElementById("btnOpenProfile").addEventListener("click", openAdminProfileModal);
+    document.getElementById("btnSidebarProfile").addEventListener("click", openAdminProfileModal);
 
     document.getElementById("btnPickProfPhoto").addEventListener("click", () => {
       document.getElementById("profPhotoInput").click();
@@ -3152,6 +3824,7 @@
       adminProfile = uSnap.data();
       const nama = adminProfile.nama || "Bos";
       document.getElementById("greetingName").textContent = `Hi, ${nama}!`;
+      document.getElementById("sidebarAdminName").textContent = nama;
       renderAdminAvatar();
       document.getElementById("adminSub").textContent = `Admin Konveksi • Bagan, Ranking & Kendali Penuh`;
 
